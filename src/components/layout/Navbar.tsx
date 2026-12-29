@@ -82,6 +82,28 @@ export function Navbar({
   const [launchingTop, setLaunchingTop] = React.useState(false);
 
   const progressRef = React.useRef<HTMLDivElement>(null);
+  const sheetRef = React.useRef<HTMLDivElement>(null);
+
+  // Measure real revealed menu height so .page-curtain drops by the exact amount
+  React.useEffect(() => {
+    const el = sheetRef.current;
+    if (!el) return;
+    const syncHeight = () => {
+      const vh = window.innerHeight || 800;
+      const peek = window.innerWidth < 768 ? 64 : 104;
+      const natural = el.scrollHeight || 480;
+      const pushH = Math.min(natural, Math.max(280, vh - peek));
+      document.documentElement.style.setProperty("--menu-push-h", `${Math.round(pushH)}px`);
+    };
+    syncHeight();
+    const ro = new ResizeObserver(syncHeight);
+    ro.observe(el);
+    window.addEventListener("resize", syncHeight, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", syncHeight);
+    };
+  }, []);
 
   // Scroll depth + crisp fixed viewport top 2px progress hairline
   React.useEffect(() => {
@@ -195,7 +217,7 @@ export function Navbar({
         </nav>
       </header>
 
-      {/* Top-Down Curtain Reveal Menu (All Breakpoints) */}
+      {/* Top Page-Push Reveal Menu (Sits Behind .page-curtain, Unveiled as Page Drops) */}
       <div
         id="sectionMenuOverlay"
         className={cn(
@@ -208,12 +230,7 @@ export function Navbar({
         aria-label="Navigation and appearance menu"
         aria-hidden={!menuOpen}
       >
-        <div
-          className="section-menu-backdrop"
-          aria-hidden="true"
-          onClick={() => setMenuOpen(false)}
-        />
-        <div className="section-menu-sheet">
+        <div ref={sheetRef} className="section-menu-sheet">
           <div className="section-menu-inner">
           {/* Responsive Body: Compact Single Column on Mobile, Editorial 2-Col on Desktop */}
           <div className="section-menu-body">
@@ -312,6 +329,13 @@ export function Navbar({
         </div>
         </div>
       </div>
+
+      {/* Click-to-dismiss scrim over the pushed-down website page */}
+      <div
+        className={cn("page-curtain-scrim", menuOpen && "is-open")}
+        aria-hidden="true"
+        onClick={() => setMenuOpen(false)}
+      />
     </>
   );
 }
