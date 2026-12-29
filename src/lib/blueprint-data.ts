@@ -83,14 +83,19 @@ export const COLOR_SWATCHES: ColorSwatchItem[] = [
   { name: "Light Surface 2", token: "--surface-2", hex: "#ebedf2", ink: "dark", category: "surface" },
   { name: "Dark Foreground", token: "--foreground", hex: "#fafafa", ink: "dark", category: "ink" },
   { name: "Text Secondary", token: "--text-secondary", hex: "#a1a1aa", ink: "dark", category: "ink" },
+  { name: "Muted Ink", token: "--muted", hex: "#8e8e93", ink: "dark", category: "ink" },
   { name: "Light Foreground", token: "--foreground", hex: "#0b0d12", ink: "light", category: "ink" },
   { name: "Success", token: "--success", hex: "#22c55e", ink: "dark", category: "semantic" },
   { name: "Warning", token: "--warning", hex: "#facc15", ink: "dark", category: "semantic" },
   { name: "Danger", token: "--danger", hex: "#ff3b5c", ink: "light", category: "semantic" },
+  { name: "Alabaster Light", token: "--surface-cream", hex: "#faf9f6", ink: "dark", category: "brand" },
   { name: "Brand Crimson", token: "--accent", hex: "#dc2626", ink: "light", category: "brand" },
   { name: "Champagne Gold", token: "--accent", hex: "#c9a24b", ink: "dark", category: "brand" },
   { name: "Royal Emerald", token: "--accent", hex: "#10b981", ink: "dark", category: "brand" },
   { name: "Sapphire Cobalt", token: "--accent", hex: "#2563eb", ink: "light", category: "brand" },
+  { name: "Imperial Plum", token: "--accent", hex: "#9333ea", ink: "light", category: "brand" },
+  { name: "Burnt Copper", token: "--accent", hex: "#d97745", ink: "dark", category: "brand" },
+  { name: "Natural Titanium", token: "--accent", hex: "#94a3b8", ink: "dark", category: "brand" },
 ];
 
 export const SECTION1_TABS: CodeTab[] = [

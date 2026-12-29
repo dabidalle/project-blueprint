@@ -179,7 +179,13 @@ export function Navbar({
         <div ref={progressRef} className="viewport-progress-fill" />
       </div>
 
-      <header className={cn("site-header", scrolled && "is-scrolled")}>
+      <header
+        className={cn(
+          "site-header",
+          scrolled && "is-scrolled",
+          menuOpen && "is-menu-open"
+        )}
+      >
         <nav className="site-header-inner" aria-label="Blueprint navigation">
           <div className="site-header-left">
             <a
@@ -188,8 +194,7 @@ export function Navbar({
               draggable={false}
               onClick={(e) => {
                 e.preventDefault();
-                if (menuOpen) setMenuOpen(false);
-                onNavigate("top", { fromCurtain: false });
+                onNavigate("top", { fromCurtain: menuOpen });
               }}
             >
               <span className="brand-wordmark">
@@ -207,10 +212,17 @@ export function Navbar({
               aria-controls="sectionMenuOverlay"
               onClick={() => setMenuOpen((v) => !v)}
             >
-              <span className="header-menu-label">{menuOpen ? "Close" : "Menu"}</span>
-              <span className="header-menu-icon-stage" aria-hidden="true">
-                <MenuIcon className={cn("hi-md menu-icon", !menuOpen && "is-active")} />
-                <CancelIcon className={cn("hi-md menu-icon", menuOpen && "is-active")} />
+              <span className="header-menu-label-stage" aria-hidden="true">
+                <span className={cn("header-menu-text", !menuOpen && "is-active")}>Menu</span>
+                {isDesktop && canHover ? (
+                  <span className={cn("header-menu-esc", menuOpen && "is-active")}>Esc</span>
+                ) : (
+                  <span className={cn("header-menu-text", menuOpen && "is-active")}>Close</span>
+                )}
+              </span>
+              <span className="header-menu-circle" aria-hidden="true">
+                <MenuIcon className={cn("hi-md menu-icon menu-icon-bars", !menuOpen && "is-active")} />
+                <CancelIcon className={cn("hi-sm menu-icon menu-icon-close", menuOpen && "is-active")} />
               </span>
             </button>
           </div>
@@ -231,39 +243,6 @@ export function Navbar({
         aria-hidden={!menuOpen}
       >
         <div className="section-menu-inner">
-          {/* Dedicated Top Bar with Explicit Close Button */}
-          <div className="section-menu-topbar">
-            <a
-              href="#top"
-              className="nav-brand"
-              draggable={false}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate("top", { fromCurtain: true });
-              }}
-            >
-              <span className="brand-wordmark">
-                Blueprint<span className="brand-ext">.md</span>
-              </span>
-            </a>
-
-            <button
-              type="button"
-              className="section-menu-close-btn"
-              aria-label="Close menu"
-              onClick={() => setMenuOpen(false)}
-            >
-              {isDesktop && canHover && (
-                <span className="section-menu-esc" aria-hidden="true">
-                  Esc
-                </span>
-              )}
-              <span className="section-menu-close-circle" aria-hidden="true">
-                <CancelIcon className="hi-sm" />
-              </span>
-            </button>
-          </div>
-
           {/* Responsive Body: Compact Single Column on Mobile, Editorial 2-Col on Desktop */}
           <div className="section-menu-body">
             <nav className="section-menu-list" aria-label="Jump to section">

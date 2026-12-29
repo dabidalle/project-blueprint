@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Alexandria, Google_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { Providers } from "@/components/providers";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const googleSans = Google_Sans({
@@ -45,24 +46,50 @@ const lineSeed = localFont({
   display: "swap",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Blueprint.md — Interactive Engineering & UI/UX Spec",
-  description:
-    "Canonical Next.js App Router engineering standard, Tailwind v4 high-contrast design system, real browser telemetry, and interactive UI component playground.",
+  title: {
+    default: SITE_TITLE,
+    template: `%s — ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   openGraph: {
-    title: "Blueprint.md — Interactive Engineering & UI/UX Spec",
-    description:
-      "One blueprint. Every new repository. Real tokens, Hugeicons, LINE Seed Sans, Alexandria RTL, and GPU-composited motion.",
     type: "website",
+    url: "/",
+    siteName: SITE_NAME,
+    locale: "en_US",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Blueprint.md — Interactive Engineering & UI/UX Spec",
-    description:
-      "Canonical Next.js App Router engineering standard & live UI/UX playground.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  appleWebApp: {
+    capable: true,
+    title: SITE_NAME,
+    statusBarStyle: "black-translucent",
+  },
+  formatDetection: {
+    telephone: false,
+    date: false,
+    address: false,
+    email: false,
   },
 };
 

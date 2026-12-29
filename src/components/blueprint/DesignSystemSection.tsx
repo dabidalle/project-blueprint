@@ -174,8 +174,9 @@ export function DesignSystemSection({
   const { showToast } = useToast();
   const { device, isTouch } = useDevice();
 
-  // Color swatch filter & copy state
+  // Color swatch filter, expand & copy state
   const [swatchFilter, setSwatchFilter] = React.useState<SwatchFilter>("all");
+  const [swatchesExpanded, setSwatchesExpanded] = React.useState(false);
   const [copiedSwatch, setCopiedSwatch] = React.useState<string | null>(null);
   const swatchTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const swatchPillRef = React.useRef<HTMLSpanElement>(null);
@@ -662,6 +663,24 @@ export function DesignSystemSection({
     [swatchFilter]
   );
 
+  const canExpandSwatches = swatchFilter === "all" && filteredSwatches.length > 10;
+  const visibleSwatches = React.useMemo(() => {
+    if (!canExpandSwatches || swatchesExpanded) return filteredSwatches;
+    const previewNames = new Set([
+      "Dark Canvas",
+      "Dark Surface 2",
+      "Light Canvas",
+      "Dark Foreground",
+      "Light Foreground",
+      "Brand Crimson",
+      "Champagne Gold",
+      "Royal Emerald",
+      "Sapphire Cobalt",
+      "Imperial Plum",
+    ]);
+    return filteredSwatches.filter((sw) => previewNames.has(sw.name));
+  }, [canExpandSwatches, swatchesExpanded, filteredSwatches]);
+
   return (
     <section className="section reveal" id="section-4">
       <div className="section-head">
@@ -676,9 +695,14 @@ export function DesignSystemSection({
       </div>
 
       <div className="swatch-toolbar">
-        <h3 className="subsection-title" style={{ margin: 0 }}>
-          Interactive Color Tokens
-        </h3>
+        <div className="swatch-heading-wrap">
+          <h3 className="subsection-title" style={{ margin: 0 }}>
+            Interactive Color Tokens
+          </h3>
+          <span className="ui-badge tabular-nums">
+            <MorphNumber value={filteredSwatches.length} numericValue={filteredSwatches.length} />
+          </span>
+        </div>
         <div className="tab-group" role="tablist" aria-label="Filter color tokens">
           <span ref={swatchPillRef} className="sliding-pill" aria-hidden="true" />
           {SWATCH_FILTER_OPTIONS.map((opt, idx) => (
@@ -693,6 +717,7 @@ export function DesignSystemSection({
               className={cn("tab-btn", swatchFilter === opt.id && "is-active")}
               onClick={() => {
                 setSwatchFilter(opt.id);
+                setSwatchesExpanded(false);
                 syncSwatchPill(idx, false);
               }}
             >
@@ -707,10 +732,10 @@ export function DesignSystemSection({
           layout
           transition={{ layout: { duration: 0.46, ease: [0.22, 1, 0.36, 1] } }}
           className="swatch-grid"
-          data-count={filteredSwatches.length}
+          data-count={visibleSwatches.length}
         >
           <AnimatePresence mode="popLayout" initial={false}>
-            {filteredSwatches.map((sw) => {
+            {visibleSwatches.map((sw) => {
               const isCopied = copiedSwatch === sw.hex;
               return (
                 <m.button
@@ -754,6 +779,22 @@ export function DesignSystemSection({
             })}
           </AnimatePresence>
         </m.div>
+
+        {canExpandSwatches && (
+          <button
+            type="button"
+            className={cn("swatch-expand-bar", swatchesExpanded && "is-expanded")}
+            aria-expanded={swatchesExpanded}
+            onClick={() => setSwatchesExpanded((v) => !v)}
+          >
+            <span>
+              {swatchesExpanded
+                ? "Collapse palette"
+                : `Show all ${filteredSwatches.length} tokens`}
+            </span>
+            <ArrowDownIcon className="hi-xs swatch-expand-icon" />
+          </button>
+        )}
       </div>
 
       <Collapsible
