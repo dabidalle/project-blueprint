@@ -1138,7 +1138,7 @@ export function DesignSystemSection({
                     }
                     aria-checked={selectedWeight === w.weight}
                     data-tooltip={
-                      !isTouch && !isSupported
+                      canHover && !isSupported
                         ? `Not available in ${selectedFontObj.label}`
                         : undefined
                     }
