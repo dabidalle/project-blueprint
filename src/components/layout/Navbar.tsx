@@ -82,114 +82,281 @@ export function Navbar({
   const [launchingTop, setLaunchingTop] = React.useState(false);
 
   const progressRef = React.useRef<HTMLDivElement>(null);
+  const sheetRef = React.useRef<HTMLDivElement>(null);
   const innerRef = React.useRef<HTMLDivElement>(null);
-  const dragCleanupTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const dragRef = React.useRef<{
+  const scrimRef = React.useRef<HTMLDivElement>(null);
+
+  // Unified critically-damped iOS-style spring engine (stiffness 420, damping 42, mass 1)
+  const springRef = React.useRef<{
+    y: number;
+    v: number;
+    target: number;
+    pushH: number;
+    rafId: number;
+    lastTs: number;
+    dragging: boolean;
     pointerId: number;
     startY: number;
-    lastY: number;
-    lastTime: number;
-    velocity: number;
-    pushH: number;
-    lastDy: number;
+    startSpringY: number;
+    lastPointerY: number;
+    lastPointerTs: number;
+    releaseVel: number;
     moved: boolean;
-    rafId: number;
     curtainEl: HTMLElement | null;
     sheetEl: HTMLElement | null;
     scrimEl: HTMLDivElement | null;
-  } | null>(null);
+  }>({
+    y: 0,
+    v: 0,
+    target: 0,
+    pushH: 420,
+    rafId: 0,
+    lastTs: 0,
+    dragging: false,
+    pointerId: -1,
+    startY: 0,
+    startSpringY: 0,
+    lastPointerY: 0,
+    lastPointerTs: 0,
+    releaseVel: 0,
+    moved: false,
+    curtainEl: null,
+    sheetEl: null,
+    scrimEl: null,
+  });
+
+  const getPushHeight = React.useCallback(() => {
+    const el = innerRef.current;
+    const vh = window.innerHeight || 800;
+    const peek = window.innerWidth < 768 ? 48 : 96;
+    const natural = el
+      ? Math.ceil(el.scrollHeight || el.getBoundingClientRect().height || 420)
+      : 420;
+    return Math.min(natural, Math.max(300, vh - peek));
+  }, []);
+
+  const renderSpringFrame = React.useCallback((y: number, pushH: number, isArmed?: boolean) => {
+    const s = springRef.current;
+    const curtainEl = s.curtainEl ?? document.querySelector<HTMLElement>(".page-curtain");
+    const sheetEl = s.sheetEl ?? sheetRef.current;
+    const scrimEl = s.scrimEl ?? scrimRef.current;
+    s.curtainEl = curtainEl;
+    s.sheetEl = sheetEl;
+    s.scrimEl = scrimEl;
+
+    const progress = pushH > 0 ? Math.min(1, Math.max(0, y / pushH)) : 0;
+    const isVisible = y > 0.5 || s.dragging;
+
+    if (curtainEl) {
+      curtainEl.classList.toggle("is-menu-active", isVisible);
+      curtainEl.style.setProperty("transform", isVisible ? `translate3d(0, ${y.toFixed(2)}px, 0)` : "");
+    }
+    if (sheetEl) {
+      const lift = (1 - progress) * -16;
+      sheetEl.style.setProperty("transform", `translate3d(0, ${lift.toFixed(2)}px, 0)`);
+      sheetEl.style.setProperty("opacity", progress.toFixed(3));
+    }
+    if (scrimEl) {
+      scrimEl.style.setProperty("transform", `translate3d(0, ${(y - pushH).toFixed(2)}px, 0)`);
+      scrimEl.style.setProperty("opacity", progress.toFixed(3));
+      if (isArmed !== undefined) {
+        scrimEl.classList.toggle("is-armed", isArmed);
+      }
+    }
+  }, []);
+
+  const runSpringTo = React.useCallback(
+    (target: number, initialVelocity = 0) => {
+      const s = springRef.current;
+      if (s.rafId) {
+        cancelAnimationFrame(s.rafId);
+        s.rafId = 0;
+      }
+
+      const pushH = getPushHeight();
+      s.pushH = pushH;
+      document.documentElement.style.setProperty("--menu-push-h", `${pushH}px`);
+      s.target = target;
+      s.v = initialVelocity;
+
+      const reduced =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (reduced) {
+        s.y = target;
+        s.v = 0;
+        renderSpringFrame(target, pushH, false);
+        if (target === 0) {
+          document.documentElement.style.removeProperty("--menu-clip-top");
+        }
+        return;
+      }
+
+      const STIFFNESS = 420;
+      const DAMPING = 42;
+      s.lastTs = performance.now();
+
+      const step = (now: number) => {
+        if (s.dragging) {
+          s.rafId = 0;
+          return;
+        }
+        const dt = Math.min(0.032, Math.max(0.001, (now - s.lastTs) / 1000));
+        s.lastTs = now;
+
+        // Semi-implicit Euler spring integration
+        const force = -STIFFNESS * (s.y - s.target) - DAMPING * s.v;
+        s.v += force * dt;
+        s.y += s.v * dt;
+
+        // Clamp clean arrival at 0 so page never overshoots above viewport top
+        if (s.target === 0 && s.y < 0) {
+          s.y = 0;
+          s.v = 0;
+        }
+
+        const settled = Math.abs(s.y - s.target) < 0.35 && Math.abs(s.v) < 8;
+        if (settled) {
+          s.y = s.target;
+          s.v = 0;
+          s.rafId = 0;
+          renderSpringFrame(s.y, s.pushH, false);
+          if (s.target === 0) {
+            document.documentElement.style.removeProperty("--menu-clip-top");
+          }
+          return;
+        }
+
+        renderSpringFrame(s.y, s.pushH);
+        s.rafId = requestAnimationFrame(step);
+      };
+
+      s.rafId = requestAnimationFrame(step);
+    },
+    [getPushHeight, renderSpringFrame]
+  );
+
+  // Drive unified spring whenever menuOpen toggles (button, Esc, or section jump)
+  React.useEffect(() => {
+    const s = springRef.current;
+    const pushH = getPushHeight();
+    s.pushH = pushH;
+    document.documentElement.style.setProperty("--menu-push-h", `${pushH}px`);
+
+    if (menuOpen) {
+      if (!document.documentElement.style.getPropertyValue("--menu-clip-top")) {
+        const sy = Math.round(window.scrollY || window.pageYOffset || 0);
+        document.documentElement.style.setProperty("--menu-clip-top", `${sy}px`);
+      }
+      if (!s.dragging && s.target !== pushH) {
+        runSpringTo(pushH, s.v);
+      }
+    } else if (!s.dragging && (s.y > 0.5 || s.target !== 0)) {
+      runSpringTo(0, s.v);
+    }
+  }, [menuOpen, getPushHeight, runSpringTo]);
+
+  // Keep --menu-push-h synced on resize
+  React.useEffect(() => {
+    const el = innerRef.current;
+    if (!el) return;
+    const syncHeight = () => {
+      const pushH = getPushHeight();
+      springRef.current.pushH = pushH;
+      document.documentElement.style.setProperty("--menu-push-h", `${pushH}px`);
+      if (menuOpen && !springRef.current.dragging && !springRef.current.rafId) {
+        springRef.current.y = pushH;
+        springRef.current.target = pushH;
+        renderSpringFrame(pushH, pushH, false);
+      }
+    };
+    syncHeight();
+    const ro = new ResizeObserver(syncHeight);
+    ro.observe(el);
+    window.addEventListener("resize", syncHeight, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", syncHeight);
+    };
+  }, [menuOpen, getPushHeight, renderSpringFrame]);
+
+  // Cleanup spring rAF on unmount
+  React.useEffect(() => {
+    const s = springRef.current;
+    return () => {
+      if (s.rafId) cancelAnimationFrame(s.rafId);
+    };
+  }, []);
 
   const handleScrimPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!menuOpen || (e.pointerType === "mouse" && e.button !== 0)) return;
-    if (dragCleanupTimerRef.current) {
-      clearTimeout(dragCleanupTimerRef.current);
-      dragCleanupTimerRef.current = null;
+    const s = springRef.current;
+    // Interrupt spring mid-flight!
+    if (s.rafId) {
+      cancelAnimationFrame(s.rafId);
+      s.rafId = 0;
     }
-    const rawPush = parseFloat(
-      getComputedStyle(document.documentElement).getPropertyValue("--menu-push-h")
-    );
-    const pushH = Number.isFinite(rawPush) && rawPush > 0 ? rawPush : 420;
-    const curtainEl = document.querySelector<HTMLElement>(".page-curtain");
-    const sheetEl = innerRef.current?.parentElement ?? null;
-    const scrimEl = e.currentTarget;
-
-    dragRef.current = {
-      pointerId: e.pointerId,
-      startY: e.clientY,
-      lastY: e.clientY,
-      lastTime: performance.now(),
-      velocity: 0,
-      pushH,
-      lastDy: 0,
-      moved: false,
-      rafId: 0,
-      curtainEl,
-      sheetEl,
-      scrimEl,
-    };
+    const pushH = getPushHeight();
+    s.pushH = pushH;
+    s.dragging = true;
+    s.pointerId = e.pointerId;
+    s.startY = e.clientY;
+    s.startSpringY = s.y > 0 ? s.y : pushH;
+    s.lastPointerY = e.clientY;
+    s.lastPointerTs = performance.now();
+    s.releaseVel = 0;
+    s.moved = false;
+    s.curtainEl = document.querySelector<HTMLElement>(".page-curtain");
+    s.sheetEl = sheetRef.current;
+    s.scrimEl = e.currentTarget;
 
     try {
-      scrimEl.setPointerCapture(e.pointerId);
+      e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      // Ignore synthetic pointer capture errors
+      // Ignore synthetic capture errors
     }
-    curtainEl?.classList.add("is-menu-dragging");
-    sheetEl?.classList.add("is-menu-dragging");
-    scrimEl.classList.add("is-dragging");
+    e.currentTarget.classList.add("is-dragging");
   };
 
   const handleScrimPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag || drag.pointerId !== e.pointerId) return;
+    const s = springRef.current;
+    if (!s.dragging || s.pointerId !== e.pointerId) return;
 
     const now = performance.now();
-    const dt = Math.max(1, now - drag.lastTime);
-    const instVel = (e.clientY - drag.lastY) / dt;
-    drag.velocity = drag.velocity * 0.6 + instVel * 0.4;
-    drag.lastY = e.clientY;
-    drag.lastTime = now;
+    const dtSec = Math.max(0.001, (now - s.lastPointerTs) / 1000);
+    const instVel = (e.clientY - s.lastPointerY) / dtSec; // px/s
+    s.releaseVel = s.releaseVel * 0.55 + instVel * 0.45;
+    s.lastPointerY = e.clientY;
+    s.lastPointerTs = now;
 
-    const rawDy = e.clientY - drag.startY;
-    if (Math.abs(rawDy) > 5) drag.moved = true;
+    const rawDy = e.clientY - s.startY;
+    if (Math.abs(rawDy) > 5) s.moved = true;
 
-    // 1:1 upward pull, soft asymptotic rubber-band downward
-    const dy =
-      rawDy < 0
-        ? Math.max(-drag.pushH, rawDy)
-        : (32 * rawDy) / (rawDy + 120);
-    drag.lastDy = dy;
-
-    if (!drag.rafId) {
-      drag.rafId = requestAnimationFrame(() => {
-        const d = dragRef.current;
-        if (!d) return;
-        d.rafId = 0;
-        const nextY = Math.max(0, d.pushH + d.lastDy);
-        const progress = Math.min(1, Math.max(0, nextY / d.pushH));
-        const threshold = Math.min(64, d.pushH * 0.18);
-        const armed = d.lastDy <= -threshold;
-
-        if (d.curtainEl) {
-          d.curtainEl.style.transform = `translate3d(0, ${nextY.toFixed(1)}px, 0)`;
-        }
-        if (d.scrimEl) {
-          d.scrimEl.style.transform = `translate3d(0, ${d.lastDy.toFixed(1)}px, 0)`;
-          d.scrimEl.classList.toggle("is-armed", armed);
-        }
-        if (d.sheetEl) {
-          const lift = (1 - progress) * -16;
-          d.sheetEl.style.transform = `translate3d(0, ${lift.toFixed(1)}px, 0)`;
-          d.sheetEl.style.opacity = `${(0.25 + progress * 0.75).toFixed(3)}`;
-        }
-      });
+    const rawY = s.startSpringY + rawDy;
+    // Free 1:1 tracking between 0 and pushH; soft asymptotic rubber-band beyond pushH
+    let nextY: number;
+    if (rawY <= 0) {
+      nextY = 0;
+    } else if (rawY <= s.pushH) {
+      nextY = rawY;
+    } else {
+      const over = rawY - s.pushH;
+      nextY = s.pushH + (34 * over) / (over + 120);
     }
+
+    s.y = nextY;
+    const closerToTop = nextY < s.pushH * 0.5;
+    const flickingUp = s.releaseVel < -400;
+    renderSpringFrame(nextY, s.pushH, closerToTop || flickingUp);
   };
 
   const finishScrimDrag = (e: React.PointerEvent<HTMLDivElement>, cancelled: boolean) => {
-    const drag = dragRef.current;
-    if (!drag || drag.pointerId !== e.pointerId) return;
-    dragRef.current = null;
-    if (drag.rafId) cancelAnimationFrame(drag.rafId);
+    const s = springRef.current;
+    if (!s.dragging || s.pointerId !== e.pointerId) return;
+    s.dragging = false;
+    s.pointerId = -1;
+
     try {
       if (e.currentTarget.hasPointerCapture(e.pointerId)) {
         e.currentTarget.releasePointerCapture(e.pointerId);
@@ -197,68 +364,28 @@ export function Navbar({
     } catch {
       // Ignore if already released
     }
+    e.currentTarget.classList.remove("is-dragging", "is-armed");
 
-    const { curtainEl, sheetEl, scrimEl, lastDy, pushH, moved, velocity } = drag;
-    const threshold = Math.min(64, pushH * 0.18);
-    const shouldClose = !cancelled && (!moved || lastDy <= -threshold || velocity < -0.28);
-
-    // Re-enable smooth CSS transitions & flush style so browser interpolates from exact release Y
-    curtainEl?.classList.remove("is-menu-dragging");
-    sheetEl?.classList.remove("is-menu-dragging");
-    scrimEl?.classList.remove("is-dragging", "is-armed");
-    if (curtainEl) void curtainEl.offsetHeight;
-
-    if (shouldClose) {
-      if (curtainEl) curtainEl.style.transform = "translate3d(0, 0, 0)";
-      if (scrimEl) {
-        scrimEl.style.transform = `translate3d(0, ${(-pushH).toFixed(1)}px, 0)`;
-        scrimEl.style.opacity = "0";
-      }
-      if (sheetEl) {
-        sheetEl.style.transform = "";
-        sheetEl.style.opacity = "";
-      }
-      setMenuOpen(false);
-      dragCleanupTimerRef.current = setTimeout(() => {
-        dragCleanupTimerRef.current = null;
-        if (curtainEl) curtainEl.style.transform = "";
-        if (scrimEl) {
-          scrimEl.style.transform = "";
-          scrimEl.style.opacity = "";
-        }
-      }, 540);
-    } else {
-      if (curtainEl) curtainEl.style.transform = "";
-      if (scrimEl) scrimEl.style.transform = "";
-      if (sheetEl) {
-        sheetEl.style.transform = "";
-        sheetEl.style.opacity = "";
+    // Hybrid closer-edge + fast flick (> 400px/s) decision
+    let shouldClose = false;
+    if (!cancelled) {
+      if (!s.moved) {
+        shouldClose = true; // Clean tap closes
+      } else if (Math.abs(s.releaseVel) > 400) {
+        shouldClose = s.releaseVel < 0; // Fast flick decides edge
+      } else {
+        shouldClose = s.y < s.pushH * 0.5; // Closer edge (50% midpoint)
       }
     }
-  };
 
-  // Measure real revealed menu height so .page-curtain drops by the exact amount
-  React.useEffect(() => {
-    const el = innerRef.current;
-    if (!el) return;
-    const syncHeight = () => {
-      const vh = window.innerHeight || 800;
-      const peek = window.innerWidth < 768 ? 48 : 96;
-      const natural = Math.ceil(el.scrollHeight || el.getBoundingClientRect().height || 420);
-      const pushH = Math.min(natural, Math.max(300, vh - peek));
-      document.documentElement.style.setProperty("--menu-push-h", `${pushH}px`);
-    };
-    syncHeight();
-    const raf = requestAnimationFrame(syncHeight);
-    const ro = new ResizeObserver(syncHeight);
-    ro.observe(el);
-    window.addEventListener("resize", syncHeight, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      window.removeEventListener("resize", syncHeight);
-    };
-  }, [menuOpen]);
+    const clampedVel = Math.max(-2800, Math.min(2800, s.releaseVel));
+    if (shouldClose) {
+      runSpringTo(0, clampedVel);
+      setMenuOpen(false);
+    } else {
+      runSpringTo(s.pushH, clampedVel);
+    }
+  };
 
   // Scroll depth + crisp fixed viewport top 2px progress hairline
   React.useEffect(() => {
@@ -385,7 +512,7 @@ export function Navbar({
         aria-label="Navigation and appearance menu"
         aria-hidden={!menuOpen}
       >
-        <div className="section-menu-sheet">
+        <div ref={sheetRef} className="section-menu-sheet">
           <div ref={innerRef} className="section-menu-inner">
             <nav className="section-menu-list" aria-label="Jump to section">
               {NAV_SECTIONS.map((sec, idx) => {
@@ -478,6 +605,7 @@ export function Navbar({
 
       {/* Interactive drag-up handle & tap-to-dismiss layer over the pushed-down website page */}
       <div
+        ref={scrimRef}
         className={cn("page-curtain-scrim", menuOpen && "is-open")}
         role="button"
         tabIndex={menuOpen ? 0 : -1}

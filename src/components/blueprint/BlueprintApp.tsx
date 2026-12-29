@@ -55,8 +55,6 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
 
   const [activeSection, setActiveSection] = React.useState("section-1");
   const [menuOpen, setMenuOpen] = React.useState(false);
-  const curtainRef = React.useRef<HTMLDivElement>(null);
-  const menuCloseTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const [chosenSection, setChosenSection] = React.useState<string | null>(null);
   const [isCurtainNavigating, setIsCurtainNavigating] = React.useState(false);
   const [modalOpen, setModalOpen] = React.useState(false);
@@ -618,33 +616,6 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
     );
   };
 
-  // Lock viewport clip-top while .page-curtain drops down or rises back up (DOM-only, zero extra renders)
-  React.useEffect(() => {
-    const curtainEl = curtainRef.current;
-    if (menuCloseTimerRef.current) {
-      clearTimeout(menuCloseTimerRef.current);
-      menuCloseTimerRef.current = null;
-    }
-    if (menuOpen) {
-      curtainEl?.classList.remove("is-menu-closing");
-      const sy = Math.round(window.scrollY || window.pageYOffset || 0);
-      document.documentElement.style.setProperty("--menu-clip-top", `${sy}px`);
-    } else {
-      const hadClip = document.documentElement.style.getPropertyValue("--menu-clip-top");
-      if (hadClip) {
-        curtainEl?.classList.add("is-menu-closing");
-        menuCloseTimerRef.current = setTimeout(() => {
-          curtainEl?.classList.remove("is-menu-closing");
-          document.documentElement.style.removeProperty("--menu-clip-top");
-          menuCloseTimerRef.current = null;
-        }, 560);
-      }
-    }
-    return () => {
-      if (menuCloseTimerRef.current) clearTimeout(menuCloseTimerRef.current);
-    };
-  }, [menuOpen]);
-
   const completedChecks = PREFLIGHT_ITEMS.filter((item) => checks[item.id]).length;
   const progressPct = Math.round((completedChecks / PREFLIGHT_ITEMS.length) * 100);
 
@@ -660,7 +631,7 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
         isCurtainNavigating={isCurtainNavigating}
       />
 
-      <div ref={curtainRef} className={cn("page-curtain", menuOpen && "is-menu-open")}>
+      <div className="page-curtain">
         <main ref={mainRef} className="container" id="top">
         {/* Hero */}
         <header className="hero">
