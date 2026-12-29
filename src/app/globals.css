@@ -1011,12 +1011,13 @@ button, a {
   background-color: var(--surface-1);
   visibility: hidden;
   pointer-events: none;
-  transition: visibility 0s linear 0.56s;
+}
+.section-menu-overlay.is-spring-visible {
+  visibility: visible;
 }
 .section-menu-overlay.is-open {
   visibility: visible;
   pointer-events: auto;
-  transition: visibility 0s linear 0s;
 }
 
 .section-menu-sheet {

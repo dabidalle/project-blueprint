@@ -123,6 +123,7 @@ export function Navbar({
   const logoTapRef = React.useRef<{ count: number; lastTs: number }>({ count: 0, lastTs: 0 });
 
   const progressRef = React.useRef<HTMLDivElement>(null);
+  const overlayRef = React.useRef<HTMLDivElement>(null);
   const sheetRef = React.useRef<HTMLDivElement>(null);
   const innerRef = React.useRef<HTMLDivElement>(null);
   const scrimRef = React.useRef<HTMLDivElement>(null);
@@ -192,6 +193,8 @@ export function Navbar({
     const progress = pushH > 0 ? Math.min(1, Math.max(0, y / pushH)) : 0;
     const isVisible = y > 0.5 || s.dragging;
     const yTransform = isVisible ? `translate3d(0, ${y.toFixed(2)}px, 0)` : "";
+
+    overlayRef.current?.classList.toggle("is-spring-visible", isVisible);
 
     if (curtainEl) {
       curtainEl.classList.toggle("is-menu-active", isVisible);
@@ -564,6 +567,7 @@ export function Navbar({
 
       {/* Top Page-Push Reveal Menu (Sits Behind .page-curtain, Unveiled as Page Drops) */}
       <div
+        ref={overlayRef}
         id="sectionMenuOverlay"
         className={cn(
           "section-menu-overlay",
