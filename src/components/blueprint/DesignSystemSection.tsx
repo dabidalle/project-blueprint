@@ -41,6 +41,7 @@ import {
   GLOBALS_CSS_SNIPPET,
 } from "@/lib/blueprint-data";
 import { cn } from "@/lib/cn";
+import { positionSlidingPill } from "@/lib/sliding-pill";
 
 type SwatchFilter = "all" | ColorSwatchCategory;
 
@@ -334,80 +335,25 @@ export function DesignSystemSection({
   const activeWeightMeta =
     WEIGHT_OPTIONS.find((w) => w.weight === fontWeight) ?? WEIGHT_OPTIONS[2];
 
-  // Position sliding pills for font switcher & segmented radio
+  // Position sliding pills with sub-pixel accuracy (zero ±1px rounding drift)
   const syncFontPill = React.useCallback((idx: number, instant: boolean) => {
-    const pill = fontPillRef.current;
-    const btn = fontBtnRefs.current[idx];
-    if (!pill || !btn || btn.offsetWidth <= 0) return;
-    if (instant) pill.classList.add("is-instant");
-    pill.style.width = `${btn.offsetWidth}px`;
-    pill.style.height = `${btn.offsetHeight}px`;
-    pill.style.transform = `translate3d(${btn.offsetLeft}px, ${btn.offsetTop}px, 0)`;
-    pill.style.opacity = "1";
-    if (instant) {
-      void pill.offsetWidth;
-      pill.classList.remove("is-instant");
-    }
+    positionSlidingPill(fontPillRef.current, fontBtnRefs.current[idx], instant);
   }, []);
 
   const syncSegPill = React.useCallback((idx: number, instant: boolean) => {
-    const pill = segPillRef.current;
-    const btn = segBtnRefs.current[idx];
-    if (!pill || !btn || btn.offsetWidth <= 0) return;
-    if (instant) pill.classList.add("is-instant");
-    pill.style.width = `${btn.offsetWidth}px`;
-    pill.style.height = `${btn.offsetHeight}px`;
-    pill.style.transform = `translate3d(${btn.offsetLeft}px, ${btn.offsetTop}px, 0)`;
-    pill.style.opacity = "1";
-    if (instant) {
-      void pill.offsetWidth;
-      pill.classList.remove("is-instant");
-    }
+    positionSlidingPill(segPillRef.current, segBtnRefs.current[idx], instant);
   }, []);
 
   const syncCardRadioPill = React.useCallback((idx: number, instant: boolean) => {
-    const pill = cardRadioPillRef.current;
-    const btn = cardRadioBtnRefs.current[idx];
-    if (!pill || !btn || btn.offsetWidth <= 0) return;
-    if (instant) pill.classList.add("is-instant");
-    pill.style.width = `${btn.offsetWidth}px`;
-    pill.style.height = `${btn.offsetHeight}px`;
-    pill.style.transform = `translate3d(${btn.offsetLeft}px, ${btn.offsetTop}px, 0)`;
-    pill.style.opacity = "1";
-    if (instant) {
-      void pill.offsetWidth;
-      pill.classList.remove("is-instant");
-    }
+    positionSlidingPill(cardRadioPillRef.current, cardRadioBtnRefs.current[idx], instant);
   }, []);
 
   const syncWeightPill = React.useCallback((weight: number, instant: boolean) => {
-    const pill = weightPillRef.current;
-    const btn = weightBtnRefs.current[weight];
-    if (!pill || !btn || btn.offsetWidth <= 0) return;
-    if (instant) pill.classList.add("is-instant");
-    pill.style.width = `${btn.offsetWidth}px`;
-    pill.style.height = `${btn.offsetHeight}px`;
-    pill.style.transform = `translate3d(${btn.offsetLeft}px, ${btn.offsetTop}px, 0)`;
-    pill.style.opacity = "1";
-    if (instant) {
-      void pill.offsetWidth;
-      pill.classList.remove("is-instant");
-    }
+    positionSlidingPill(weightPillRef.current, weightBtnRefs.current[weight], instant);
   }, []);
 
   const syncSwatchPill = React.useCallback((idx: number, instant: boolean) => {
-    const pill = swatchPillRef.current;
-    const btn = swatchFilterBtnRefs.current[idx];
-    if (!pill || !btn || btn.offsetWidth <= 0) return;
-    if (instant) pill.classList.add("is-instant");
-    pill.style.width = `${btn.offsetWidth}px`;
-    pill.style.height = `${btn.offsetHeight}px`;
-    pill.style.transform = `translate3d(${btn.offsetLeft}px, ${btn.offsetTop}px, 0)`;
-    pill.style.opacity = "1";
-    if (instant) {
-      void pill.offsetWidth;
-      pill.classList.remove("is-instant");
-    }
+    positionSlidingPill(swatchPillRef.current, swatchFilterBtnRefs.current[idx], instant);
   }, []);
 
   // Keep latest pill targets in a ref so mount/resize/font-load effects never kill active slides

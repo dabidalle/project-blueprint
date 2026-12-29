@@ -7,6 +7,7 @@ import { MorphNumber } from "@/components/ui/MorphNumber";
 import { useToast } from "@/components/ui/Toast";
 import { detectCodeLang, tokenizeLine } from "@/lib/code-highlight";
 import { cn } from "@/lib/cn";
+import { positionSlidingPill } from "@/lib/sliding-pill";
 
 const COLLAPSE_THRESHOLD = 22;
 const COLLAPSE_PREVIEW = 18;
@@ -52,18 +53,7 @@ export function CodePanel({
   const previewEndRef = React.useRef<HTMLSpanElement>(null);
 
   const positionPill = React.useCallback((idx: number, instant: boolean) => {
-    const pill = pillRef.current;
-    const target = btnRefs.current[idx];
-    if (!pill || !target || target.offsetWidth <= 0) return;
-    if (instant) pill.classList.add("is-instant");
-    pill.style.width = `${target.offsetWidth}px`;
-    pill.style.height = `${target.offsetHeight}px`;
-    pill.style.transform = `translate3d(${target.offsetLeft}px, ${target.offsetTop}px, 0)`;
-    pill.style.opacity = "1";
-    if (instant) {
-      void pill.offsetWidth;
-      pill.classList.remove("is-instant");
-    }
+    positionSlidingPill(pillRef.current, btnRefs.current[idx], instant);
   }, []);
 
   React.useEffect(() => {

@@ -19,6 +19,7 @@ import {
 import { useToast } from "@/components/ui/Toast";
 import { MorphNumber } from "@/components/ui/MorphNumber";
 import { cn } from "@/lib/cn";
+import { positionSlidingPill } from "@/lib/sliding-pill";
 
 type HeroTabId = "spec" | "quickstart" | "controls";
 
@@ -61,18 +62,7 @@ export function HeroBlueprintCard({
   );
 
   const syncPill = React.useCallback((id: HeroTabId, instant: boolean) => {
-    const pill = pillRef.current;
-    const btn = tabRefs.current[id];
-    if (!pill || !btn || btn.offsetWidth <= 0) return;
-    if (instant) pill.classList.add("is-instant");
-    pill.style.width = `${btn.offsetWidth}px`;
-    pill.style.height = `${btn.offsetHeight}px`;
-    pill.style.transform = `translate3d(${btn.offsetLeft}px, ${btn.offsetTop}px, 0)`;
-    pill.style.opacity = "1";
-    if (instant) {
-      void pill.offsetWidth;
-      pill.classList.remove("is-instant");
-    }
+    positionSlidingPill(pillRef.current, tabRefs.current[id], instant);
   }, []);
 
   React.useEffect(() => {
