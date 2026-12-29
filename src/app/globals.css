@@ -4559,8 +4559,7 @@ code.code-root {
   background-color: var(--background);
   border-bottom: 1px solid var(--border);
   box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.22);
-  transform-origin: top center;
-  transition: transform 0.56s var(--ease-expo);
+  transition: transform 0.52s var(--ease-expo);
 }
 .page-curtain.is-menu-open,
 .page-curtain.is-menu-closing {
@@ -4568,11 +4567,11 @@ code.code-root {
   will-change: transform;
 }
 .page-curtain.is-menu-open {
-  transform: translate3d(0, var(--menu-push-h, 520px), 0) scale(0.985);
-  box-shadow: 0 -24px 64px -18px rgba(0, 0, 0, 0.5);
+  transform: translate3d(0, var(--menu-push-h, 520px), 0);
+  box-shadow: 0 -20px 56px -16px rgba(0, 0, 0, 0.45);
 }
 .page-curtain.is-menu-closing {
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
 }
 @media (prefers-reduced-motion: reduce) {
   .page-curtain,

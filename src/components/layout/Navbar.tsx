@@ -90,16 +90,18 @@ export function Navbar({
     if (!el) return;
     const syncHeight = () => {
       const vh = window.innerHeight || 800;
-      const peek = window.innerWidth < 768 ? 56 : 104;
-      const natural = el.scrollHeight || 420;
-      const pushH = Math.min(natural, Math.max(280, vh - peek));
-      document.documentElement.style.setProperty("--menu-push-h", `${Math.round(pushH)}px`);
+      const peek = window.innerWidth < 768 ? 48 : 96;
+      const natural = Math.ceil(el.scrollHeight || el.getBoundingClientRect().height || 420);
+      const pushH = Math.min(natural, Math.max(300, vh - peek));
+      document.documentElement.style.setProperty("--menu-push-h", `${pushH}px`);
     };
     syncHeight();
+    const raf = requestAnimationFrame(syncHeight);
     const ro = new ResizeObserver(syncHeight);
     ro.observe(el);
     window.addEventListener("resize", syncHeight, { passive: true });
     return () => {
+      cancelAnimationFrame(raf);
       ro.disconnect();
       window.removeEventListener("resize", syncHeight);
     };
