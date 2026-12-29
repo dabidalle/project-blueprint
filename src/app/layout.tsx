@@ -9,9 +9,9 @@ const googleSans = Google_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-google-sans",
-  display: "swap",
+  display: "block",
   preload: true,
-  adjustFontFallback: true,
+  adjustFontFallback: false,
   fallback: ["system-ui", "Segoe UI", "Arial", "sans-serif"],
 });
 
