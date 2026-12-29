@@ -226,7 +226,10 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
         attrAccent && ACCENT_KEYS.includes(attrAccent) ? attrAccent : "monochrome";
       setTheme(initialTheme);
       setAccentState(initialAccent);
-      setTokens(readComputedTokens());
+      const nextTokens = readComputedTokens();
+      setTokens((prev) =>
+        prev.bg === nextTokens.bg && prev.fg === nextTokens.fg ? prev : nextTokens
+      );
     });
     return () => cancelAnimationFrame(raf);
   }, []);

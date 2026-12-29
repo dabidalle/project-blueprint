@@ -170,7 +170,8 @@ export function HeroBlueprintCard({
 
       <m.div
         className="hero-card-body-shell"
-        animate={{ height: bodyHeight }}
+        initial={false}
+        animate={bodyHeight === "auto" ? undefined : { height: bodyHeight }}
         transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
       >
         <div ref={measureRef} className="hero-card-measure">
@@ -193,7 +194,7 @@ export function HeroBlueprintCard({
                   <div className="hero-spec-row">
                     <dt>File</dt>
                     <dd className="font-mono tabular-nums">
-                      blueprint.md · <MorphNumber value={mdLines} /> lines
+                      blueprint.md · <MorphNumber value={mdLines} animateOnMount={false} /> lines
                     </dd>
                   </div>
                   <div className="hero-spec-row">

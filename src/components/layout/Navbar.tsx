@@ -195,7 +195,7 @@ export function Navbar({
         </nav>
       </header>
 
-      {/* Unified Mobile-Optimized Full-Screen Menu (All Breakpoints) */}
+      {/* Top-Down Curtain Reveal Menu (All Breakpoints) */}
       <div
         id="sectionMenuOverlay"
         className={cn(
@@ -208,7 +208,13 @@ export function Navbar({
         aria-label="Navigation and appearance menu"
         aria-hidden={!menuOpen}
       >
-        <div className="section-menu-inner">
+        <div
+          className="section-menu-backdrop"
+          aria-hidden="true"
+          onClick={() => setMenuOpen(false)}
+        />
+        <div className="section-menu-sheet">
+          <div className="section-menu-inner">
           {/* Responsive Body: Compact Single Column on Mobile, Editorial 2-Col on Desktop */}
           <div className="section-menu-body">
             <nav className="section-menu-list" aria-label="Jump to section">
@@ -303,6 +309,7 @@ export function Navbar({
               </div>
             </aside>
           </div>
+        </div>
         </div>
       </div>
     </>

@@ -1003,35 +1003,59 @@ button, a {
   opacity: 1;
 }
 
-/* Unified Full-Screen Menu Overlay (All Breakpoints, Solid Minimal Surface) */
+/* Top-Down Curtain Reveal Menu (Full-Width Sheet + Blurred Scrim) */
 .section-menu-overlay {
   position: fixed;
   inset: 0;
-  height: 100dvh;
   z-index: 80;
-  background-color: var(--background);
-  clip-path: inset(0 0 100% 0);
-  opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition:
-    clip-path 0.3s var(--ease-expo),
-    opacity 0.22s ease,
-    visibility 0s linear 0.3s;
+  transition: visibility 0s linear 0.44s;
 }
 .section-menu-overlay.is-open {
-  clip-path: inset(0 0 0% 0);
-  opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition:
-    clip-path 0.34s var(--ease-expo),
-    opacity 0.24s ease,
-    visibility 0s linear 0s;
+  transition: visibility 0s linear 0s;
+}
+
+.section-menu-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.36s var(--ease-expo);
+}
+.light .section-menu-backdrop {
+  background-color: rgba(9, 9, 11, 0.28);
+}
+.section-menu-overlay.is-open .section-menu-backdrop {
+  opacity: 1;
+}
+
+.section-menu-sheet {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-height: min(90dvh, 720px);
+  background-color: var(--background);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 28px 64px -24px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  transform: translate3d(0, -100%, 0);
+  will-change: transform;
+  transition: transform 0.44s var(--ease-expo);
+}
+.light .section-menu-sheet {
+  box-shadow: 0 24px 56px -20px rgba(9, 9, 11, 0.16);
+}
+.section-menu-overlay.is-open .section-menu-sheet {
+  transform: translate3d(0, 0, 0);
 }
 
 .section-menu-inner {
-  height: 100%;
+  max-height: min(90dvh, 720px);
   max-width: 80rem;
   margin-inline: auto;
   overflow-y: auto;
@@ -1041,17 +1065,21 @@ button, a {
   flex-direction: column;
   gap: 1rem;
   padding-inline: 1rem;
-  padding-top: calc(env(safe-area-inset-top, 0px) + 56px + 1rem);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 56px + 0.85rem);
   padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
 }
 @media (min-width: 640px) {
   .section-menu-inner {
     padding-inline: 1.5rem;
-    padding-top: calc(env(safe-area-inset-top, 0px) + 64px + 1.25rem);
+    padding-top: calc(env(safe-area-inset-top, 0px) + 64px + 1rem);
+    padding-bottom: 1.85rem;
   }
 }
 @media (min-width: 1024px) {
-  .section-menu-inner { padding-inline: 2rem; }
+  .section-menu-inner {
+    padding-inline: 2rem;
+    padding-bottom: 2.25rem;
+  }
 }
 
 .section-menu-topbar {
@@ -1145,7 +1173,7 @@ button, a {
   flex-direction: column;
   gap: 0.75rem;
   opacity: 0;
-  transform: translate3d(0, 10px, 0);
+  transform: translate3d(0, -10px, 0);
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 @media (min-width: 1024px) {
@@ -1500,6 +1528,8 @@ button, a {
 
 @media (prefers-reduced-motion: reduce) {
   .section-menu-overlay,
+  .section-menu-backdrop,
+  .section-menu-sheet,
   .section-menu-link,
   .section-menu-footer,
   .menu-icon,
@@ -1510,9 +1540,7 @@ button, a {
     transition-delay: 0ms !important;
     filter: none !important;
   }
-  .section-menu-overlay {
-    clip-path: none !important;
-  }
+  .section-menu-sheet,
   .section-menu-link,
   .section-menu-footer {
     transform: none !important;
@@ -1889,12 +1917,10 @@ button, a {
 @keyframes hero-line-in {
   0% {
     opacity: 0;
-    filter: blur(6px);
-    transform: translate3d(0, 18px, 0);
+    transform: translate3d(0, 100%, 0);
   }
   100% {
     opacity: 1;
-    filter: blur(0);
     transform: translate3d(0, 0, 0);
   }
 }
@@ -1902,12 +1928,12 @@ button, a {
 .hero-line-reveal {
   display: block;
   opacity: 0;
-  animation: hero-line-in 0.72s var(--ease-expo) forwards;
-  animation-delay: 40ms;
+  animation: hero-line-in 0.56s var(--ease-expo) forwards;
+  animation-delay: 20ms;
 }
 
 .hero-line-d2 {
-  animation-delay: 140ms;
+  animation-delay: 95ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
