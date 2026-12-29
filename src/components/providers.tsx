@@ -421,16 +421,150 @@ export function useTheme() {
   return ctx;
 }
 
+/* ==========================================================================
+   Site-wide Magnetic Pull (delegated, GPU translate, mouse-only)
+   ========================================================================== */
+interface MagneticContextValue {
+  enabled: boolean;
+  strength: number;
+  setEnabled: (next: boolean) => void;
+  setStrength: (next: number) => void;
+}
+
+const MagneticContext = React.createContext<MagneticContextValue | null>(null);
+const MAGNETIC_SELECTOR = ".btn, .btn-icon, .header-menu-btn";
+
+function MagneticProvider({ children }: { children: React.ReactNode }) {
+  const { isTouch } = useDevice();
+  const [enabled, setEnabledState] = React.useState(true);
+  const [strength, setStrengthState] = React.useState(6);
+
+  React.useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      try {
+        const e = localStorage.getItem("bp-magnetic");
+        const s = Number(localStorage.getItem("bp-magnetic-strength"));
+        if (e !== null) setEnabledState(e === "1");
+        if (Number.isFinite(s) && s > 0) setStrengthState(s);
+      } catch {
+        // Ignore storage errors
+      }
+    });
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const setEnabled = React.useCallback((next: boolean) => {
+    setEnabledState(next);
+    try {
+      localStorage.setItem("bp-magnetic", next ? "1" : "0");
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const setStrength = React.useCallback((next: number) => {
+    setStrengthState(next);
+    try {
+      localStorage.setItem("bp-magnetic-strength", String(next));
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  React.useEffect(() => {
+    const active =
+      enabled &&
+      !isTouch &&
+      strength > 0 &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!active) return;
+
+    let current: HTMLElement | null = null;
+    let raf = 0;
+    let lastX = 0;
+    let lastY = 0;
+
+    const release = (el: HTMLElement | null) => {
+      if (!el) return;
+      el.style.removeProperty("translate");
+      el.classList.remove("is-magnetic");
+    };
+
+    const apply = () => {
+      raf = 0;
+      if (!current) return;
+      const r = current.getBoundingClientRect();
+      const dx = (lastX - (r.left + r.width / 2)) / (r.width / 2);
+      const dy = (lastY - (r.top + r.height / 2)) / (r.height / 2);
+      const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+      current.style.translate = `${(clamp(dx) * strength).toFixed(2)}px ${(
+        clamp(dy) * strength * 0.6
+      ).toFixed(2)}px`;
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const target = e.target instanceof Element ? e.target : null;
+      const el = target?.closest<HTMLElement>(MAGNETIC_SELECTOR) ?? null;
+      const usable = el && !el.closest(".magnetic-wrap") && !(el as HTMLButtonElement).disabled;
+      const next = usable ? el : null;
+      if (next !== current) {
+        release(current);
+        current = next;
+        current?.classList.add("is-magnetic");
+      }
+      if (!current) return;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+
+    const onLeave = () => {
+      release(current);
+      current = null;
+    };
+
+    document.addEventListener("pointermove", onMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
+    window.addEventListener("blur", onLeave);
+    window.addEventListener("scroll", onLeave, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      release(current);
+      document.removeEventListener("pointermove", onMove);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("blur", onLeave);
+      window.removeEventListener("scroll", onLeave);
+    };
+  }, [enabled, strength, isTouch]);
+
+  const value = React.useMemo(
+    () => ({ enabled, strength, setEnabled, setStrength }),
+    [enabled, strength, setEnabled, setStrength]
+  );
+
+  return <MagneticContext.Provider value={value}>{children}</MagneticContext.Provider>;
+}
+
+export function useMagnetic() {
+  const ctx = React.useContext(MagneticContext);
+  if (!ctx) throw new Error("useMagnetic must be used within Providers");
+  return ctx;
+}
+
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <LazyMotion features={domMax} strict>
       <MotionConfig reducedMotion="user">
         <DeviceProvider>
           <ThemeProvider>
-            <ToastProvider>
-              {children}
-              <TooltipPortal />
-            </ToastProvider>
+            <MagneticProvider>
+              <ToastProvider>
+                {children}
+                <TooltipPortal />
+              </ToastProvider>
+            </MagneticProvider>
           </ThemeProvider>
         </DeviceProvider>
       </MotionConfig>

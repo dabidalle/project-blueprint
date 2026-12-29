@@ -5961,3 +5961,21 @@ html[data-input="touch"] .ui-tooltip {
   animation: sync-pulse 0.85s ease-in-out infinite;
 }
   
+
+/* Site-wide magnetic pull (driven by MagneticProvider, uses independent `translate`) */
+.btn,
+.btn-icon,
+.header-menu-btn {
+  translate: 0 0;
+  transition-property: transform, filter, background-color, box-shadow, color, border-color, opacity, translate;
+  transition-duration: 0.2s, 0.2s, 0.18s, 0.2s, 0.18s, 0.18s, 0.18s, 0.5s;
+  transition-timing-function: var(--ease-expo);
+}
+.btn.is-magnetic,
+.btn-icon.is-magnetic,
+.header-menu-btn.is-magnetic {
+  transition-duration: 0.2s, 0.2s, 0.18s, 0.2s, 0.18s, 0.18s, 0.18s, 0.16s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn-icon, .header-menu-btn { translate: none !important; }
+}

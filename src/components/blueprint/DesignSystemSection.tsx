@@ -32,7 +32,7 @@ import { Collapsible } from "@/components/ui/Collapsible";
 import { ColorPicker } from "@/components/ui/ColorPicker";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { MorphNumber } from "@/components/ui/MorphNumber";
-import { useDevice } from "@/components/providers";
+import { useDevice, useMagnetic } from "@/components/providers";
 import { useToast } from "@/components/ui/Toast";
 import {
   COLOR_SWATCHES,
@@ -301,8 +301,12 @@ export function DesignSystemSection({
   const cardRadioBtnRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
 
   const [miniChecks, setMiniChecks] = React.useState([true, true, false]);
-  const [magneticEnabled, setMagneticEnabled] = React.useState(true);
-  const [magneticStrength, setMagneticStrength] = React.useState(6);
+  const {
+    enabled: magneticEnabled,
+    setEnabled: setMagneticEnabled,
+    strength: magneticStrength,
+    setStrength: setMagneticStrength,
+  } = useMagnetic();
   const [sliderResetSpin, setSliderResetSpin] = React.useState(false);
 
   const [quantity, setQuantity] = React.useState(5);
@@ -1519,12 +1523,12 @@ export function DesignSystemSection({
           <div className="ui-switch-row">
             <div>
               <strong style={{ display: "block", fontSize: "0.84rem" }}>
-                Magnetic Pull (Optional)
+                Magnetic Pull (Site-wide)
               </strong>
               <span style={{ fontSize: "0.74rem", color: "var(--text-secondary)" }}>
                 {isTouch
                   ? "Auto-disabled on touch devices (desktop mouse only)"
-                  : "Pointer pull on mouse hover only"}
+                  : "Every button on the site follows your cursor"}
               </span>
             </div>
             <button
