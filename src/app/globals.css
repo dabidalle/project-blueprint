@@ -742,6 +742,10 @@ button, a {
       border-color 0.24s var(--ease-expo),
       backdrop-filter 0.24s var(--ease-expo);
   }
+  .site-header .header-menu-btn {
+    justify-content: center;
+    gap: 0;
+  }
   .site-header.is-scrolled:not(.is-menu-open) .brand,
   .site-header.is-scrolled:not(.is-menu-open) .header-menu-btn {
     background-color: color-mix(in srgb, var(--background) 82%, transparent);
