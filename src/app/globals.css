@@ -1751,7 +1751,7 @@ button, a {
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(2rem, 4vw, 3.5rem);
   align-items: center;
-  padding-bottom: clamp(1.25rem, 2.5vw, 2rem);
+  padding-bottom: clamp(2rem, 4vw, 3rem);
 }
 @media (min-width: 1024px) {
   .hero-grid {
@@ -1762,8 +1762,14 @@ button, a {
 .hero-primary {
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
+  gap: 1.5rem;
   min-width: 0;
+}
+.hero-primary > .hero-subtitle {
+  margin-top: 0.25rem;
+}
+.hero-primary > .hero-actions {
+  padding-top: 0.5rem;
 }
 
 .hero-title {
@@ -1836,9 +1842,9 @@ button, a {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 14px;
-  padding-top: 1rem;
-  margin-top: 0.25rem;
+  gap: 8px 16px;
+  padding-top: 1.5rem;
+  margin-top: 1rem;
   border-top: 1px solid var(--border-subtle);
 }
 
