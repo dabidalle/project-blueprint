@@ -1851,51 +1851,6 @@ button, a {
   transform: scale(1);
 }
 
-.hero-jump-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  padding-top: 0.9rem;
-  margin-top: 0.25rem;
-  border-top: 1px solid var(--border-subtle);
-}
-@media (min-width: 640px) {
-  .hero-jump-strip {
-    gap: 8px 16px;
-    padding-top: 1.5rem;
-    margin-top: 1rem;
-  }
-}
-
-.hero-jump-link {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
-  font-size: 0.74rem;
-  font-weight: 500;
-  color: var(--muted);
-  text-decoration: none;
-  padding-block: 4px;
-  transition:
-    color 0.2s var(--ease-expo),
-    transform 0.2s var(--ease-expo);
-}
-.hero-jump-link:hover {
-  color: var(--foreground);
-  transform: translate3d(0, -1px, 0);
-}
-.hero-jump-num {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  color: var(--accent);
-  opacity: 0.85;
-  transition: opacity 0.2s var(--ease-expo);
-}
-.hero-jump-link:hover .hero-jump-num {
-  opacity: 1;
-}
-
 .hero-line-mask {
   display: block;
   overflow: hidden;

@@ -27,7 +27,6 @@ import {
   FOLDER_TREE,
   FRONTEND_STACK_ROWS,
   NAMING_ROWS,
-  NAV_SECTIONS,
   PREFLIGHT_ITEMS,
   RESPONSIVE_TABS,
   SECTION1_TABS,
@@ -693,22 +692,6 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
                   <span>Inspect UI System</span>
                 </a>
               </div>
-              <nav className="hero-jump-strip hero-stagger hero-d2" aria-label="Blueprint sections">
-                {NAV_SECTIONS.map((sec) => (
-                  <a
-                    key={sec.id}
-                    href={`#${sec.id}`}
-                    className="hero-jump-link"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      navigateToSection(sec.id);
-                    }}
-                  >
-                    <span className="hero-jump-num">{sec.num}</span>
-                    <span>{sec.shortLabel}</span>
-                  </a>
-                ))}
-              </nav>
             </div>
 
             <HeroBlueprintCard
