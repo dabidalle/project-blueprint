@@ -1055,59 +1055,6 @@ export function DesignSystemSection({
           </span>
         </div>
 
-        <div className={cn("specimen-content", fontBlurDir && "is-font-blur")}>
-          <p
-            id="specimenDisplay"
-            className={cn(
-              "specimen-display specimen-editable specimen-weight-blur",
-              weightMorphing && "is-weight-morph"
-            )}
-            contentEditable
-            suppressContentEditableWarning
-            spellCheck={false}
-            dir="auto"
-            aria-label="Editable display headline"
-            onInput={(e) => {
-              const text = e.currentTarget.textContent ?? "";
-              setDisplayHasArabic(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(text));
-            }}
-            style={{
-              fontWeight,
-              color: specimenColor ?? undefined,
-              fontSize: `clamp(1.25rem, ${fontSize}px, ${fontSize}px)`,
-              letterSpacing: displayHasArabic ? "0" : `${(tracking / 100).toFixed(2)}em`,
-              fontFeatureSettings: displayHasArabic ? "normal" : undefined,
-              fontVariantLigatures: displayHasArabic
-                ? "contextual common-ligatures"
-                : undefined,
-            }}
-          >
-            Engineered for precision, speed, and zero visual noise.
-          </p>
-          <p className="card-text">
-            Display headings use tight tracking (<code className="inline">-0.02em</code> to{" "}
-            <code className="inline">-0.05em</code>, Latin only) with antialiased smoothing. Brand
-            &amp; agency sites load local <code className="inline">LINE Seed Sans</code>; all
-            Arabic glyphs everywhere inherit soft geometric{" "}
-            <code className="inline">Alexandria</code>.
-          </p>
-          <p
-            className={cn(
-              "specimen-ar-line specimen-editable specimen-weight-blur",
-              weightMorphing && "is-weight-morph"
-            )}
-            contentEditable
-            suppressContentEditableWarning
-            spellCheck={false}
-            dir="rtl"
-            lang="ar"
-            aria-label="Editable Arabic specimen"
-            style={{ fontWeight, color: specimenColor ?? undefined }}
-          >
-            تصميم هندسي ناعم، متوازن، وخالٍ تماماً من التعقيد البصري.
-          </p>
-        </div>
-
         <div className="type-playground" aria-label="Interactive typography playground">
           <div className="type-playground-head">
             <div
@@ -1192,12 +1139,66 @@ export function DesignSystemSection({
               type="button"
               className="btn btn-icon"
               data-tooltip={isTouch ? undefined : "Reset typography"}
+              data-tooltip-placement="bottom"
               aria-label="Reset typography playground"
               onClick={handleResetType}
             >
               <RefreshIcon className={cn("hi-sm", resetSpinning && "is-spin-blur")} />
             </button>
           </div>
+        </div>
+
+        <div className={cn("specimen-content", fontBlurDir && "is-font-blur")}>
+          <p
+            id="specimenDisplay"
+            className={cn(
+              "specimen-display specimen-editable specimen-weight-blur",
+              weightMorphing && "is-weight-morph"
+            )}
+            contentEditable
+            suppressContentEditableWarning
+            spellCheck={false}
+            dir="auto"
+            aria-label="Editable display headline"
+            onInput={(e) => {
+              const text = e.currentTarget.textContent ?? "";
+              setDisplayHasArabic(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(text));
+            }}
+            style={{
+              fontWeight,
+              color: specimenColor ?? undefined,
+              fontSize: `clamp(1.25rem, ${fontSize}px, ${fontSize}px)`,
+              letterSpacing: displayHasArabic ? "0" : `${(tracking / 100).toFixed(2)}em`,
+              fontFeatureSettings: displayHasArabic ? "normal" : undefined,
+              fontVariantLigatures: displayHasArabic
+                ? "contextual common-ligatures"
+                : undefined,
+            }}
+          >
+            Engineered for precision, speed, and zero visual noise.
+          </p>
+          <p className="card-text">
+            Display headings use tight tracking (<code className="inline">-0.02em</code> to{" "}
+            <code className="inline">-0.05em</code>, Latin only) with antialiased smoothing. Brand
+            &amp; agency sites load local <code className="inline">LINE Seed Sans</code>; all
+            Arabic glyphs everywhere inherit soft geometric{" "}
+            <code className="inline">Alexandria</code>.
+          </p>
+          <p
+            className={cn(
+              "specimen-ar-line specimen-editable specimen-weight-blur",
+              weightMorphing && "is-weight-morph"
+            )}
+            contentEditable
+            suppressContentEditableWarning
+            spellCheck={false}
+            dir="rtl"
+            lang="ar"
+            aria-label="Editable Arabic specimen"
+            style={{ fontWeight, color: specimenColor ?? undefined }}
+          >
+            تصميم هندسي ناعم، متوازن، وخالٍ تماماً من التعقيد البصري.
+          </p>
         </div>
 
         <div className="telemetry-strip">

@@ -28,7 +28,15 @@ export function TooltipPortal() {
       const margin = 12;
       const gap = 8;
 
-      const preferTop = rect.top >= tipH + gap + margin;
+      const explicit = target.getAttribute("data-tooltip-placement");
+      const canPlaceTop = rect.top >= tipH + gap + margin;
+      const canPlaceBottom = window.innerHeight - rect.bottom >= tipH + gap + margin;
+      const preferTop =
+        explicit === "bottom"
+          ? !canPlaceBottom && canPlaceTop
+          : explicit === "top"
+            ? canPlaceTop || !canPlaceBottom
+            : canPlaceTop;
       const top = preferTop ? rect.top - tipH - gap : rect.bottom + gap;
       const triggerCenterX = rect.left + rect.width / 2;
       let left = triggerCenterX - tipW / 2;
