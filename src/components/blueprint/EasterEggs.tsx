@@ -134,10 +134,102 @@ export function EasterEggs() {
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("bp:sacred-architect", onSacredEvent);
     window.addEventListener("bp:toggle-xray", onXrayEvent);
+
+    // Watermark FX: viewport-only scroll parallax + desktop cursor-proximity lantern spotlight
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const watermarks = Array.from(document.querySelectorAll<HTMLElement>(".glyph-watermark"));
+    const visibleSet = new Set<HTMLElement>();
+
+    let io: IntersectionObserver | null = null;
+    let scrollRaf = 0;
+    let pointerRaf = 0;
+    let lastClientX = -9999;
+    let lastClientY = -9999;
+
+    const updateParallax = () => {
+      scrollRaf = 0;
+      const vh = window.innerHeight || 800;
+      visibleSet.forEach((el) => {
+        if (el.classList.contains("glyph-watermark-footer")) return;
+        const rect = el.getBoundingClientRect();
+        const center = rect.top + rect.height * 0.5;
+        const norm = (center - vh * 0.5) / vh; // -0.5 .. +0.5
+        const shift = Math.max(-24, Math.min(24, norm * 32));
+        el.style.setProperty("--wm-py", `${shift.toFixed(1)}px`);
+      });
+    };
+
+    const updateSpotlight = () => {
+      pointerRaf = 0;
+      visibleSet.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        const lx = lastClientX - rect.left;
+        const ly = lastClientY - rect.top;
+        const cx = rect.width * 0.5;
+        const cy = rect.height * 0.5;
+        const dist = Math.hypot(lx - cx, ly - cy);
+        const reach = Math.max(rect.width, rect.height) * 1.9 + 120;
+        const proximity = Math.max(0, Math.min(1, 1 - dist / reach));
+        el.style.setProperty("--wm-x", `${lx.toFixed(1)}px`);
+        el.style.setProperty("--wm-y", `${ly.toFixed(1)}px`);
+        el.style.setProperty("--wm-p", proximity.toFixed(3));
+      });
+    };
+
+    const onScroll = () => {
+      if (!scrollRaf && visibleSet.size > 0) {
+        scrollRaf = requestAnimationFrame(updateParallax);
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || visibleSet.size === 0) return;
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+      if (!pointerRaf) pointerRaf = requestAnimationFrame(updateSpotlight);
+    };
+
+    const onPointerLeave = () => {
+      visibleSet.forEach((el) => el.style.setProperty("--wm-p", "0"));
+    };
+
+    if (!reduced && watermarks.length > 0) {
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const el = entry.target as HTMLElement;
+            if (entry.isIntersecting) {
+              visibleSet.add(el);
+            } else {
+              visibleSet.delete(el);
+              el.style.setProperty("--wm-p", "0");
+            }
+          }
+          if (visibleSet.size > 0 && !scrollRaf) {
+            scrollRaf = requestAnimationFrame(updateParallax);
+          }
+        },
+        { rootMargin: "120px 0px" }
+      );
+      watermarks.forEach((el) => io?.observe(el));
+      window.addEventListener("scroll", onScroll, { passive: true });
+      if (finePointer) {
+        window.addEventListener("pointermove", onPointerMove, { passive: true });
+        document.documentElement.addEventListener("pointerleave", onPointerLeave);
+      }
+    }
+
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("bp:sacred-architect", onSacredEvent);
       window.removeEventListener("bp:toggle-xray", onXrayEvent);
+      io?.disconnect();
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      if (pointerRaf) cancelAnimationFrame(pointerRaf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pointermove", onPointerMove);
+      document.documentElement.removeEventListener("pointerleave", onPointerLeave);
     };
   }, [showToast, toggleSacred, toggleXray]);
 
