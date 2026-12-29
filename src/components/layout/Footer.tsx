@@ -231,6 +231,16 @@ export function Footer({
                 /blueprint.md
               </a>
               <span className="footer-meta-sep" aria-hidden="true">·</span>
+              <a
+                href="https://github.com/dabidalle"
+                target="_blank"
+                rel="noreferrer"
+                className="footer-signature"
+              >
+                <span className="footer-signature-by">By</span>{" "}
+                <span className="footer-signature-name">Abdelrahman Hosnie</span>
+              </a>
+              <span className="footer-meta-sep" aria-hidden="true">·</span>
               <span>© {year}</span>
             </div>
           </div>

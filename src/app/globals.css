@@ -309,8 +309,8 @@ html.light[data-accent="titanium"] {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: center;
-  gap: 0.15rem;
-  padding: 0.22rem;
+  gap: 4px;
+  padding: 4px;
   border-radius: var(--radius-full);
   background-color: var(--surface-2);
   border: 1px solid var(--border);
@@ -323,7 +323,7 @@ html.light[data-accent="titanium"] {
     display: inline-flex;
     align-self: flex-start;
     width: fit-content;
-    gap: 0.18rem;
+    gap: 4px;
   }
 }
 .weight-btn {
@@ -333,8 +333,8 @@ html.light[data-accent="titanium"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
-  min-height: 36px;
+  gap: 4px;
+  height: 36px;
   border: none;
   background: transparent;
   color: var(--text-secondary);
@@ -342,16 +342,16 @@ html.light[data-accent="titanium"] {
   font-family: var(--app-font-sans);
   font-variant-numeric: tabular-nums;
   font-size: 0.76rem;
-  line-height: 1.2;
-  padding: 0.36rem 0.45rem;
+  line-height: 1;
+  padding: 0 0.5rem;
   border-radius: var(--radius-full);
   white-space: nowrap;
   transition: color 0.1s ease;
 }
 @media (min-width: 640px) {
   .weight-btn {
-    min-height: 0;
-    padding: 0.38rem 0.76rem;
+    height: 32px;
+    padding: 0 0.75rem;
   }
 }
 .weight-name {
@@ -2871,13 +2871,18 @@ table {
 .tab-btn {
   position: relative;
   z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
   border: none;
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 500;
-  padding: 0.38rem 0.76rem;
+  line-height: 1;
+  padding: 0 0.75rem;
   border-radius: var(--radius-full);
   white-space: nowrap;
   flex-shrink: 0;
@@ -5565,8 +5570,9 @@ html[data-input="touch"] .toast-card {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.25rem;
-  padding: 0.25rem;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
   border-radius: var(--radius-full);
   background-color: var(--surface-2);
   border: 1px solid var(--border);
@@ -5574,14 +5580,18 @@ html[data-input="touch"] .toast-card {
 .segmented-opt {
   position: relative;
   z-index: 1;
-  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
   border: none;
   border-radius: var(--radius-full);
   background: transparent;
   color: var(--text-secondary);
   font-size: 0.78rem;
   font-weight: 500;
-  padding: 0.35rem 0.55rem;
+  line-height: 1;
+  padding: 0 0.625rem;
   white-space: nowrap;
   transition: color 0.1s ease;
 }
@@ -6523,4 +6533,41 @@ html[data-sacred="true"] .glyph-watermark.is-hovered {
 }
 .specimen-ar-switch-btn:hover {
   opacity: 0.78;
+}
+
+/* Minimal architectural author signature in footer meta */
+.footer-signature {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.32rem;
+  text-decoration: none;
+  color: var(--muted);
+  transition: color 0.22s var(--ease-expo);
+}
+.footer-signature-by {
+  color: var(--muted);
+}
+.footer-signature-name {
+  position: relative;
+  color: var(--foreground);
+  font-weight: 600;
+  transition: color 0.22s var(--ease-expo);
+}
+.footer-signature-name::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1.5px;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.34s var(--ease-expo);
+}
+.footer-signature:hover .footer-signature-name {
+  color: var(--accent-ink);
+}
+.footer-signature:hover .footer-signature-name::after {
+  transform: scaleX(1);
 }
