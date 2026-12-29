@@ -77,11 +77,11 @@ export function EasterEggs() {
     // DevTools console greeting (once per page load)
     console.log(
       "%c 𓂀 𓋹 𓆣 𓆃  Blueprint.md %c\nCurious engineer detected. Try typing %cgrid%c or %ckemet%c, the Konami code, or tapping the 4 footer relics in order.",
-      "background:#09090b;color:#c9a24b;font-weight:700;font-size:13px;padding:6px 10px;border-radius:6px;border:1px solid #c9a24b;",
+      "background:#09090b;color:#d4af37;font-weight:700;font-size:13px;padding:6px 10px;border-radius:6px;border:1px solid #d4af37;",
       "color:#8e8e93;font-size:11px;line-height:1.6;",
       "color:#fafafa;font-weight:600;",
       "color:#8e8e93;",
-      "color:#c9a24b;font-weight:600;",
+      "color:#d4af37;font-weight:600;",
       "color:#8e8e93;"
     );
 

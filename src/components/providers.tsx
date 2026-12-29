@@ -143,7 +143,7 @@ export const ACCENT_META: Record<
   },
   gold: {
     label: "Champagne Gold",
-    swatch: "#c9a24b",
+    swatch: "#d4af37",
   },
   emerald: {
     label: "Royal Emerald",
