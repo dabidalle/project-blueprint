@@ -61,26 +61,34 @@ export function Footer({
   React.useEffect(() => {
     const el = footerRef.current;
     if (!el) return;
+    const curtainEl = document.querySelector<HTMLElement>(".page-curtain");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       el.style.setProperty("--footer-p", "1");
-      document.documentElement.style.setProperty("--footer-p", "1");
       return;
     }
 
+    let fh = el.offsetHeight || 320;
+    let docH = document.documentElement.scrollHeight;
+    let prevP = -1;
     let rafId: number | null = null;
+
+    const syncMetrics = () => {
+      fh = el.offsetHeight || 320;
+      docH = document.documentElement.scrollHeight;
+    };
+
     const update = () => {
       rafId = null;
-      const fh = el.offsetHeight || 320;
-      const docH = document.documentElement.scrollHeight;
       const remaining = Math.max(0, docH - (window.scrollY + window.innerHeight));
       const raw = 1 - remaining / Math.max(1, fh);
       const p = Math.max(0, Math.min(1, raw));
-      const pStr = p.toFixed(4);
-      el.style.setProperty("--footer-p", pStr);
-      document.documentElement.style.setProperty("--footer-p", pStr);
-      const curtain = document.querySelector<HTMLElement>(".page-curtain");
-      curtain?.classList.toggle("is-footer-revealing", p > 0.005);
+      // Quantize to 4 decimals and skip DOM writes completely when unchanged (90% of page scroll)
+      const q = Math.round(p * 10000) / 10000;
+      if (q === prevP) return;
+      prevP = q;
+
+      el.style.setProperty("--footer-p", q.toFixed(4));
     };
 
     const schedule = () => {
@@ -88,13 +96,23 @@ export function Footer({
       rafId = requestAnimationFrame(update);
     };
 
+    const handleResize = () => {
+      syncMetrics();
+      schedule();
+    };
+
+    const ro = new ResizeObserver(handleResize);
+    ro.observe(el);
+    if (curtainEl) ro.observe(curtainEl);
+
     update();
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule, { passive: true });
+    window.addEventListener("resize", handleResize, { passive: true });
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
+      ro.disconnect();
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", handleResize);
     };
   }, []);
 

@@ -4584,7 +4584,7 @@ code.code-root {
   z-index: 4;
   background-color: var(--background);
   border-bottom: 1px solid var(--border);
-  border-radius: 0 0 calc(var(--footer-p, 0) * 24px) calc(var(--footer-p, 0) * 24px);
+  border-radius: 0 0 24px 24px;
   box-shadow: 0 14px 34px -20px rgba(9, 9, 11, 0.1);
 }
 .page-curtain.is-menu-active {
