@@ -1154,7 +1154,67 @@ Every project built from this blueprint must feel like a native app on flagship 
 
 ---
 
-### 2. Low-End & Old-Phone Performance Rules (Locked 60fps)
+### 2. Optical Alignment & Visual Balance Standards (Anti-OCD Precision)
+
+Mathematical centering (`align-items: center`, equal padding, identical nested radii) frequently **looks broken** to the human eye because perception responds to visual weight, negative space, and geometry rather than raw bounding boxes. Every UI built from this blueprint MUST apply these textbook optical rules (Apple HIG · Linear · Stripe · Vercel Geist · Swiss Typography):
+
+| Element / Situation | Mathematical Default (Looks Off) | Required Optical Rule |
+| :--- | :--- | :--- |
+| **Icon inside a pill button** | Symmetric `padding-inline` on both sides (`0.85rem`) | Shave visual whitespace on the icon side (`margin-inline-start: -0.2rem` for leading icons, `margin-inline-end: -0.2rem` for trailing icons) and tighten `gap: 0.32rem–0.34rem`. |
+| **Nested rounded corners** | Reusing the same `border-radius` on parent & child | **Concentric formula:** `R_inner = max(0, R_outer - Padding)`. E.g. `16px` toast + `12px` pad → `8px` badge; `5px` swatch frame + `2.5px` pad → `2.5px` core; `20px` box → `10px` inner card. |
+| **Play triangles & asymmetric arrows** | Centering the `24×24` SVG bounding box | Triangles carry visual mass on their flat base and look dragged left. Nudge optically forward (`transform: translateX(0.06em)` via `.hi-play`) or center by inscribed circle / Gaussian blur-blob centroid. |
+| **Badges, tags & mono pills** | Plain `display: flex; align-items: center;` | Flexbox centers on the font's full **em-box** (including descender space), making uppercase/mono labels look `1px` too low. Use `line-height: 1` + `@supports (text-box-trim: trim-both) { text-box: trim-both cap alphabetic; }`. |
+| **Large display headlines over body text** | `margin-inline-start: 0` on both `4.85rem` H1 and `16px` body | Large type has wider built-in left side-bearings, making headlines appear indented `2–4px` right of the paragraph below. Apply optical left hang (`-0.04em` on hero H1, `-0.025em` on section H2). |
+| **Circles vs. squares side-by-side** | Identical `width` and `height` (`6px` dot vs `6px` square) | A circle has `~21.5%` less surface area ($\pi/4 \approx 0.785$) and looks smaller. Scale circular dots/icons up `+8%–12%` (`6.5px` dot) and tuck circular leading glyphs slightly closer to pill edges (`-0.14rem`). |
+| **Multi-line checkboxes, radios & toasts** | `align-items: center` on the row | Never vertically center a control against 2–3 wrapped lines. Always use `align-items: flex-start` and align the checkbox/radio/icon to the optical center of **line 1** (`margin-top: 0.12rem–0.18rem`). |
+| **Live counters, clocks & hex codes** | Proportional digits | Proportional `1` vs `8` causes horizontal jitter. Enforce `font-variant-numeric: tabular-nums` and `1ch` fixed-width slots on animated digits/hex readouts. |
+| **Same-color swatches (`#000` on `#000`)** | Flat fill with no inner edge | Add a whisper-quiet `box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.22)` inside framed swatch cores so pure black-on-black or white-on-white chips stay razor-crisp without heavy borders. |
+| **Touch target vs. visual icon size** | Shrinking hit area to `16px` or bloating icon chrome | Keep visual glyphs compact (`14px–18px`) while guaranteeing `>= 44×44px` touch hit targets on mobile via transparent padding or minimum container dimensions. |
+
+#### Copy-Paste Optical Alignment CSS (`src/app/globals.css`)
+```css
+/* 1. Optical icon padding asymmetry in pill buttons */
+.btn {
+  gap: 0.34rem;
+}
+.btn:not(.btn-icon) > .hi:first-child,
+.btn:not(.btn-icon) > .section-menu-theme-stage:first-child {
+  margin-inline-start: -0.2rem;
+}
+.btn:not(.btn-icon) > .hi:last-child:not(:first-child) {
+  margin-inline-end: -0.2rem;
+}
+.btn:not(.btn-icon) > span > .hi:first-child {
+  margin-inline-start: -0.16rem;
+}
+
+/* 2. Optical margin hang on large display headlines */
+.hero-title { margin-inline-start: -0.04em; }
+.section-title { margin-inline-start: -0.025em; }
+
+/* 3. Asymmetric play-triangle centroid nudge */
+.hi-play { transform: translateX(0.06em); }
+
+/* 4. Circular-glyph inset & cap-height centering on mono pills/badges */
+.status-pill > .status-pill-dot:first-child,
+.status-pill > .hi:first-child,
+.ui-badge > .hi:first-child {
+  margin-inline-start: -0.14rem;
+}
+@supports (text-box-trim: trim-both) {
+  .ui-badge,
+  .status-pill,
+  .toast-count,
+  .section-menu-esc,
+  .section-menu-num {
+    text-box: trim-both cap alphabetic;
+  }
+}
+```
+
+---
+
+### 3. Low-End & Old-Phone Performance Rules (Locked 60fps)
 
 #### GPU Compositor-Only Motion
 - Strictly animate **`transform` (`translate3d`, `scale`, `scaleX`, `rotate`) and `opacity`**.
@@ -1175,7 +1235,7 @@ Every project built from this blueprint must feel like a native app on flagship 
 
 ---
 
-### 3. Strictly Forbidden Anti-Patterns
+### 4. Strictly Forbidden Anti-Patterns
 
 | Anti-Pattern | Why It Breaks Low-End Mobile / Native UX | Required Replacement |
 | :--- | :--- | :--- |
@@ -1192,7 +1252,7 @@ Every project built from this blueprint must feel like a native app on flagship 
 
 ---
 
-### 4. Proven Reusable Snippets (Verified in Production Build)
+### 5. Proven Reusable Snippets (Verified in Production Build)
 
 #### A. Solid Matte Elevation & Responsive Bottom-Sheet Modal (`src/app/globals.css`)
 ```css

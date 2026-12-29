@@ -48,7 +48,7 @@ export interface HugeIconProps {
   "aria-hidden"?: boolean;
 }
 
-function createHugeIcon(icon: IconSvgElement, displayName: string) {
+function createHugeIcon(icon: IconSvgElement, displayName: string, opticalClass?: string) {
   function WrappedIcon({
     className,
     size,
@@ -61,7 +61,7 @@ function createHugeIcon(icon: IconSvgElement, displayName: string) {
         size={size}
         strokeWidth={strokeWidth}
         aria-hidden={ariaHidden}
-        className={cn("hi", className)}
+        className={cn("hi", opticalClass, className)}
       />
     );
   }
@@ -85,7 +85,7 @@ export const SunIcon = createHugeIcon(Sun01Icon, "SunIcon");
 export const MoonIcon = createHugeIcon(Moon02Icon, "MoonIcon");
 export const TranslateGlyph = createHugeIcon(TranslateIcon, "TranslateGlyph");
 export const RefreshIcon = createHugeIcon(Refresh04Icon, "RefreshIcon");
-export const PlayGlyph = createHugeIcon(PlayIcon, "PlayGlyph");
+export const PlayGlyph = createHugeIcon(PlayIcon, "PlayGlyph", "hi-play");
 export const LayersIcon = createHugeIcon(Layers01Icon, "LayersIcon");
 export const CheckCircleIcon = createHugeIcon(CheckmarkCircle02Icon, "CheckCircleIcon");
 export const AddIcon = createHugeIcon(Add01Icon, "AddIcon");

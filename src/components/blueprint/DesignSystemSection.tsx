@@ -358,13 +358,16 @@ export function DesignSystemSection({
       document.fonts.ready.then(syncAllInstant);
     }
 
-    // Keep weight pill pixel-locked when switching font families changes button widths
+    // Observe the weight strip AND every button so inner font/text changes always re-lock the pill
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined" && weightStripRef.current) {
       ro = new ResizeObserver(() => {
         syncWeightPill(pillStateRef.current.selectedWeight, true);
       });
       ro.observe(weightStripRef.current);
+      Object.values(weightBtnRefs.current).forEach((el) => {
+        if (el) ro?.observe(el);
+      });
     }
 
     return () => {
@@ -372,6 +375,11 @@ export function DesignSystemSection({
       ro?.disconnect();
     };
   }, [syncFontPill, syncWeightPill, syncSwatchPill, syncSegPill]);
+
+  // Re-lock active weight pill synchronously whenever specimen font commits
+  React.useLayoutEffect(() => {
+    syncWeightPill(pillStateRef.current.selectedWeight, true);
+  }, [activeFontIdx, syncWeightPill]);
 
   // Cleanup switch timers on unmount
   React.useEffect(() => {
@@ -856,22 +864,27 @@ export function DesignSystemSection({
             aria-label="Select specimen font weight"
           >
             <span ref={weightPillRef} className="sliding-pill" aria-hidden="true" />
-            {WEIGHT_OPTIONS.map((w) => (
-              <button
-                key={w.weight}
-                ref={(el) => {
-                  weightBtnRefs.current[w.weight] = el;
-                }}
-                type="button"
-                role="radio"
-                aria-checked={selectedWeight === w.weight}
-                className={cn("weight-btn", selectedWeight === w.weight && "is-active")}
-                style={{ fontWeight: w.weight }}
-                onClick={() => handleWeightSwitch(w.weight)}
-              >
-                {w.label}
-              </button>
-            ))}
+            {WEIGHT_OPTIONS.map((w) => {
+              const nameOnly = w.label.replace(/^\d+\s+/, "");
+              return (
+                <button
+                  key={w.weight}
+                  ref={(el) => {
+                    weightBtnRefs.current[w.weight] = el;
+                  }}
+                  type="button"
+                  role="radio"
+                  aria-label={w.label}
+                  aria-checked={selectedWeight === w.weight}
+                  className={cn("weight-btn", selectedWeight === w.weight && "is-active")}
+                  style={{ fontWeight: w.weight }}
+                  onClick={() => handleWeightSwitch(w.weight)}
+                >
+                  <span className="weight-num">{w.weight}</span>
+                  <span className="weight-name">{nameOnly}</span>
+                </button>
+              );
+            })}
           </div>
           <div className="type-controls">
             <div className="type-control-item">

@@ -236,48 +236,59 @@ html[data-accent="cobalt"] {
 }
 .weight-strip {
   position: relative;
-  display: flex;
-  flex-wrap: nowrap;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: center;
-  gap: 0.18rem;
+  gap: 0.15rem;
   padding: 0.22rem;
   border-radius: var(--radius-full);
   background-color: var(--surface-2);
   border: 1px solid var(--border);
   width: 100%;
   max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.weight-strip::-webkit-scrollbar {
-  display: none;
+  overflow: hidden;
 }
 @media (min-width: 640px) {
   .weight-strip {
     display: inline-flex;
     align-self: flex-start;
     width: fit-content;
-    overflow-x: visible;
+    gap: 0.18rem;
   }
 }
 .weight-btn {
   position: relative;
   z-index: 1;
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 36px;
   border: none;
   background: transparent;
   color: var(--text-secondary);
-  font-family: inherit;
+  /* Lock controls to UI sans so switching specimen fonts NEVER shifts button widths or the active pill */
+  font-family: var(--app-font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 0.76rem;
   line-height: 1.2;
-  padding: 0.36rem 0.72rem;
+  padding: 0.36rem 0.45rem;
   border-radius: var(--radius-full);
   white-space: nowrap;
   transition: color 0.1s ease;
+}
+@media (min-width: 640px) {
+  .weight-btn {
+    min-height: 0;
+    padding: 0.38rem 0.76rem;
+  }
+}
+.weight-name {
+  display: none;
+}
+@media (min-width: 640px) {
+  .weight-name { display: inline; }
 }
 .weight-btn:hover { color: var(--foreground); }
 .weight-btn:focus:not(:focus-visible) { outline: none; }
@@ -1578,6 +1589,7 @@ button, a {
 
 .hero-title {
   margin: 0;
+  margin-inline-start: -0.04em;
   font-family: var(--font-line-seed), var(--app-font-sans);
   font-size: clamp(2.05rem, 6vw, 4.85rem);
   font-weight: 800;
@@ -1967,6 +1979,7 @@ button, a {
   position: relative;
   z-index: 1;
   margin: 0;
+  margin-inline-start: -0.025em;
   font-size: clamp(1.55rem, 3vw, 2.3rem);
   font-weight: 700;
   letter-spacing: -0.035em;
@@ -3361,15 +3374,18 @@ code.code-root {
   text-overflow: ellipsis;
 }
 
-/* RTL Bilingual Sandbox */
+/* RTL Bilingual Sandbox (concentric outer 20px / padding 16px / inner 10px) */
 .rtl-box {
-  padding: 1.35rem;
-  border-radius: var(--radius-lg);
+  padding: 1rem;
+  border-radius: 20px;
   background-color: var(--surface-1);
   border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 0.95rem;
+}
+@media (min-width: 640px) {
+  .rtl-box { padding: 1.25rem; }
 }
 .rtl-card {
   padding: 1.2rem;
@@ -3602,19 +3618,24 @@ code.code-root {
 .status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.28rem 0.65rem;
+  gap: 0.36rem;
+  padding: 0.3rem 0.65rem;
   border-radius: var(--radius-full);
   background-color: var(--surface-2);
   border: 1px solid var(--border);
   font-family: var(--font-mono);
   font-size: 0.7rem;
+  line-height: 1;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
+.status-pill > .status-pill-dot:first-child,
+.status-pill > .hi:first-child {
+  margin-inline-start: -0.14rem;
+}
 .status-pill-dot {
-  width: 6px;
-  height: 6px;
+  width: 6.5px;
+  height: 6.5px;
   border-radius: var(--radius-full);
   background-color: var(--accent);
 }
@@ -3885,7 +3906,7 @@ code.code-root {
 .toast-icon-badge {
   width: 28px;
   height: 28px;
-  border-radius: 10px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4107,16 +4128,40 @@ code.code-root {
   display: inline-flex;
   align-items: center;
   gap: 0.32rem;
-  padding: 0.22rem 0.62rem;
+  padding: 0.28rem 0.62rem;
   border-radius: var(--radius-full);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 500;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
   background-color: var(--surface-2);
   border: 1px solid var(--border);
   color: var(--text-secondary);
   white-space: nowrap;
+}
+.ui-badge > .hi:first-child {
+  margin-inline-start: -0.14rem;
+}
+
+/* Progressive cap-height centering for mono pills & badges */
+@supports (text-box-trim: trim-both) {
+  .ui-badge,
+  .status-pill,
+  .toast-count,
+  .section-menu-esc,
+  .section-menu-num {
+    text-box: trim-both cap alphabetic;
+  }
+}
+
+/* Optical centroid nudge for asymmetric play triangles */
+.hi-play {
+  transform: translateX(0.06em);
+}
+.code-expand-bar > .hi:last-child,
+.ui-dropdown-trigger > .ui-dropdown-chevron {
+  margin-inline-end: -0.16rem;
 }
 .ui-badge-accent { background: var(--accent-soft); color: var(--foreground); border-color: transparent; }
 .ui-badge-success { background: var(--success-soft); color: var(--success); border-color: transparent; }
