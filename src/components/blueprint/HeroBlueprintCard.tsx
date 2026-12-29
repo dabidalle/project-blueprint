@@ -45,12 +45,12 @@ export function HeroBlueprintCard({
 
   const [activeTab, setActiveTab] = React.useState<HeroTabId>("spec");
   const [dir, setDir] = React.useState<1 | -1>(1);
-  const [bodyHeight, setBodyHeight] = React.useState<number | "auto">("auto");
 
   const pillRef = React.useRef<HTMLSpanElement>(null);
   const tabRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
-  const measureRef = React.useRef<HTMLDivElement>(null);
+  const shellRef = React.useRef<HTMLDivElement>(null);
   const heightTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isSwitchingRef = React.useRef(false);
 
   const mdLines = React.useMemo(
     () => rawBlueprintMd.replace(/\n$/, "").split("\n").length,
@@ -92,24 +92,30 @@ export function HeroBlueprintCard({
     setDir(nextIdx > prevIdx ? 1 : -1);
 
     if (heightTimerRef.current) clearTimeout(heightTimerRef.current);
-    const currentH = measureRef.current?.getBoundingClientRect().height;
-    if (currentH && currentH > 0) {
-      setBodyHeight(Math.round(currentH));
+    const shell = shellRef.current;
+    if (shell) {
+      shell.style.height = `${Math.round(shell.getBoundingClientRect().height)}px`;
+      void shell.offsetHeight;
+      isSwitchingRef.current = true;
     }
     setActiveTab(next);
     syncPill(next, false);
   };
 
   const handlePaneMount = React.useCallback((node: HTMLDivElement | null) => {
-    if (!node) return;
-    requestAnimationFrame(() => {
-      const nextH = node.getBoundingClientRect().height;
-      if (nextH > 0) {
-        setBodyHeight((prev) => (prev === "auto" ? "auto" : Math.round(nextH)));
-        if (heightTimerRef.current) clearTimeout(heightTimerRef.current);
-        heightTimerRef.current = setTimeout(() => setBodyHeight("auto"), 360);
-      }
-    });
+    if (!node || !isSwitchingRef.current) return;
+    const shell = shellRef.current;
+    if (!shell) return;
+    const nextH = Math.round(node.offsetHeight);
+    if (nextH > 0) {
+      shell.style.height = `${nextH}px`;
+      if (heightTimerRef.current) clearTimeout(heightTimerRef.current);
+      heightTimerRef.current = setTimeout(() => {
+        shell.style.removeProperty("height");
+        isSwitchingRef.current = false;
+        heightTimerRef.current = null;
+      }, 360);
+    }
   }, []);
 
   const isDark = theme === "dark";
@@ -168,13 +174,8 @@ export function HeroBlueprintCard({
         </div>
       </div>
 
-      <m.div
-        className="hero-card-body-shell"
-        initial={false}
-        animate={bodyHeight === "auto" ? undefined : { height: bodyHeight }}
-        transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <div ref={measureRef} className="hero-card-measure">
+      <div ref={shellRef} className="hero-card-body-shell">
+        <div className="hero-card-measure">
           <AnimatePresence mode="popLayout" initial={false}>
             {activeTab === "spec" && (
               <m.div
@@ -351,7 +352,7 @@ export function HeroBlueprintCard({
             )}
           </AnimatePresence>
         </div>
-      </m.div>
+      </div>
     </aside>
   );
 }
