@@ -216,7 +216,6 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
     bg: "#000000",
     fg: "#FAFAFA",
   });
-  const pendingVtRafRef = React.useRef<number | null>(null);
 
   React.useEffect(() => {
     const raf = requestAnimationFrame(() => {
@@ -331,11 +330,6 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
         }
       };
 
-      if (pendingVtRafRef.current !== null) {
-        cancelAnimationFrame(pendingVtRafRef.current);
-        pendingVtRafRef.current = null;
-      }
-
       if (activeTransitionRef.current) {
         try {
           activeTransitionRef.current.skipTransition?.();
@@ -344,13 +338,15 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
         }
         activeTransitionRef.current = null;
         root.classList.remove("theme-switching");
-        // Start next circle on the very next frame so browsers never drop or stall rapid clicks
-        pendingVtRafRef.current = requestAnimationFrame(() => {
-          pendingVtRafRef.current = null;
-          launchTransition();
-        });
-      } else {
+      }
+
+      try {
         launchTransition();
+      } catch {
+        // Fallback if browser rejects back-to-back ViewTransition in same tick
+        root.classList.add("theme-switching");
+        flushSync(applyDom);
+        requestAnimationFrame(() => root.classList.remove("theme-switching"));
       }
     },
     [isPhone, isTouch]

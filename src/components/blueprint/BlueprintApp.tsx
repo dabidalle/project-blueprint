@@ -26,6 +26,7 @@ import {
   FOLDER_TREE,
   FRONTEND_STACK_ROWS,
   NAMING_ROWS,
+  NAV_SECTIONS,
   PREFLIGHT_ITEMS,
   RESPONSIVE_TABS,
   SECTION1_TABS,
@@ -634,9 +635,17 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
         <header className="hero">
           <div className="hero-grid">
             <div className="hero-primary">
+              <div className="hero-kicker hero-stagger hero-d1">
+                <span className="hero-kicker-bar" aria-hidden="true" />
+                <span>Engineering Spec</span>
+                <span className="hero-kicker-sep" aria-hidden="true">/</span>
+                <span>Next.js 16 · Tailwind v4</span>
+              </div>
               <h1 className="hero-title">
                 <span className="hero-line-mask">
-                  <span className="hero-line-reveal">One blueprint.</span>
+                  <span className="hero-line-reveal">
+                    One blueprint<span className="hero-title-dot">.</span>
+                  </span>
                 </span>
                 <span className="hero-line-mask">
                   <span className="hero-line-reveal hero-line-d2 hero-title-muted">
@@ -646,8 +655,17 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
               </h1>
               <p className="hero-subtitle hero-stagger hero-d1">
                 Live engineering standard and UI system powered by{" "}
-                <code className="inline code-wrap">PROJECT_BLUEPRINT.md</code> — Next.js App
-                Router, Tailwind v4, real browser telemetry, zero boilerplate.
+                <button
+                  type="button"
+                  className="hero-inline-copy"
+                  onClick={() =>
+                    handleCopyText("raw-md", rawBlueprintMd, "Copied full PROJECT_BLUEPRINT.md")
+                  }
+                  title="Copy full PROJECT_BLUEPRINT.md"
+                >
+                  {copiedKey === "raw-md" ? "Copied .md" : "PROJECT_BLUEPRINT.md"}
+                </button>{" "}
+                — Next.js App Router, Tailwind v4, real browser telemetry, zero boilerplate.
               </p>
               <div className="hero-actions hero-stagger hero-d2">
                 <a
@@ -673,6 +691,22 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
                   <span>Inspect UI System</span>
                 </a>
               </div>
+              <nav className="hero-jump-strip hero-stagger hero-d2" aria-label="Blueprint sections">
+                {NAV_SECTIONS.map((sec) => (
+                  <a
+                    key={sec.id}
+                    href={`#${sec.id}`}
+                    className="hero-jump-link"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateToSection(sec.id);
+                    }}
+                  >
+                    <span className="hero-jump-num">{sec.num}</span>
+                    <span>{sec.shortLabel}</span>
+                  </a>
+                ))}
+              </nav>
             </div>
 
             <HeroBlueprintCard

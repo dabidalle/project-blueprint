@@ -174,7 +174,7 @@ export function HeroBlueprintCard({
         transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
       >
         <div ref={measureRef} className="hero-card-measure">
-          <AnimatePresence mode="wait" initial={false}>
+          <AnimatePresence mode="popLayout" initial={false}>
             {activeTab === "spec" && (
               <m.div
                 key="spec"
@@ -185,9 +185,9 @@ export function HeroBlueprintCard({
                   opacity: 0,
                   x: dir * -10,
                   filter: "blur(5px)",
-                  transition: { duration: 0.14, ease: [0.22, 1, 0.36, 1] },
+                  transition: { duration: 0.12, ease: [0.22, 1, 0.36, 1] },
                 }}
-                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               >
                 <dl className="hero-spec-list">
                   <div className="hero-spec-row">
@@ -227,9 +227,9 @@ export function HeroBlueprintCard({
                   opacity: 0,
                   x: dir * -10,
                   filter: "blur(5px)",
-                  transition: { duration: 0.14, ease: [0.22, 1, 0.36, 1] },
+                  transition: { duration: 0.12, ease: [0.22, 1, 0.36, 1] },
                 }}
-                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               >
                 <p className="hero-qs-note">
                   Scaffold a fresh repo, drop{" "}
@@ -282,9 +282,9 @@ export function HeroBlueprintCard({
                   opacity: 0,
                   x: dir * -10,
                   filter: "blur(5px)",
-                  transition: { duration: 0.14, ease: [0.22, 1, 0.36, 1] },
+                  transition: { duration: 0.12, ease: [0.22, 1, 0.36, 1] },
                 }}
-                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               >
                 <div className="hero-ctrl-row">
                   <span className="section-menu-appearance-label">Theme</span>
