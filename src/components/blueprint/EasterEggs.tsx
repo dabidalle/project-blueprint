@@ -17,12 +17,14 @@ const KONAMI_SEQ = [
   "a",
 ];
 
-export const SACRED_RELICS = [
-  { glyph: "𓂀", name: "Eye of Horus" },
-  { glyph: "𓋹", name: "Ankh" },
-  { glyph: "𓆣", name: "Khepri" },
-  { glyph: "𓆃", name: "Maat" },
-] as const;
+import type { SacredGlyphId } from "@/components/ui/SacredGlyphs";
+
+export const SACRED_RELICS: ReadonlyArray<{ id: SacredGlyphId; name: string }> = [
+  { id: "horus", name: "Eye of Horus" },
+  { id: "ankh", name: "Ankh" },
+  { id: "scarab", name: "Khepri" },
+  { id: "maat", name: "Maat" },
+];
 
 export function triggerSacredArchitectEvent() {
   if (typeof window !== "undefined") {

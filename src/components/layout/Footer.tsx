@@ -10,6 +10,7 @@ import {
 import { ACCENT_META, useTheme } from "@/components/providers";
 import { SACRED_RELICS, triggerSacredArchitectEvent } from "@/components/blueprint/EasterEggs";
 import { MorphNumber } from "@/components/ui/MorphNumber";
+import { SacredGlyph } from "@/components/ui/SacredGlyphs";
 import { cn } from "@/lib/cn";
 
 export interface FooterProps {
@@ -101,7 +102,9 @@ export function Footer({
   return (
     <footer ref={footerRef} className="footer-reveal">
       <div className="footer-reveal-inner">
-        <span className="glyph-watermark glyph-watermark-footer" aria-hidden="true">𓂀</span>
+        <span className="glyph-watermark glyph-watermark-footer" aria-hidden="true">
+          <SacredGlyph id="horus" strokeWidth={1.15} />
+        </span>
         {/* Top minimal bar: nav + compact controls */}
         <div className="footer-top container">
           <nav className="footer-nav" aria-label="Footer sections">
@@ -184,14 +187,14 @@ export function Footer({
               <div className="footer-relics" aria-label="Hidden relics">
                 {SACRED_RELICS.map((r, idx) => (
                   <button
-                    key={r.glyph}
+                    key={r.id}
                     type="button"
                     className={cn("footer-relic-btn", idx < relicStep && "is-lit")}
                     title={r.name}
                     aria-label={r.name}
                     onClick={() => handleRelicClick(idx)}
                   >
-                    {r.glyph}
+                    <SacredGlyph id={r.id} className="footer-relic-svg" strokeWidth={2.2} />
                   </button>
                 ))}
               </div>

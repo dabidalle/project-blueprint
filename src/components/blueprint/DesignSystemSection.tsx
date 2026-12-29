@@ -30,6 +30,7 @@ import { Collapsible } from "@/components/ui/Collapsible";
 import { ColorPicker } from "@/components/ui/ColorPicker";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { PasswordInput } from "@/components/ui/PasswordInput";
+import { SacredGlyph } from "@/components/ui/SacredGlyphs";
 import { MorphNumber } from "@/components/ui/MorphNumber";
 import { useDevice, useMagnetic } from "@/components/providers";
 import { useToast } from "@/components/ui/Toast";
@@ -894,7 +895,9 @@ export function DesignSystemSection({
 
   return (
     <section className="section reveal" id="section-4">
-      <span className="glyph-watermark" aria-hidden="true">𓂀</span>
+      <span className="glyph-watermark" aria-hidden="true">
+        <SacredGlyph id="horus" strokeWidth={1.25} />
+      </span>
       <div className="section-head">
         <span className="section-num">Section 04</span>
         <h2 className="section-title">UI/UX Design System &amp; Visual Identity</h2>

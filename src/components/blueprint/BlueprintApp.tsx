@@ -14,6 +14,7 @@ import { CodePanel } from "@/components/ui/CodePanel";
 import { FileTreePanel } from "@/components/ui/FileTreePanel";
 import { MorphHex } from "@/components/ui/MorphHex";
 import { MorphNumber } from "@/components/ui/MorphNumber";
+import { SacredGlyph } from "@/components/ui/SacredGlyphs";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { DesignSystemSection } from "@/components/blueprint/DesignSystemSection";
@@ -810,7 +811,9 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
 
         {/* Section 01 — Identity & Engineering Mindset */}
         <section className="section reveal" id="section-1">
-          <span className="glyph-watermark" aria-hidden="true">𓋹</span>
+          <span className="glyph-watermark" aria-hidden="true">
+            <SacredGlyph id="ankh" strokeWidth={1.25} />
+          </span>
           <div className="section-head">
             <span className="section-num">Section 01</span>
             <h2 className="section-title">Identity &amp; Engineering Mindset</h2>
@@ -1002,7 +1005,9 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
 
         {/* Section 03 — Standard Folder Architecture */}
         <section className="section reveal section-contain" id="section-3">
-          <span className="glyph-watermark" aria-hidden="true">𓆣</span>
+          <span className="glyph-watermark" aria-hidden="true">
+            <SacredGlyph id="scarab" strokeWidth={1.25} />
+          </span>
           <div className="section-head">
             <span className="section-num">Section 03</span>
             <h2 className="section-title">Standard Folder Architecture</h2>
@@ -1051,7 +1056,9 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
 
         {/* Section 05 — Responsive Design & Viewport Standards */}
         <section className="section reveal section-contain" id="section-5">
-          <span className="glyph-watermark" aria-hidden="true">𓆃</span>
+          <span className="glyph-watermark" aria-hidden="true">
+            <SacredGlyph id="maat" strokeWidth={1.25} />
+          </span>
           <div className="section-head">
             <span className="section-num">Section 05</span>
             <h2 className="section-title">Responsive Design &amp; Viewport Standards</h2>

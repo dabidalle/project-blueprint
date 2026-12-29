@@ -1055,13 +1055,13 @@ button, a {
   }
 }
 
-/* Spring-coupled drag handle & tap-to-dismiss seam over the pushed-down page */
+/* Spring-coupled drag handle & tap-to-dismiss seam welded to .page-curtain */
 .page-curtain-scrim {
   position: fixed;
-  top: var(--menu-push-h, 520px);
+  top: 0;
   left: 0;
   right: 0;
-  bottom: 0;
+  height: 100dvh;
   z-index: 85;
   background-color: transparent;
   border-top: 1px solid var(--border-hover);
@@ -6053,18 +6053,27 @@ html[data-input="touch"] .ui-tooltip {
 }
 
 /* ==========================================================================
-   Monumental Hieroglyph Watermarks (𓂀 𓋹 𓆣 𓆃) & Easter Eggs
+   Monumental Custom SVG Sacred Watermarks & Easter Eggs
    ========================================================================== */
 .section {
   position: relative;
+  overflow-x: clip;
 }
 
+.sacred-glyph-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Mobile-first: tucked cleanly at bottom-right so it NEVER overlaps SECTION 0X titles */
 .glyph-watermark {
   position: absolute;
-  top: clamp(1.5rem, 4vw, 3.25rem);
-  inset-inline-end: clamp(0.5rem, 3vw, 2.5rem);
-  font-size: clamp(6.5rem, 16vw, 13.5rem);
-  line-height: 1;
+  top: auto;
+  bottom: 0.5rem;
+  inset-inline-end: 0;
+  width: 4.75rem;
+  height: 4.75rem;
   color: var(--foreground);
   opacity: 0.045;
   pointer-events: none;
@@ -6078,24 +6087,48 @@ html[data-input="touch"] .ui-tooltip {
     color 0.6s var(--ease-expo),
     transform 0.6s var(--ease-expo);
 }
+@media (min-width: 768px) {
+  .glyph-watermark {
+    top: clamp(2.25rem, 4vw, 3.5rem);
+    bottom: auto;
+    inset-inline-end: clamp(0.5rem, 3vw, 2.25rem);
+    width: clamp(6.75rem, 12vw, 10.5rem);
+    height: clamp(6.75rem, 12vw, 10.5rem);
+    opacity: 0.06;
+  }
+}
 .light .glyph-watermark {
   opacity: 0.055;
 }
+@media (min-width: 768px) {
+  .light .glyph-watermark {
+    opacity: 0.07;
+  }
+}
+
 .glyph-watermark-footer {
-  top: 50%;
-  inset-inline-end: clamp(1rem, 5vw, 4rem);
-  font-size: clamp(8rem, 20vw, 16rem);
-  transform: translate3d(0, -50%, 0);
-  opacity: 0.04;
+  display: none;
+}
+@media (min-width: 640px) {
+  .glyph-watermark-footer {
+    display: block;
+    top: 50%;
+    bottom: auto;
+    inset-inline-end: clamp(1rem, 5vw, 3.5rem);
+    width: clamp(6.5rem, 14vw, 11.5rem);
+    height: clamp(6.5rem, 14vw, 11.5rem);
+    transform: translate3d(0, -50%, 0);
+    opacity: 0.05;
+  }
 }
 
 /* Sacred Architect Mode (unlocked via 4 footer relics, 5x logo tap, or typing "kemet"/"pharaoh") */
 html[data-sacred="true"] .glyph-watermark {
   color: var(--accent);
-  opacity: 0.15;
+  opacity: 0.16;
 }
 html[data-sacred="true"] .glyph-watermark-footer {
-  opacity: 0.12;
+  opacity: 0.14;
 }
 
 /* Interactive secret relics tucked in footer meta */
@@ -6115,14 +6148,16 @@ html[data-sacred="true"] .glyph-watermark-footer {
   border-radius: 6px;
   background: transparent;
   color: var(--muted);
-  font-size: 0.85rem;
-  line-height: 1;
-  opacity: 0.45;
+  opacity: 0.5;
   cursor: pointer;
   transition:
     opacity 0.22s var(--ease-expo),
     color 0.22s var(--ease-expo),
     transform 0.22s var(--ease-expo);
+}
+.footer-relic-svg {
+  width: 15px;
+  height: 15px;
 }
 .footer-relic-btn:hover {
   opacity: 0.95;
