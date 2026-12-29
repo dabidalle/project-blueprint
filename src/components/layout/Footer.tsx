@@ -64,6 +64,7 @@ export function Footer({
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       el.style.setProperty("--footer-p", "1");
+      document.documentElement.style.setProperty("--footer-p", "1");
       return;
     }
 
@@ -75,7 +76,11 @@ export function Footer({
       const remaining = Math.max(0, docH - (window.scrollY + window.innerHeight));
       const raw = 1 - remaining / Math.max(1, fh);
       const p = Math.max(0, Math.min(1, raw));
-      el.style.setProperty("--footer-p", p.toFixed(4));
+      const pStr = p.toFixed(4);
+      el.style.setProperty("--footer-p", pStr);
+      document.documentElement.style.setProperty("--footer-p", pStr);
+      const curtain = document.querySelector<HTMLElement>(".page-curtain");
+      curtain?.classList.toggle("is-footer-revealing", p > 0.005);
     };
 
     const schedule = () => {

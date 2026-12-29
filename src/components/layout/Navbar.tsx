@@ -192,17 +192,23 @@ export function Navbar({
 
     const progress = pushH > 0 ? Math.min(1, Math.max(0, y / pushH)) : 0;
     const isVisible = y > 0.5 || s.dragging;
-    const yTransform = isVisible ? `translate3d(0, ${y.toFixed(2)}px, 0)` : "";
+    const footerP =
+      parseFloat(document.documentElement.style.getPropertyValue("--footer-p")) || 0;
+    const sheetScaleX = 1 - Math.max(progress, footerP) * 0.024;
+    const curtainTransform = isVisible
+      ? `translate3d(0, ${y.toFixed(2)}px, 0) scaleX(${sheetScaleX.toFixed(4)})`
+      : "";
+    const footerTransform = isVisible ? `translate3d(0, ${y.toFixed(2)}px, 0)` : "";
 
     overlayRef.current?.classList.toggle("is-spring-visible", isVisible);
 
     if (curtainEl) {
       curtainEl.classList.toggle("is-menu-active", isVisible);
-      curtainEl.style.setProperty("transform", yTransform);
+      curtainEl.style.setProperty("transform", curtainTransform);
     }
     if (footerEl) {
       footerEl.classList.toggle("is-menu-active", isVisible);
-      footerEl.style.setProperty("transform", yTransform);
+      footerEl.style.setProperty("transform", footerTransform);
     }
     if (sheetEl) {
       const lift = (1 - progress) * -16;
@@ -210,7 +216,7 @@ export function Navbar({
       sheetEl.style.setProperty("opacity", progress.toFixed(3));
     }
     if (scrimEl) {
-      scrimEl.style.setProperty("transform", `translate3d(0, ${y.toFixed(2)}px, 0)`);
+      scrimEl.style.setProperty("transform", curtainTransform);
       scrimEl.style.setProperty("opacity", progress.toFixed(3));
       if (isArmed !== undefined) {
         scrimEl.classList.toggle("is-armed", isArmed);
