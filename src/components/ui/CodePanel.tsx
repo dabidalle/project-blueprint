@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { m } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { ArrowDownIcon, CopyIcon, TickIcon } from "@/components/ui/Icons";
 import { MorphNumber } from "@/components/ui/MorphNumber";
 import { useToast } from "@/components/ui/Toast";
@@ -40,11 +40,14 @@ export function CodePanel({
   const [morphing, setMorphing] = React.useState(false);
   const [expanded, setExpanded] = React.useState(false);
   const [heights, setHeights] = React.useState<{ collapsed: number; full: number } | null>(null);
+  const [panelHeight, setPanelHeight] = React.useState<number | "auto">("auto");
 
   const tabGroupRef = React.useRef<HTMLDivElement>(null);
   const pillRef = React.useRef<HTMLSpanElement>(null);
   const btnRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
   const copyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const panelTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stageMeasureRef = React.useRef<HTMLDivElement>(null);
   const preRef = React.useRef<HTMLPreElement>(null);
   const previewEndRef = React.useRef<HTMLSpanElement>(null);
 
@@ -77,6 +80,7 @@ export function CodePanel({
   React.useEffect(() => {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      if (panelTimerRef.current) clearTimeout(panelTimerRef.current);
     };
   }, []);
 
@@ -132,12 +136,36 @@ export function CodePanel({
 
   const handleSelectTab = (idx: number) => {
     if (idx === activeIdx) return;
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced && stageMeasureRef.current) {
+      const currentH = Math.ceil(stageMeasureRef.current.getBoundingClientRect().height);
+      if (currentH > 0) setPanelHeight(currentH);
+    }
+    if (panelTimerRef.current) clearTimeout(panelTimerRef.current);
     setDirPrev(idx < activeIdx);
     setActiveIdx(idx);
     setExpanded(false);
     setHeights(null);
     requestAnimationFrame(() => positionPill(idx, false));
   };
+
+  const syncPanelHeight = React.useCallback((node: HTMLDivElement | null) => {
+    if (!node) return;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const nextH = Math.ceil(node.getBoundingClientRect().height);
+        if (nextH > 0) {
+          setPanelHeight((prev) => (prev === "auto" ? prev : nextH));
+          if (panelTimerRef.current) clearTimeout(panelTimerRef.current);
+          panelTimerRef.current = setTimeout(() => {
+            setPanelHeight("auto");
+          }, 420);
+        }
+      });
+    });
+  }, []);
 
   const handleCopy = async () => {
     try {
@@ -257,43 +285,68 @@ export function CodePanel({
         </div>
       </div>
 
-      <div
-        key={activeTab ? activeTab.id : "single"}
-        className={cn("tab-pane is-active", dirPrev && "is-dir-prev")}
+      <m.div
+        className="code-panel-stage"
+        animate={{ height: panelHeight }}
+        transition={{ duration: 0.38, ease: HEIGHT_EASE }}
+        style={{ overflow: "hidden" }}
       >
-        {isCollapsible ? (
-          <m.div
-            className={cn("code-body is-collapsible", expanded ? "is-expanded" : "is-collapsed")}
-            initial={false}
-            animate={heights ? { height: expanded ? heights.full : heights.collapsed } : undefined}
-            transition={{ duration: 0.44, ease: HEIGHT_EASE }}
-          >
-            {codeContent}
-            <div className="code-fade" aria-hidden="true" />
-          </m.div>
-        ) : (
-          <div className="code-body">{codeContent}</div>
-        )}
+        <div ref={stageMeasureRef}>
+          <AnimatePresence mode="wait" initial={false}>
+            <m.div
+              key={activeTab ? activeTab.id : "single"}
+              ref={syncPanelHeight}
+              initial={{ opacity: 0, x: dirPrev ? -12 : 12, filter: "blur(4px)" }}
+              animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+              exit={{
+                opacity: 0,
+                x: dirPrev ? 12 : -12,
+                filter: "blur(4px)",
+                transition: { duration: 0.14, ease: HEIGHT_EASE },
+              }}
+              transition={{ duration: 0.24, ease: HEIGHT_EASE }}
+            >
+              {isCollapsible ? (
+                <m.div
+                  className={cn(
+                    "code-body is-collapsible",
+                    expanded ? "is-expanded" : "is-collapsed"
+                  )}
+                  initial={false}
+                  animate={
+                    heights ? { height: expanded ? heights.full : heights.collapsed } : undefined
+                  }
+                  transition={{ duration: 0.44, ease: HEIGHT_EASE }}
+                >
+                  {codeContent}
+                  <div className="code-fade" aria-hidden="true" />
+                </m.div>
+              ) : (
+                <div className="code-body">{codeContent}</div>
+              )}
 
-        {isCollapsible && (
-          <button
-            type="button"
-            className={cn("code-expand-bar", expanded && "is-expanded")}
-            aria-expanded={expanded}
-            onClick={() => setExpanded((v) => !v)}
-          >
-            <span className="code-expand-label-stage">
-              <span className={cn("code-expand-label", expanded && "is-hidden")}>
-                Show all {lines.length} lines
-              </span>
-              <span className={cn("code-expand-label", !expanded && "is-hidden")}>
-                Show fewer lines
-              </span>
-            </span>
-            <ArrowDownIcon className="hi-xs code-expand-icon" />
-          </button>
-        )}
-      </div>
+              {isCollapsible && (
+                <button
+                  type="button"
+                  className={cn("code-expand-bar", expanded && "is-expanded")}
+                  aria-expanded={expanded}
+                  onClick={() => setExpanded((v) => !v)}
+                >
+                  <span className="code-expand-label-stage">
+                    <span className={cn("code-expand-label", expanded && "is-hidden")}>
+                      Show all {lines.length} lines
+                    </span>
+                    <span className={cn("code-expand-label", !expanded && "is-hidden")}>
+                      Show fewer lines
+                    </span>
+                  </span>
+                  <ArrowDownIcon className="hi-xs code-expand-icon" />
+                </button>
+              )}
+            </m.div>
+          </AnimatePresence>
+        </div>
+      </m.div>
     </div>
   );
 }
