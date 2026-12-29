@@ -1702,9 +1702,14 @@ button, a {
   z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(2rem, 4vw, 3.5rem);
+  gap: 1.5rem;
   align-items: center;
-  padding-bottom: clamp(2rem, 4vw, 3rem);
+  padding-bottom: clamp(1.75rem, 4vw, 3rem);
+}
+@media (min-width: 640px) {
+  .hero-grid {
+    gap: clamp(2rem, 4vw, 3.5rem);
+  }
 }
 @media (min-width: 1024px) {
   .hero-grid {
@@ -1715,14 +1720,25 @@ button, a {
 .hero-primary {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1rem;
   min-width: 0;
 }
 .hero-primary > .hero-subtitle {
-  margin-top: 0.25rem;
+  margin-top: 0.1rem;
 }
 .hero-primary > .hero-actions {
-  padding-top: 0.5rem;
+  padding-top: 0.25rem;
+}
+@media (min-width: 640px) {
+  .hero-primary {
+    gap: 1.5rem;
+  }
+  .hero-primary > .hero-subtitle {
+    margin-top: 0.25rem;
+  }
+  .hero-primary > .hero-actions {
+    padding-top: 0.5rem;
+  }
 }
 
 .hero-title {
@@ -1798,10 +1814,17 @@ button, a {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
-  padding-top: 1.5rem;
-  margin-top: 1rem;
+  gap: 6px 12px;
+  padding-top: 0.9rem;
+  margin-top: 0.25rem;
   border-top: 1px solid var(--border-subtle);
+}
+@media (min-width: 640px) {
+  .hero-jump-strip {
+    gap: 8px 16px;
+    padding-top: 1.5rem;
+    margin-top: 1rem;
+  }
 }
 
 .hero-jump-link {
@@ -1884,11 +1907,21 @@ button, a {
 }
 
 .hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem;
-  padding-top: 0.35rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  padding-top: 0.25rem;
+}
+@media (min-width: 640px) {
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    width: auto;
+    padding-top: 0.35rem;
+  }
 }
 
 .hero-cta {
@@ -1896,6 +1929,7 @@ button, a {
   padding: 0.62rem 1.18rem;
   font-size: 0.85rem;
   text-decoration: none;
+  justify-content: center;
 }
 
 .hero-manifest {
@@ -1912,27 +1946,38 @@ button, a {
 
 .hero-manifest-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: stretch;
   gap: 8px;
-  padding: 0.65rem 0.85rem;
+  padding: 0.7rem 0.75rem;
   border-bottom: 1px solid var(--border);
   background-color: var(--surface-2);
 }
 @media (min-width: 640px) {
   .hero-manifest-head {
+    flex-direction: row;
     flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
     gap: 12px;
     padding: 0.72rem 1rem;
   }
 }
 
 .hero-card-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
   padding: 3px;
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
+}
+@media (min-width: 640px) {
+  .hero-card-tabs {
+    display: inline-flex;
+    width: auto;
+  }
 }
 .hero-card-tabs::-webkit-scrollbar {
   display: none;
@@ -1942,14 +1987,29 @@ button, a {
   padding: 0.34rem 0.65rem;
   min-height: 30px;
   white-space: nowrap;
+  justify-content: center;
 }
 
 .hero-card-actions {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
+  width: 100%;
   flex-shrink: 0;
-  margin-inline-start: auto;
+}
+.hero-card-actions .btn:not(.btn-icon) {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+@media (min-width: 640px) {
+  .hero-card-actions {
+    display: inline-flex;
+    width: auto;
+    margin-inline-start: auto;
+  }
+  .hero-card-actions .btn:not(.btn-icon) {
+    flex: 0 0 auto;
+  }
 }
 
 .hero-card-body-shell {
