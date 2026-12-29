@@ -1042,7 +1042,7 @@ export function DesignSystemSection({
       <Collapsible
         label={
           <>
-            Full <code className="inline">globals.css</code> Tailwind v4 Token Block
+            <code className="inline">globals.css</code> Tailwind v4 Tokens
           </>
         }
       >

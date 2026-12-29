@@ -3777,6 +3777,9 @@ code.code-root {
 .summary-label {
   flex: 1 1 auto;
   min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .collapsible-toggle-icon {
   position: relative;
