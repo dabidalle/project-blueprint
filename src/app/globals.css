@@ -1108,6 +1108,14 @@ button, a {
   width: 48px;
   background-color: var(--accent);
 }
+@media (hover: hover) and (pointer: fine) {
+  html[data-input="mouse"] .page-curtain-scrim {
+    cursor: pointer;
+  }
+  html[data-input="mouse"] .page-curtain-scrim::before {
+    display: none;
+  }
+}
 .page-curtain-scrim.is-open {
   visibility: visible;
   pointer-events: auto;
@@ -2047,10 +2055,20 @@ button, a {
 
 .hero-card-body-shell {
   overflow: hidden;
+  transition: height 0.34s var(--ease-expo);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-card-body-shell {
+    transition: none;
+  }
 }
 
 .hero-card-measure {
+  position: relative;
   min-width: 0;
+}
+.hero-card-measure > * {
+  width: 100%;
 }
 
 .hero-card-pane {

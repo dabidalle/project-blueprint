@@ -290,7 +290,12 @@ export function Navbar({
   }, []);
 
   const handleScrimPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!menuOpen || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if (!menuOpen) return;
+    // Desktop mouse: clean click-outside-to-close only (no drag gesture)
+    if (e.pointerType === "mouse") {
+      if (e.button === 0) setMenuOpen(false);
+      return;
+    }
     const s = springRef.current;
     // Interrupt spring mid-flight!
     if (s.rafId) {
