@@ -2380,6 +2380,14 @@ code.code-wrap {
   border-color: var(--border-hover);
   transform: translate3d(0, -1px, 0);
 }
+.card.card-static {
+  transition: border-color 0.22s var(--ease-expo);
+}
+.card.card-static:hover {
+  background-color: var(--surface-1);
+  border-color: var(--border);
+  transform: none;
+}
 
 .card-bento {
   border-radius: var(--radius-bento);

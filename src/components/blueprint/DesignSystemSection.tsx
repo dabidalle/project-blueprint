@@ -1414,7 +1414,9 @@ export function DesignSystemSection({
                 <span className="mini-check-box" aria-hidden="true">
                   {miniChecks[idx] && <TickIcon className="hi-xs" />}
                 </span>
-                <span>{label}</span>
+                <span className="mini-check-label">
+                  <span className="strike-draw">{label}</span>
+                </span>
               </button>
             ))}
             <button type="button" className="mini-check" role="checkbox" aria-checked="false" disabled>
@@ -1832,7 +1834,7 @@ export function DesignSystemSection({
           (GPU <code className="inline">translate3d</code>)
         </span>
       </h3>
-      <div className="card">
+      <div className="card card-static">
         <div
           style={{
             display: "flex",
