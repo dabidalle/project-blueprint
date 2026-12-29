@@ -1763,7 +1763,6 @@ button, a {
    ========================================================================== */
 .hero {
   position: relative;
-  overflow-x: clip;
   padding-top: calc(env(safe-area-inset-top, 0px) + 56px + clamp(1.35rem, 6dvh, 5.5rem));
   padding-bottom: 0;
   border-bottom: 1px solid var(--border);
