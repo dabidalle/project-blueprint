@@ -1555,35 +1555,6 @@ button, a {
   transform: scale(1);
 }
 
-/* Stackable zero-cooldown GPU accent wave trails */
-.accent-ripple-stage {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  pointer-events: none;
-  overflow: hidden;
-}
-@keyframes accent-wave-trail {
-  0% {
-    transform: translate(-50%, -50%) scale(0);
-    opacity: 0.28;
-  }
-  45% {
-    opacity: 0.16;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 0;
-  }
-}
-.accent-ripple-wave {
-  position: fixed;
-  border-radius: 50%;
-  pointer-events: none;
-  will-change: transform, opacity;
-  animation: accent-wave-trail 0.62s var(--ease-expo) forwards;
-}
-
 .accent-chip[data-set-accent="monochrome"] {
   --chip-bg: #fafafa;
   --chip-ink: #09090b;

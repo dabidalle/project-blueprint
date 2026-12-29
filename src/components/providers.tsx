@@ -216,10 +216,7 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
     bg: "#000000",
     fg: "#FAFAFA",
   });
-  const [ripples, setRipples] = React.useState<
-    Array<{ id: number; x: number; y: number; color: string; size: number }>
-  >([]);
-  const rippleSeqRef = React.useRef(0);
+  const pendingVtRafRef = React.useRef<number | null>(null);
 
   React.useEffect(() => {
     const raf = requestAnimationFrame(() => {
@@ -267,15 +264,6 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      // Cancel any in-flight transition cleanly so rapid clicks never stack or stutter
-      if (activeTransitionRef.current?.skipTransition) {
-        try {
-          activeTransitionRef.current.skipTransition();
-        } catch {
-          // Ignore already-finished transitions
-        }
-      }
-
       const isMobile = isPhone || isTouch || window.innerWidth < 768;
 
       // Resolve origin from the clicked button/dot center (keyboard-safe)
@@ -298,65 +286,71 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
         Math.max(y, window.innerHeight - y)
       );
 
-      // Freeze CSS transitions during snapshot capture so nothing races the GPU reveal
-      root.classList.add("theme-switching");
+      const launchTransition = () => {
+        // Freeze CSS transitions during snapshot capture so nothing races the GPU reveal
+        root.classList.add("theme-switching");
 
-      const transition = startVT.call(document, () => {
-        flushSync(applyDom);
-      });
-      activeTransitionRef.current = transition;
+        const transition = startVT.call(document, () => {
+          flushSync(applyDom);
+        });
+        activeTransitionRef.current = transition;
 
-      transition.ready
-        .then(() => {
-          if (isMobile) {
+        const duration = isMobile
+          ? Math.min(options.desktopDuration, 360)
+          : options.desktopDuration;
+
+        transition.ready
+          .then(() => {
             root.animate(
-              { opacity: [1, 0] },
+              [
+                { clipPath: `circle(0px at ${x}px ${y}px)` },
+                { clipPath: `circle(${maxRadius}px at ${x}px ${y}px)` },
+              ],
               {
-                duration: 240,
-                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-                pseudoElement: "::view-transition-old(root)",
-              }
-            );
-            root.animate(
-              { opacity: [0, 1] },
-              {
-                duration: 240,
+                duration,
                 easing: "cubic-bezier(0.22, 1, 0.36, 1)",
                 pseudoElement: "::view-transition-new(root)",
               }
             );
-          } else {
-            const keyframes: Keyframe[] = options.softOpacity
-              ? [
-                  { clipPath: `circle(0px at ${x}px ${y}px)`, opacity: 0.72 },
-                  { clipPath: `circle(${maxRadius}px at ${x}px ${y}px)`, opacity: 1 },
-                ]
-              : [
-                  { clipPath: `circle(0px at ${x}px ${y}px)` },
-                  { clipPath: `circle(${maxRadius}px at ${x}px ${y}px)` },
-                ];
-            root.animate(keyframes, {
-              duration: options.desktopDuration,
-              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-              pseudoElement: "::view-transition-new(root)",
-            });
-          }
-        })
-        .catch(() => {});
+          })
+          .catch(() => {});
 
-      const cleanup = () => {
-        if (activeTransitionRef.current === transition) {
-          activeTransitionRef.current = null;
+        const cleanup = () => {
+          if (activeTransitionRef.current === transition) {
+            activeTransitionRef.current = null;
+          }
+          root.classList.remove("theme-switching");
+        };
+
+        if (transition.finished) {
+          transition.finished.then(cleanup, cleanup);
+        } else {
+          transition.ready.finally(() => {
+            setTimeout(cleanup, duration + 24);
+          });
         }
-        root.classList.remove("theme-switching");
       };
 
-      if (transition.finished) {
-        transition.finished.then(cleanup, cleanup);
-      } else {
-        transition.ready.finally(() => {
-          setTimeout(cleanup, isMobile ? 260 : options.desktopDuration + 30);
+      if (pendingVtRafRef.current !== null) {
+        cancelAnimationFrame(pendingVtRafRef.current);
+        pendingVtRafRef.current = null;
+      }
+
+      if (activeTransitionRef.current) {
+        try {
+          activeTransitionRef.current.skipTransition?.();
+        } catch {
+          // Ignore already-finished transitions
+        }
+        activeTransitionRef.current = null;
+        root.classList.remove("theme-switching");
+        // Start next circle on the very next frame so browsers never drop or stall rapid clicks
+        pendingVtRafRef.current = requestAnimationFrame(() => {
+          pendingVtRafRef.current = null;
+          launchTransition();
         });
+      } else {
+        launchTransition();
       }
     },
     [isPhone, isTouch]
@@ -392,49 +386,22 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
       const current = (root.getAttribute("data-accent") as AccentKey | null) || "monochrome";
       if (current === next) return;
 
-      // Apply immediately with zero cooldown so rapid clicks feel instant
-      root.setAttribute("data-accent", next);
-      try {
-        localStorage.setItem("bp-accent", next);
-      } catch {
-        // Ignore storage errors
-      }
-      setAccentState(next);
-      setTokens(readComputedTokens());
-
-      // Spawn a stackable GPU wave trail from the clicked swatch center
-      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (prefersReduced) return;
-
-      let x = window.innerWidth / 2;
-      let y = window.innerHeight / 2;
-      const targetEl = event?.currentTarget;
-      if (targetEl && typeof targetEl.getBoundingClientRect === "function") {
-        const rect = targetEl.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          x = rect.left + rect.width / 2;
-          y = rect.top + rect.height / 2;
-        }
-      } else if (event && typeof event.clientX === "number" && event.clientX > 0) {
-        x = event.clientX;
-        y = event.clientY;
-      }
-
-      const maxRadius = Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y)
+      runAppearanceTransition(
+        event,
+        () => {
+          root.setAttribute("data-accent", next);
+          try {
+            localStorage.setItem("bp-accent", next);
+          } catch {
+            // Ignore storage errors
+          }
+          setAccentState(next);
+          setTokens(readComputedTokens());
+        },
+        { desktopDuration: 340 }
       );
-      const computedAccent =
-        getComputedStyle(root).getPropertyValue("--accent").trim() || "#ffffff";
-      rippleSeqRef.current += 1;
-      const id = rippleSeqRef.current;
-
-      setRipples((prev) => [
-        ...prev.slice(-6),
-        { id, x, y, color: computedAccent, size: Math.ceil(maxRadius * 2) },
-      ]);
     },
-    []
+    [runAppearanceTransition]
   );
 
   const value = React.useMemo<ThemeContextValue>(
@@ -449,31 +416,7 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
     [theme, accent, tokens.bg, tokens.fg, toggleTheme, setAccent]
   );
 
-  return (
-    <ThemeContext.Provider value={value}>
-      {children}
-      {ripples.length > 0 && (
-        <div className="accent-ripple-stage" aria-hidden="true">
-          {ripples.map((r) => (
-            <span
-              key={r.id}
-              className="accent-ripple-wave"
-              style={{
-                left: r.x,
-                top: r.y,
-                width: r.size,
-                height: r.size,
-                backgroundColor: r.color,
-              }}
-              onAnimationEnd={() =>
-                setRipples((prev) => prev.filter((item) => item.id !== r.id))
-              }
-            />
-          ))}
-        </div>
-      )}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {
