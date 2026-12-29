@@ -196,6 +196,7 @@ export function DesignSystemSection({
 
   const fontPillRef = React.useRef<HTMLSpanElement>(null);
   const fontBtnRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
+  const weightStripRef = React.useRef<HTMLDivElement>(null);
   const weightPillRef = React.useRef<HTMLSpanElement>(null);
   const weightBtnRefs = React.useRef<Record<number, HTMLButtonElement | null>>({});
   const fontSwitchTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -317,53 +318,68 @@ export function DesignSystemSection({
     }
   }, []);
 
+  // Keep latest pill targets in a ref so mount/resize/font-load effects never kill active slides
+  const pillStateRef = React.useRef({
+    selectedFontIdx,
+    selectedWeight,
+    swatchFilter,
+    density,
+  });
   React.useEffect(() => {
-    const densIdx = DENSITY_OPTIONS.indexOf(density);
-    const filterIdx = SWATCH_FILTER_OPTIONS.findIndex((o) => o.id === swatchFilter);
-    syncFontPill(selectedFontIdx, true);
-    syncWeightPill(selectedWeight, true);
-    syncSwatchPill(filterIdx, true);
-    syncSegPill(densIdx, true);
+    pillStateRef.current = { selectedFontIdx, selectedWeight, swatchFilter, density };
+  });
+
+  React.useEffect(() => {
+    const syncAllInstant = () => {
+      const s = pillStateRef.current;
+      syncFontPill(s.selectedFontIdx, true);
+      syncWeightPill(s.selectedWeight, true);
+      syncSwatchPill(
+        SWATCH_FILTER_OPTIONS.findIndex((o) => o.id === s.swatchFilter),
+        true
+      );
+      syncSegPill(DENSITY_OPTIONS.indexOf(s.density), true);
+    };
+
     const onResize = () => {
       const sb = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
       document.documentElement.style.setProperty("--scrollbar-w", `${sb}px`);
-      syncFontPill(selectedFontIdx, true);
-      syncWeightPill(selectedWeight, true);
-      syncSwatchPill(
-        SWATCH_FILTER_OPTIONS.findIndex((o) => o.id === swatchFilter),
-        true
-      );
-      syncSegPill(DENSITY_OPTIONS.indexOf(density), true);
+      syncAllInstant();
       motionTrackRefs.current.forEach((track) => {
         if (track) {
           track.style.setProperty("--travel", `${Math.max(0, track.clientWidth - 36)}px`);
         }
       });
     };
+
     onResize();
-    window.addEventListener("resize", onResize);
+    window.addEventListener("resize", onResize, { passive: true });
     if (document.fonts?.ready) {
-      document.fonts.ready.then(() => {
-        syncFontPill(selectedFontIdx, true);
-        syncWeightPill(selectedWeight, true);
-        syncSwatchPill(
-          SWATCH_FILTER_OPTIONS.findIndex((o) => o.id === swatchFilter),
-          true
-        );
-        syncSegPill(DENSITY_OPTIONS.indexOf(density), true);
-      });
+      document.fonts.ready.then(syncAllInstant);
     }
-    return () => window.removeEventListener("resize", onResize);
-  }, [
-    selectedFontIdx,
-    selectedWeight,
-    swatchFilter,
-    density,
-    syncFontPill,
-    syncWeightPill,
-    syncSwatchPill,
-    syncSegPill,
-  ]);
+
+    // Keep weight pill pixel-locked when switching font families changes button widths
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined" && weightStripRef.current) {
+      ro = new ResizeObserver(() => {
+        syncWeightPill(pillStateRef.current.selectedWeight, true);
+      });
+      ro.observe(weightStripRef.current);
+    }
+
+    return () => {
+      window.removeEventListener("resize", onResize);
+      ro?.disconnect();
+    };
+  }, [syncFontPill, syncWeightPill, syncSwatchPill, syncSegPill]);
+
+  // Cleanup switch timers on unmount
+  React.useEffect(() => {
+    return () => {
+      if (fontSwitchTimerRef.current) clearTimeout(fontSwitchTimerRef.current);
+      if (weightSwitchTimerRef.current) clearTimeout(weightSwitchTimerRef.current);
+    };
+  }, []);
 
   // Verify real loaded font face
   React.useEffect(() => {
@@ -512,26 +528,29 @@ export function DesignSystemSection({
 
   const handleFontSwitch = (nextIdx: number) => {
     if (nextIdx === selectedFontIdx) return;
-    const dir = nextIdx < selectedFontIdx ? "prev" : "next";
     setSelectedFontIdx(nextIdx);
-    requestAnimationFrame(() => syncFontPill(nextIdx, false));
+    syncFontPill(nextIdx, false);
     if (fontSwitchTimerRef.current) clearTimeout(fontSwitchTimerRef.current);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       setActiveFontIdx(nextIdx);
+      requestAnimationFrame(() => syncWeightPill(pillStateRef.current.selectedWeight, true));
       return;
     }
-    setFontBlurDir(dir);
+    setFontBlurDir("next");
     fontSwitchTimerRef.current = setTimeout(() => {
       setActiveFontIdx(nextIdx);
-      requestAnimationFrame(() => setFontBlurDir(null));
-    }, 140);
+      requestAnimationFrame(() => {
+        setFontBlurDir(null);
+        syncWeightPill(pillStateRef.current.selectedWeight, true);
+      });
+    }, 125);
   };
 
   const handleWeightSwitch = (w: number) => {
     if (w === selectedWeight) return;
     setSelectedWeight(w);
-    requestAnimationFrame(() => syncWeightPill(w, false));
+    syncWeightPill(w, false);
     if (weightSwitchTimerRef.current) clearTimeout(weightSwitchTimerRef.current);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
@@ -541,15 +560,15 @@ export function DesignSystemSection({
     setWeightMorphing(true);
     weightSwitchTimerRef.current = setTimeout(() => {
       setFontWeight(w);
-      setWeightMorphing(false);
-    }, 95);
+      requestAnimationFrame(() => setWeightMorphing(false));
+    }, 85);
   };
 
   const handleResetType = () => {
     setResetSpinning(true);
     setTimeout(() => setResetSpinning(false), 360);
     setSelectedWeight(700);
-    requestAnimationFrame(() => syncWeightPill(700, false));
+    syncWeightPill(700, false);
     setFontWeight(700);
     setFontSize(38);
     setTracking(-3);
@@ -561,30 +580,27 @@ export function DesignSystemSection({
     if (step === 0) {
       showToast("Deployment promoted to production", "success", {
         description: "Zero-downtime Vercel build verified.",
-        unique: true,
       });
     } else if (step === 1) {
       showToast("Stacking toast deck active", "default", {
         description: isTouch
-          ? "Tap a stacked card to expand notifications."
+          ? "Tap a stacked card to expand · swipe to dismiss."
           : "Hover the deck to expand & pause auto-dismiss.",
-        unique: true,
       });
     } else if (step === 2) {
       showToast("Cache invalidation queued", "default", {
         description: "Upstash Redis edge keys marked stale.",
         onUndo: () => {
-          showToast("Invalidation cancelled", "success", { unique: true });
+          showToast("Invalidation cancelled", "success");
         },
         durationMs: 5000,
       });
     } else {
       showToast("Rate limit threshold reached", "error", {
         description: isTouch
-          ? "Persistent alert — dismiss manually or tap Clear all."
+          ? "Persistent alert — swipe or tap Clear all."
           : "Persistent alert — dismiss manually or click Clear all.",
         persistent: true,
-        unique: true,
       });
     }
   };
@@ -780,19 +796,12 @@ export function DesignSystemSection({
           </span>
         </div>
 
-        <div
-          className={cn(
-            "specimen-content",
-            fontBlurDir && "is-font-blur",
-            fontBlurDir === "next" && "is-font-blur-next",
-            fontBlurDir === "prev" && "is-font-blur-prev"
-          )}
-        >
+        <div className={cn("specimen-content", fontBlurDir && "is-font-blur")}>
           <p
             id="specimenDisplay"
             className={cn(
               "specimen-display specimen-editable specimen-weight-blur",
-              weightMorphing && "is-blur-morph"
+              weightMorphing && "is-weight-morph"
             )}
             contentEditable
             suppressContentEditableWarning
@@ -825,7 +834,7 @@ export function DesignSystemSection({
           <p
             className={cn(
               "specimen-ar-line specimen-editable specimen-weight-blur",
-              weightMorphing && "is-blur-morph"
+              weightMorphing && "is-weight-morph"
             )}
             contentEditable
             suppressContentEditableWarning
@@ -840,7 +849,12 @@ export function DesignSystemSection({
         </div>
 
         <div className="type-playground" aria-label="Interactive typography playground">
-          <div className="weight-strip" role="radiogroup" aria-label="Select specimen font weight">
+          <div
+            ref={weightStripRef}
+            className="weight-strip"
+            role="radiogroup"
+            aria-label="Select specimen font weight"
+          >
             <span ref={weightPillRef} className="sliding-pill" aria-hidden="true" />
             {WEIGHT_OPTIONS.map((w) => (
               <button
@@ -869,9 +883,7 @@ export function DesignSystemSection({
                 onChange={setFontSize}
                 ariaLabel="Specimen font size"
               />
-              <span className="type-control-val tabular-nums">
-                <MorphNumber value={`${fontSize}px`} numericValue={fontSize} />
-              </span>
+              <span className="type-control-val tabular-nums">{fontSize}px</span>
             </div>
             <div className="type-control-item">
               <span className="type-control-label">Tracking</span>
@@ -883,7 +895,7 @@ export function DesignSystemSection({
                 ariaLabel="Specimen letter spacing"
               />
               <span className="type-control-val tabular-nums">
-                <MorphNumber value={`${(tracking / 100).toFixed(2)}em`} numericValue={tracking} />
+                {`${tracking > 0 ? "+" : ""}${(tracking / 100).toFixed(2)}em`}
               </span>
             </div>
             <button
@@ -1433,7 +1445,10 @@ export function DesignSystemSection({
       </div>
 
       <h3 className="subsection-title">
-        Live Bilingual EN / AR &amp; Geometric Arabic (<code className="inline">Alexandria</code>)
+        Live Bilingual EN / AR &amp; Geometric Arabic{" "}
+        <span className="inline-nowrap">
+          (<code className="inline">Alexandria</code>)
+        </span>
       </h3>
       <div className="rtl-box">
         <div
@@ -1476,13 +1491,16 @@ export function DesignSystemSection({
           type="text"
           dir="auto"
           className="rtl-input"
-          placeholder="Type English or Arabic here (dir=auto · Alexandria fallback)…"
+          placeholder="Type English or Arabic (dir=auto)…"
           aria-label="Bilingual auto-direction text input"
         />
       </div>
 
       <h3 className="subsection-title">
-        Live Motion &amp; Easing Playground (GPU <code className="inline">translate3d</code>)
+        Live Motion &amp; Easing Playground{" "}
+        <span className="inline-nowrap">
+          (GPU <code className="inline">translate3d</code>)
+        </span>
       </h3>
       <div className="card">
         <div

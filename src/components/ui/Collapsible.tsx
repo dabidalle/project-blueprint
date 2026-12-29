@@ -15,35 +15,13 @@ export function Collapsible({ label, children, defaultOpen = false }: Collapsibl
   const contentId = React.useId();
 
   return (
-    <div
-      className={cn("collapsible", open && "is-expanded")}
-      style={{
-        borderRadius: "var(--radius-lg)",
-        border: "1px solid var(--border)",
-        backgroundColor: "var(--surface-1)",
-        marginTop: "1.2rem",
-        overflow: "hidden",
-      }}
-    >
+    <div className={cn("collapsible", open && "is-expanded")}>
       <button
         type="button"
+        className="collapsible-trigger"
         aria-expanded={open}
         aria-controls={contentId}
         onClick={() => setOpen((v) => !v)}
-        style={{
-          width: "100%",
-          padding: "0.9rem 1.15rem",
-          fontSize: "0.86rem",
-          fontWeight: 600,
-          color: "var(--foreground)",
-          background: "transparent",
-          border: "none",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "0.75rem",
-          textAlign: "start",
-        }}
       >
         <span className="summary-label">{label}</span>
         <span className="collapsible-toggle-icon" aria-hidden="true">

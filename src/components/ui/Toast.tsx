@@ -47,10 +47,12 @@ interface ToastContextValue {
 const ToastContext = React.createContext<ToastContextValue | null>(null);
 
 const MAX_VISIBLE_STACK = 3;
-const MAX_STORED = 8;
+const MAX_STORED = 5;
 const STACK_GAP = 10;
-const PEEK_OFFSET = 11;
+const PEEK_OFFSET = 10;
 const DEFAULT_TOAST_HEIGHT = 58;
+const SWIPE_DISMISS_OFFSET = 72;
+const SWIPE_DISMISS_VELOCITY = 420;
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
@@ -60,6 +62,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [totalErrorCount, setTotalErrorCount] = React.useState(0);
   const [heights, setHeights] = React.useState<Record<string, number>>({});
 
+  const regionRef = React.useRef<HTMLDivElement>(null);
   const expandedRef = React.useRef(false);
   const timersRef = React.useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const leaveTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -67,6 +70,18 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     expandedRef.current = expanded;
+  }, [expanded]);
+
+  // Collapse expanded deck when tapping outside on touch devices
+  React.useEffect(() => {
+    if (!expanded) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (regionRef.current && !regionRef.current.contains(e.target as Node | null)) {
+        setExpanded(false);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [expanded]);
 
   const cancelLeaveTimer = React.useCallback(() => {
@@ -284,7 +299,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
       {toasts.length > 0 && (
         <div
-          className="toast-region"
+          ref={regionRef}
+          className={cn("toast-region", expanded && "is-expanded")}
           aria-live="polite"
           aria-relevant="additions text"
           onMouseEnter={canHover ? handleMouseEnter : undefined}
@@ -296,124 +312,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             }
           }}
         >
-          <div className="toast-deck" style={{ height: deckHeight }}>
-            <AnimatePresence initial={false}>
-              {toasts.map((toast, idx) => {
-                const isFront = idx === 0;
-                const isHidden = !expanded && idx >= MAX_VISIBLE_STACK;
-                const targetY = expanded
-                  ? offsets[idx]
-                  : Math.min(idx, MAX_VISIBLE_STACK - 1) * PEEK_OFFSET;
-                const targetScale = expanded
-                  ? 1
-                  : 1 - Math.min(idx, MAX_VISIBLE_STACK - 1) * 0.045;
-                const targetOpacity = isHidden
-                  ? 0
-                  : expanded
-                    ? 1
-                    : Math.max(0.62, 1 - idx * 0.16);
-
-                return (
-                  <m.div
-                    key={toast.id}
-                    ref={(node) => measureHeight(toast.id, node)}
-                    data-tone={toast.tone}
-                    initial={{ opacity: 0, y: -14, scale: 0.95 }}
-                    animate={{
-                      opacity: targetOpacity,
-                      y: targetY,
-                      scale: targetScale,
-                    }}
-                    exit={{ opacity: 0, x: 24, scale: 0.95 }}
-                    transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-                    style={{
-                      zIndex: 50 - idx,
-                      transformOrigin: "top center",
-                      pointerEvents: isHidden ? "none" : "auto",
-                    }}
-                    onClick={(e) => {
-                      if ((e.target as HTMLElement | null)?.closest?.("button, a")) return;
-                      if (toasts.length <= 1) return;
-                      if (!canHover) {
-                        setExpanded((v) => !v);
-                      } else if (!expanded && !isFront) {
-                        setExpanded(true);
-                      }
-                    }}
-                    className={cn("toast-card", !expanded && !isFront && !isHidden && "is-peek")}
-                  >
-                    <div className={cn("toast-row", !toast.description && "is-single")}>
-                      <span className="toast-icon-badge">
-                        {toast.tone === "error" ? (
-                          <CancelIcon className="hi-sm" />
-                        ) : toast.tone === "success" ? (
-                          <CheckCircleIcon className="hi-sm" />
-                        ) : (
-                          <InfoIcon className="hi-sm" />
-                        )}
-                      </span>
-
-                      <div className="toast-body">
-                        <div className="toast-title-row">
-                          <p className="toast-msg">{toast.message}</p>
-                          {toast.count > 1 && (
-                            <span key={toast.count} className="toast-count is-pop">
-                              ×{toast.count}
-                            </span>
-                          )}
-                        </div>
-                        {toast.description && <p className="toast-desc">{toast.description}</p>}
-                      </div>
-
-                      {toast.onUndo && toast.expiresAt && (
-                        <UndoCountdownButton
-                          expiresAt={toast.expiresAt}
-                          label={toast.undoLabel ?? "Undo"}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            const cb = toast.onUndo;
-                            dismissToast(toast.id);
-                            cb?.();
-                          }}
-                        />
-                      )}
-
-                      <button
-                        type="button"
-                        className="toast-dismiss"
-                        aria-label="Dismiss notification"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          dismissToast(toast.id);
-                        }}
-                      >
-                        <CancelIcon className="hi-xs" />
-                      </button>
-                    </div>
-
-                    {toast.onUndo && (
-                      <m.div
-                        key={`bar-${toast.id}-${toast.createdAt}`}
-                        initial={{ scaleX: 1 }}
-                        animate={{ scaleX: 0 }}
-                        transition={{ duration: toast.durationMs / 1000, ease: "linear" }}
-                        className="toast-countdown"
-                      />
-                    )}
-                  </m.div>
-                );
-              })}
-            </AnimatePresence>
-          </div>
-
+          {/* Pinned top control bar — never collides with mobile bottom gesture bar */}
           <AnimatePresence>
             {(activeErrors > 0 || toasts.length > 1) && (
               <m.div
                 key="toast-controls"
-                initial={{ opacity: 0, y: -6, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -4, scale: 0.95 }}
-                transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                initial={{ opacity: 0, y: -6, scale: 0.96, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -4, scale: 0.96, filter: "blur(4px)" }}
+                transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
                 className="toast-controls is-shown"
               >
                 {activeErrors > 0 && (
@@ -458,6 +365,130 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               </m.div>
             )}
           </AnimatePresence>
+
+          <div className={cn("toast-deck-scroll", expanded && "is-expanded")}>
+            <div className="toast-deck" style={{ height: deckHeight }}>
+              <AnimatePresence initial={false}>
+                {toasts.map((toast, idx) => {
+                  const isFront = idx === 0;
+                  const isHidden = !expanded && idx >= MAX_VISIBLE_STACK;
+                  const targetY = expanded
+                    ? offsets[idx]
+                    : Math.min(idx, MAX_VISIBLE_STACK - 1) * PEEK_OFFSET;
+                  const targetScale = expanded
+                    ? 1
+                    : 1 - Math.min(idx, MAX_VISIBLE_STACK - 1) * 0.045;
+                  const targetOpacity = isHidden
+                    ? 0
+                    : expanded
+                      ? 1
+                      : Math.max(0.62, 1 - idx * 0.16);
+
+                  return (
+                    <m.div
+                      key={toast.id}
+                      ref={(node) => measureHeight(toast.id, node)}
+                      data-tone={toast.tone}
+                      drag={!isHidden ? "x" : false}
+                      dragConstraints={{ left: 0, right: 0 }}
+                      dragElastic={0.45}
+                      onDragEnd={(_, info) => {
+                        if (
+                          Math.abs(info.offset.x) > SWIPE_DISMISS_OFFSET ||
+                          Math.abs(info.velocity.x) > SWIPE_DISMISS_VELOCITY
+                        ) {
+                          dismissToast(toast.id);
+                        }
+                      }}
+                      initial={{ opacity: 0, y: -12, scale: 0.96, filter: "blur(6px)" }}
+                      animate={{
+                        opacity: targetOpacity,
+                        y: targetY,
+                        scale: targetScale,
+                        filter: "blur(0px)",
+                      }}
+                      exit={{ opacity: 0, x: 36, scale: 0.95, filter: "blur(6px)" }}
+                      transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                      style={{
+                        zIndex: 50 - idx,
+                        transformOrigin: "top center",
+                        pointerEvents: isHidden ? "none" : "auto",
+                      }}
+                      onClick={(e) => {
+                        if ((e.target as HTMLElement | null)?.closest?.("button, a")) return;
+                        if (toasts.length <= 1) return;
+                        if (!canHover) {
+                          setExpanded((v) => !v);
+                        } else if (!expanded && !isFront) {
+                          setExpanded(true);
+                        }
+                      }}
+                      className={cn("toast-card", !expanded && !isFront && !isHidden && "is-peek")}
+                    >
+                      <div className={cn("toast-row", !toast.description && "is-single")}>
+                        <span className="toast-icon-badge">
+                          {toast.tone === "error" ? (
+                            <CancelIcon className="hi-sm" />
+                          ) : toast.tone === "success" ? (
+                            <CheckCircleIcon className="hi-sm" />
+                          ) : (
+                            <InfoIcon className="hi-sm" />
+                          )}
+                        </span>
+
+                        <div className="toast-body">
+                          <div className="toast-title-row">
+                            <p className="toast-msg">{toast.message}</p>
+                            {toast.count > 1 && (
+                              <span key={toast.count} className="toast-count is-pop">
+                                ×{toast.count}
+                              </span>
+                            )}
+                          </div>
+                          {toast.description && <p className="toast-desc">{toast.description}</p>}
+                        </div>
+
+                        {toast.onUndo && toast.expiresAt && (
+                          <UndoCountdownButton
+                            expiresAt={toast.expiresAt}
+                            label={toast.undoLabel ?? "Undo"}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const cb = toast.onUndo;
+                              dismissToast(toast.id);
+                              cb?.();
+                            }}
+                          />
+                        )}
+
+                        <button
+                          type="button"
+                          className="toast-dismiss"
+                          aria-label="Dismiss notification"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            dismissToast(toast.id);
+                          }}
+                        >
+                          <CancelIcon className="hi-xs" />
+                        </button>
+                      </div>
+
+                      {toast.onUndo && (
+                        <m.div
+                          key={`bar-${toast.id}-${toast.createdAt}`}
+                          initial={{ scaleX: 1 }}
+                          animate={{ scaleX: 0 }}
+                          transition={{ duration: toast.durationMs / 1000, ease: "linear" }}
+                          className="toast-countdown"
+                        />
+                      )}
+                    </m.div>
+                  );
+                })}
+              </AnimatePresence>
+            </div>
+          </div>
         </div>
       )}
     </ToastContext.Provider>
