@@ -3134,12 +3134,16 @@ code.code-root {
 .ft-file-row .ft-name {
   font-weight: 400;
   color: var(--text-secondary);
-  transition: color 0.16s var(--ease-expo);
+  transition: color 0.24s var(--ease-expo);
 }
 .ft-row:hover .ft-name {
   color: var(--foreground);
 }
-.ft-file-row.is-copied .ft-name {
+.ft-file-row.is-copied {
+  background-color: color-mix(in srgb, var(--success) 8%, transparent);
+}
+.ft-file-row.is-copied .ft-name,
+.ft-file-row.is-copied .ft-icon {
   color: var(--success);
 }
 
@@ -3216,17 +3220,20 @@ code.code-root {
 }
 
 .ft-file-copy-hint {
+  display: inline-grid;
+  place-items: center;
   width: 14px;
   height: 14px;
+  flex-shrink: 0;
   color: var(--muted);
   opacity: 0;
   filter: blur(3px);
   transform: translate3d(-3px, 0, 0) scale(0.86);
   transition:
-    opacity 0.2s var(--ease-expo),
-    filter 0.2s var(--ease-expo),
-    transform 0.22s var(--ease-expo),
-    color 0.18s var(--ease-expo);
+    opacity 0.22s var(--ease-expo),
+    filter 0.22s var(--ease-expo),
+    transform 0.24s var(--ease-expo),
+    color 0.22s var(--ease-expo);
 }
 .ft-file-row:hover .ft-file-copy-hint,
 .ft-file-row:focus-visible .ft-file-copy-hint {
