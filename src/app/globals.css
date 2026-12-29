@@ -4563,7 +4563,7 @@ code.code-root {
    ========================================================================== */
 .page-curtain {
   position: relative;
-  z-index: 3;
+  z-index: 4;
   background-color: var(--background);
   border-bottom: 1px solid var(--border);
   box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.22);
@@ -4598,6 +4598,10 @@ code.code-root {
   overflow: hidden;
   padding-top: clamp(2.25rem, 5vw, 3.75rem);
   padding-bottom: max(1.75rem, env(safe-area-inset-bottom, 0px));
+}
+.footer-reveal.is-menu-active {
+  z-index: 3;
+  will-change: transform;
 }
 @media (min-height: 540px) {
   .footer-reveal {
