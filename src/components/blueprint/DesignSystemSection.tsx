@@ -31,6 +31,7 @@ import { CodePanel } from "@/components/ui/CodePanel";
 import { Collapsible } from "@/components/ui/Collapsible";
 import { ColorPicker } from "@/components/ui/ColorPicker";
 import { Magnetic } from "@/components/ui/Magnetic";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { MorphNumber } from "@/components/ui/MorphNumber";
 import { useDevice, useMagnetic } from "@/components/providers";
 import { useToast } from "@/components/ui/Toast";
@@ -311,7 +312,6 @@ export function DesignSystemSection({
 
   const [quantity, setQuantity] = React.useState(5);
   const [editingQty, setEditingQty] = React.useState(false);
-  const [showPassword, setShowPassword] = React.useState(false);
   const toastDemoStepRef = React.useRef(0);
 
   // Bilingual RTL sandbox state
@@ -1677,24 +1677,7 @@ export function DesignSystemSection({
             >
               Custom PasswordInput (Edge eye hidden, Hugeicons blur morph)
             </label>
-            <div className="ui-pw-wrap">
-              <input
-                id="passwordInput"
-                type={showPassword ? "text" : "password"}
-                className="ui-pw-input"
-                defaultValue="blueprint-secret-key"
-                autoComplete="off"
-              />
-              <button
-                type="button"
-                className="ui-pw-toggle"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                onClick={() => setShowPassword((v) => !v)}
-              >
-                <EyeIcon className={cn("blur-swap-icon", !showPassword && "is-active")} />
-                <EyeOffIcon className={cn("blur-swap-icon", showPassword && "is-active")} />
-              </button>
-            </div>
+            <PasswordInput id="passwordInput" defaultValue="blueprint-secret-key" />
           </div>
         </div>
 
