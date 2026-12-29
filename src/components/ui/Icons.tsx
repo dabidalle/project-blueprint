@@ -70,7 +70,7 @@ function createHugeIcon(icon: IconSvgElement, displayName: string, opticalClass?
 }
 
 export const ArrowRightIcon = createHugeIcon(ArrowRight01Icon, "ArrowRightIcon");
-export const ArrowUpIcon = createHugeIcon(ArrowUp01Icon, "ArrowUpIcon");
+export const ArrowUpIcon = createHugeIcon(ArrowUp01Icon, "ArrowUpIcon", "hi-chevron-up");
 export const ArrowDownIcon = createHugeIcon(ArrowDown01Icon, "ArrowDownIcon");
 export const Sparkles = createHugeIcon(SparklesIcon, "Sparkles");
 export const SearchIcon = createHugeIcon(Search01Icon, "SearchIcon");

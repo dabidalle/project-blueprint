@@ -75,6 +75,9 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
   const spyLockedUntilRef = React.useRef(0);
   const activeScrollRafRef = React.useRef<number | null>(null);
   const curtainTimersRef = React.useRef<ReturnType<typeof setTimeout>[]>([]);
+  const focusTimersRef = React.useRef<ReturnType<typeof setTimeout>[]>([]);
+  const arrivingTargetRef = React.useRef<HTMLElement | null>(null);
+  const menuOpenRef = React.useRef(false);
   const mainRef = React.useRef<HTMLElement>(null);
   const lastFocusRef = React.useRef<HTMLElement | null>(null);
   const modalCloseRef = React.useRef<HTMLButtonElement>(null);
@@ -220,10 +223,51 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
       const t = curtainTimersRef.current.pop();
       if (t) clearTimeout(t);
     }
+    if (arrivingTargetRef.current) {
+      arrivingTargetRef.current.classList.remove("section-arriving", "section-settling");
+      arrivingTargetRef.current = null;
+    }
+    document.documentElement.classList.remove("is-kinetic-scroll");
   }, []);
+
+  const clearFocusTimers = React.useCallback(() => {
+    while (focusTimersRef.current.length) {
+      const t = focusTimersRef.current.pop();
+      if (t) clearTimeout(t);
+    }
+  }, []);
+
+  // Keep menuOpenRef synced outside render for pure cancellation checks
+  React.useEffect(() => {
+    menuOpenRef.current = menuOpen;
+  }, [menuOpen]);
+
+  const handleSetMenuOpen = React.useCallback<React.Dispatch<React.SetStateAction<boolean>>>(
+    (action) => {
+      const prev = menuOpenRef.current;
+      const next = typeof action === "function" ? action(prev) : action;
+      if (!next && prev) {
+        clearCurtainTimers();
+        clearFocusTimers();
+        setIsCurtainNavigating(false);
+        setChosenSection(null);
+      }
+      setMenuOpen(next);
+    },
+    [clearCurtainTimers, clearFocusTimers]
+  );
+
+  // Clean up any pending curtain or focus timers on unmount
+  React.useEffect(() => {
+    return () => {
+      clearCurtainTimers();
+      clearFocusTimers();
+    };
+  }, [clearCurtainTimers, clearFocusTimers]);
 
   const triggerSectionFocus = React.useCallback(
     (targetEl: HTMLElement | null, fullSectionBlur: boolean) => {
+      clearFocusTimers();
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (reduced || !targetEl) return;
       const head =
@@ -233,13 +277,22 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
 
       if (fullSectionBlur) {
         const blurTarget = targetEl.id === "top" ? (head ?? targetEl) : targetEl;
+        arrivingTargetRef.current = blurTarget;
         blurTarget.classList.remove("section-settling");
         blurTarget.classList.add("section-arriving");
         void blurTarget.offsetWidth;
         requestAnimationFrame(() => {
+          if (arrivingTargetRef.current !== blurTarget) return;
           blurTarget.classList.remove("section-arriving");
           blurTarget.classList.add("section-settling");
-          setTimeout(() => blurTarget.classList.remove("section-settling"), 580);
+          focusTimersRef.current.push(
+            setTimeout(() => {
+              blurTarget.classList.remove("section-settling");
+              if (arrivingTargetRef.current === blurTarget) {
+                arrivingTargetRef.current = null;
+              }
+            }, 580)
+          );
         });
       }
 
@@ -247,17 +300,21 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
         head.classList.remove("is-arrived");
         void head.offsetWidth;
         head.classList.add("is-arrived");
-        setTimeout(() => head.classList.remove("is-arrived"), 520);
+        focusTimersRef.current.push(
+          setTimeout(() => head.classList.remove("is-arrived"), 520)
+        );
       }
 
       if (head && head.classList.contains("section-head")) {
         head.classList.remove("is-focused");
         void head.offsetWidth;
         head.classList.add("is-focused");
-        setTimeout(() => head.classList.remove("is-focused"), 760);
+        focusTimersRef.current.push(
+          setTimeout(() => head.classList.remove("is-focused"), 760)
+        );
       }
     },
-    []
+    [clearFocusTimers]
   );
 
   const navigateToSection = React.useCallback(
@@ -309,6 +366,7 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
             const blurTarget = isTop
               ? ((targetEl.querySelector(".hero") as HTMLElement | null) ?? targetEl)
               : targetEl;
+            arrivingTargetRef.current = blurTarget;
             blurTarget.classList.remove("section-settling");
             blurTarget.classList.add("section-arriving");
             requestAnimationFrame(() => {
@@ -457,7 +515,7 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
         onNavigate={navigateToSection}
         onOpenModal={openModal}
         menuOpen={menuOpen}
-        setMenuOpen={setMenuOpen}
+        setMenuOpen={handleSetMenuOpen}
         chosenSection={chosenSection}
         isCurtainNavigating={isCurtainNavigating}
       />
