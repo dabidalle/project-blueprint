@@ -925,6 +925,9 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
 
         {/* Section 02 — Core Tech Stack */}
         <section className="section reveal section-contain" id="section-2">
+          <span className="glyph-watermark" aria-hidden="true">
+            <SacredGlyph id="djed" />
+          </span>
           <div className="section-head">
             <span className="section-num">Section 02</span>
             <h2 className="section-title">Core Tech Stack &amp; When to Use What</h2>
@@ -1229,6 +1232,9 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
 
         {/* Section 06 — Code & API Conventions */}
         <section className="section reveal section-contain" id="section-6">
+          <span className="glyph-watermark" aria-hidden="true">
+            <SacredGlyph id="lotus" />
+          </span>
           <div className="section-head">
             <span className="section-num">Section 06</span>
             <h2 className="section-title">Code &amp; API Conventions</h2>
@@ -1270,6 +1276,9 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
 
         {/* Section 07 — Interactive Pre-Flight Checklist */}
         <section className="section reveal section-contain" id="section-7">
+          <span className="glyph-watermark glyph-watermark-wide" aria-hidden="true">
+            <SacredGlyph id="winged-sun" />
+          </span>
           <div className="section-head">
             <span className="section-num">Section 07</span>
             <h2 className="section-title">Pre-Flight Checklist for Every New Project</h2>
