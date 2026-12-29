@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTheme } from "@/components/providers";
+import { type AccentKey, useTheme } from "@/components/providers";
 import { useToast } from "@/components/ui/Toast";
 
 const KONAMI_SEQ = [
@@ -39,25 +39,31 @@ export function triggerXrayEvent() {
 }
 
 export function EasterEggs() {
-  const { unlockSacred } = useTheme();
+  const { accent, setAccent, unlockSacred } = useTheme();
   const { showToast } = useToast();
+  const prevAccentRef = React.useRef<AccentKey>("monochrome");
 
   const toggleSacred = React.useCallback(() => {
     const root = document.documentElement;
     const isAlready = root.getAttribute("data-sacred") === "true";
     if (isAlready) {
       root.removeAttribute("data-sacred");
-      showToast("Sacred Architect aura off (Champagne Gold stays unlocked)", "default", {
+      setAccent(prevAccentRef.current);
+      showToast("Sacred Architect off — restored previous accent", "default", {
         key: "easter-sacred",
       });
       return;
+    }
+    const current = (root.getAttribute("data-accent") as AccentKey | null) || accent;
+    if (current && current !== "gold") {
+      prevAccentRef.current = current;
     }
     root.setAttribute("data-sacred", "true");
     unlockSacred();
     showToast("𓂀 𓋹 𓆣 𓆃  Sacred Architect unlocked — Champagne Gold is yours", "success", {
       key: "easter-sacred",
     });
-  }, [unlockSacred, showToast]);
+  }, [accent, setAccent, unlockSacred, showToast]);
 
   const toggleXray = React.useCallback(() => {
     const root = document.documentElement;
