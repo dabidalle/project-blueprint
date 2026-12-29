@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import {
-  ArrowRightIcon,
   ArrowUpIcon,
   CancelIcon,
   LayersIcon,
@@ -232,107 +231,83 @@ export function Navbar({
       >
         <div ref={sheetRef} className="section-menu-sheet">
           <div className="section-menu-inner">
-          {/* Responsive Body: Compact Single Column on Mobile, Editorial 2-Col on Desktop */}
-          <div className="section-menu-body">
-            <div className="section-menu-nav-col">
-              <div className="section-menu-col-label">Sections</div>
-              <nav className="section-menu-list" aria-label="Jump to section">
-                {NAV_SECTIONS.map((sec, idx) => {
-                  const isActive = activeSection === sec.id;
-                  const isChosen = chosenSection === sec.id;
-                  return (
-                    <a
-                      key={sec.id}
-                      href={`#${sec.id}`}
-                      draggable={false}
-                      style={{ "--i": idx } as React.CSSProperties}
-                      className={cn(
-                        "section-menu-link",
-                        isActive && "is-active",
-                        isChosen && "is-chosen"
-                      )}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onNavigate(sec.id, { fromCurtain: true });
-                      }}
-                    >
-                      <span className="section-menu-left">
-                        <span className="section-menu-num">{sec.num}</span>
-                        <span className="section-menu-copy">
-                          <span className="section-menu-title-row">
-                            <span className="section-menu-title">{sec.title}</span>
-                            <span className="section-menu-active-dot" aria-hidden="true" />
-                          </span>
-                          <span className="section-menu-sub">{sec.subtitle}</span>
-                        </span>
-                      </span>
-                      <span className="section-menu-right" aria-hidden="true">
-                        <ArrowRightIcon className="hi-sm section-menu-arrow" />
-                      </span>
-                    </a>
-                  );
-                })}
-              </nav>
-            </div>
-
-            <aside className="section-menu-panel" aria-label="Appearance and actions">
-              <div className="section-menu-col-label">Appearance</div>
-              <div className="section-menu-card">
-                <div className="section-menu-card-row">
-                  <span className="section-menu-appearance-label">Theme</span>
-                  <button
-                    type="button"
-                    className="btn btn-sm section-menu-theme-btn"
-                    aria-label="Toggle dark and light theme"
-                    onClick={toggleTheme}
+            <nav className="section-menu-list" aria-label="Jump to section">
+              {NAV_SECTIONS.map((sec, idx) => {
+                const isActive = activeSection === sec.id;
+                const isChosen = chosenSection === sec.id;
+                return (
+                  <a
+                    key={sec.id}
+                    href={`#${sec.id}`}
+                    draggable={false}
+                    style={{ "--i": idx } as React.CSSProperties}
+                    className={cn(
+                      "section-menu-link",
+                      isActive && "is-active",
+                      isChosen && "is-chosen"
+                    )}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(sec.id, { fromCurtain: true });
+                    }}
                   >
-                    <span className="section-menu-theme-stage" aria-hidden="true">
-                      <SunIcon className={cn("hi-sm theme-icon", isDark && "is-active")} />
-                      <MoonIcon className={cn("hi-sm theme-icon", !isDark && "is-active")} />
-                    </span>
-                    <span>{isDark ? "Dark" : "Light"}</span>
-                  </button>
-                </div>
+                    <span className="section-menu-num">{sec.num}</span>
+                    <span className="section-menu-title">{sec.title}</span>
+                  </a>
+                );
+              })}
+            </nav>
 
-                <div className="section-menu-card-divider" />
+            <div className="section-menu-bar" aria-label="Appearance and actions">
+              <div className="section-menu-controls">
+                <button
+                  type="button"
+                  className="section-menu-util-btn"
+                  aria-label="Toggle dark and light theme"
+                  onClick={toggleTheme}
+                >
+                  <span className="section-menu-theme-stage" aria-hidden="true">
+                    <SunIcon className={cn("hi-sm theme-icon", isDark && "is-active")} />
+                    <MoonIcon className={cn("hi-sm theme-icon", !isDark && "is-active")} />
+                  </span>
+                  <span>{isDark ? "Dark" : "Light"}</span>
+                </button>
 
-                <div className="section-menu-accent-block">
-                  <div className="section-menu-card-row">
-                    <span className="section-menu-appearance-label">Accent</span>
-                    <span className="section-menu-accent-name">{ACCENT_META[accent].label}</span>
-                  </div>
+                <span className="section-menu-sep" aria-hidden="true" />
+
+                <div className="section-menu-accent-inline">
                   <AccentPicker
                     accent={accent}
                     onSelect={setAccent}
                     canHover={canHover}
                   />
+                  <span className="section-menu-accent-name">{ACCENT_META[accent].label}</span>
                 </div>
               </div>
 
               <div className="section-menu-actions">
                 <button
                   type="button"
-                  className="btn btn-sm"
+                  className="section-menu-util-btn"
                   onClick={() => {
                     setMenuOpen(false);
                     onOpenModal();
                   }}
                 >
                   <LayersIcon className="hi-sm" />
-                  <span>Modal Test</span>
+                  <span>Modal</span>
                 </button>
                 <button
                   type="button"
-                  className={cn("btn btn-sm btn-top", launchingTop && "is-launching")}
+                  className={cn("section-menu-util-btn btn-top", launchingTop && "is-launching")}
                   onClick={() => triggerTopLaunch(true)}
                 >
                   <ArrowUpIcon className="hi-sm" />
-                  <span>Back to Top</span>
+                  <span>Top</span>
                 </button>
               </div>
-            </aside>
+            </div>
           </div>
-        </div>
         </div>
       </div>
 
