@@ -202,12 +202,35 @@ html[data-accent="gold"] {
   --accent: #e6b84c;
   --accent-foreground: #09090b;
   --accent-soft: rgba(230, 184, 76, 0.16);
+  --accent-ink: #f3d27a;
+  --gold-sheen: linear-gradient(135deg, #f7de8b 0%, #d9a438 50%, #b07a19 100%);
+  --border: #242019;
+  --border-hover: #3c3322;
 }
 html.light[data-accent="gold"] {
-  --accent: #b57d14;
+  --accent: #b8841c;
   --accent-foreground: #ffffff;
-  --accent-soft: rgba(181, 125, 20, 0.14);
-  --accent-ink: #8a5e0a;
+  --accent-soft: rgba(184, 132, 28, 0.14);
+  --accent-ink: #8f630c;
+  --gold-sheen: linear-gradient(135deg, #dfb448 0%, #c28e22 52%, #9a6c10 100%);
+  --border: #e6dfd1;
+  --border-hover: #d4c4a1;
+}
+
+/* Full-site brushed metallic gold finish on primary accent surfaces */
+html[data-accent="gold"] .btn-accent,
+html[data-accent="gold"] .sliding-pill,
+html[data-accent="gold"] .progress-fill,
+html[data-accent="gold"] .viewport-progress-fill,
+html[data-accent="gold"] .ui-slider-fill,
+html[data-accent="gold"] .ui-switch[aria-checked="true"],
+html[data-accent="gold"] .check-item.is-checked .check-box,
+html[data-accent="gold"] .mini-check[aria-checked="true"] .mini-check-box {
+  background: var(--gold-sheen);
+}
+html[data-accent="gold"] .btn-accent:hover {
+  background: var(--gold-sheen);
+  filter: brightness(1.06);
 }
 
 html[data-accent="emerald"] {
@@ -6272,4 +6295,94 @@ html[data-xray="true"] .hero-metric-cell {
 }
 .accent-chip.is-locked-shake .accent-chip-lock {
   animation: locked-shake 0.34s var(--ease-expo);
+}
+
+/* ==========================================================================
+   Watermark Interactive FX (Lantern Spotlight + Metallic Sheen + Parallax)
+   ========================================================================== */
+@keyframes wm-sheen-sweep {
+  0%, 72% { background-position: -180% 0, 0 0; }
+  100% { background-position: 220% 0, 0 0; }
+}
+
+.glyph-watermark {
+  transform: translate3d(0, var(--wm-py, 0px), 0);
+  opacity: calc(0.05 + var(--wm-p, 0) * 0.22);
+  will-change: transform, opacity;
+}
+.light .glyph-watermark {
+  opacity: calc(0.06 + var(--wm-p, 0) * 0.24);
+}
+.glyph-watermark-footer {
+  transform: translate3d(0, -50%, 0);
+  opacity: calc(0.05 + var(--wm-p, 0) * 0.22);
+}
+html[data-sacred="true"] .glyph-watermark {
+  opacity: calc(0.16 + var(--wm-p, 0) * 0.24);
+}
+
+/* Layered lantern radial glow + subtle diagonal metallic sheen inside glyph mask */
+.glyph-watermark .sacred-glyph-mask {
+  background-color: currentColor;
+  background-image:
+    linear-gradient(
+      115deg,
+      transparent 38%,
+      color-mix(in srgb, var(--accent) 65%, transparent) 50%,
+      transparent 62%
+    ),
+    radial-gradient(
+      circle 170px at var(--wm-x, -999px) var(--wm-y, -999px),
+      var(--accent) 0%,
+      transparent 100%
+    );
+  background-size: 260% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  animation: wm-sheen-sweep 7.5s var(--ease-expo) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glyph-watermark {
+    transform: none !important;
+  }
+  .glyph-watermark-footer {
+    transform: translate3d(0, -50%, 0) !important;
+  }
+  .glyph-watermark .sacred-glyph-mask {
+    animation: none !important;
+    background-image: none !important;
+  }
+}
+
+/* ==========================================================================
+   Footer Monumental Wordmark — Desktop Pixel-Lens Hover
+   ========================================================================== */
+.footer-monument-stage {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.footer-monument.is-pixel-active {
+  mask-image: radial-gradient(
+    circle at var(--px, -999px) var(--py, -999px),
+    transparent 0px,
+    transparent 52px,
+    rgba(0, 0, 0, 0.35) 76px,
+    #000 104px
+  );
+  -webkit-mask-image: radial-gradient(
+    circle at var(--px, -999px) var(--py, -999px),
+    transparent 0px,
+    transparent 52px,
+    rgba(0, 0, 0, 0.35) 76px,
+    #000 104px
+  );
+}
+
+.footer-pixel-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
 }
