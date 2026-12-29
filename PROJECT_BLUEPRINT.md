@@ -16,7 +16,7 @@
 - **Zero unnecessary bloat.** Do not install heavy UI suites, redundant state libraries, or wrapper frameworks when lean Tailwind v4 + native Web APIs + small bespoke primitives suffice.
 - **GPU-composited 60/120fps motion.** Animate only `transform` (`translate3d`, `scale`, `rotate`), `opacity`, and View Transition `clip-path`. Respect `prefers-reduced-motion` everywhere.
 - **Production-ready from commit 1.** Ship baseline security headers, same-origin CSRF checks, rate limiting, structured error shapes, full OpenGraph/SEO metadata, and `.env.example` during initial scaffolding.
-- **High-contrast minimalist visual craft.** Borderless tonal surface hierarchy, pure `#000000` dark-mode-first surfaces with `#FFFFFF` light-mode parity, razor-sharp typography, and restrained frosted glass accents.
+- **High-contrast minimalist visual craft.** Borderless tonal surface hierarchy, pure `#000000` dark-mode-first surfaces with `#FFFFFF` light-mode parity, razor-sharp typography, and crisp solid matte surfaces (zero glassmorphism).
 
 ### Package Manager & Latest-Version Policy
 - **Strictly `pnpm` (latest stable).** Never use `npm` or `yarn`. Commit `pnpm-lock.yaml` (and `pnpm-workspace.yaml` for monorepos / Next.js workspaces).
@@ -259,17 +259,13 @@ Put this directly in `src/app/globals.css` (Tailwind v4 CSS-first — no `tailwi
   --danger: #ff3b5c;
   --danger-soft: rgba(255, 59, 92, 0.14);
 
-  /* Frosted glass material (Dark) */
-  --glass-bg: rgba(16, 19, 26, 0.5);
-  --glass-bg-fallback: rgba(16, 18, 23, 0.95);
-  --glass-border: rgba(255, 255, 255, 0.085);
-  --glass-highlight: rgba(255, 255, 255, 0.15);
-  --glass-shadow:
-    0 14px 36px -6px rgba(0, 0, 0, 0.6),
-    0 4px 12px -2px rgba(0, 0, 0, 0.38);
-  --glass-backdrop: blur(24px) saturate(195%) brightness(1.08);
+  /* Solid matte elevation & hover borders (zero glassmorphism) */
+  --border-hover: #2e2e34;
+  --elevation-shadow:
+    0 12px 32px -8px rgba(0, 0, 0, 0.58),
+    0 4px 12px -2px rgba(0, 0, 0, 0.36);
 
-  /* Modal scrim (tint ONLY — never nest backdrop-filter) */
+  /* Modal scrim (pure solid tint) */
   --scrim: rgba(0, 0, 0, 0.62);
 
   /* Scrollbars */
@@ -312,15 +308,11 @@ Put this directly in `src/app/globals.css` (Tailwind v4 CSS-first — no `tailwi
   --danger: #e11d48;
   --danger-soft: rgba(225, 29, 72, 0.11);
 
-  /* Frosted glass material (Light) */
-  --glass-bg: rgba(255, 255, 255, 0.58);
-  --glass-bg-fallback: rgba(255, 255, 255, 0.96);
-  --glass-border: rgba(11, 13, 18, 0.08);
-  --glass-highlight: rgba(255, 255, 255, 0.92);
-  --glass-shadow:
-    0 12px 32px -6px rgba(11, 13, 18, 0.12),
+  /* Solid matte elevation & hover borders (Light) */
+  --border-hover: rgba(11, 13, 18, 0.18);
+  --elevation-shadow:
+    0 12px 28px -8px rgba(11, 13, 18, 0.12),
     0 3px 10px -2px rgba(11, 13, 18, 0.06);
-  --glass-backdrop: blur(24px) saturate(190%) brightness(1.04);
 
   --scrim: rgba(11, 13, 18, 0.45);
   --scrollbar-track: transparent;
@@ -364,9 +356,7 @@ html[data-accent="crimson"] {
   --accent: #dc2626;
   --accent-foreground: #ffffff;
   --accent-soft: rgba(220, 38, 38, 0.14);
-  --glass-bg: rgba(13, 13, 16, 0.68);
-  --glass-bg-fallback: rgba(13, 13, 16, 0.96);
-  --glass-border: rgba(220, 38, 38, 0.24);
+  --border-hover: #3f3f46;
   --code-bg: #0c0c0f;
 }
 
@@ -383,9 +373,7 @@ html.light[data-accent="crimson"] {
   --accent: #dc2626;
   --accent-foreground: #ffffff;
   --accent-soft: rgba(220, 38, 38, 0.11);
-  --glass-bg: rgba(250, 249, 246, 0.74);
-  --glass-bg-fallback: rgba(250, 249, 246, 0.96);
-  --glass-border: rgba(220, 38, 38, 0.2);
+  --border-hover: #cfc9be;
   --code-bg: #f1efe9;
 }
 ```
@@ -504,7 +492,7 @@ export const Sparkles = createHugeIcon(SparklesIcon);
 | **`PasswordInput`** | Stripped Edge reveal icon (`::-ms-reveal`), Hugeicons `ViewIcon` / `ViewOffSlashIcon` toggle, `16px` mobile font-size. |
 | **`Drawer` / Bottom Sheet** | Slide-over panel on desktop (`max-w-md`), rounded-top bottom sheet on mobile (`rounded-t-3xl pb-[max(0.75rem,env(safe-area-inset-bottom))]`), `--scrim` tint (zero nested blur), `html.scroll-locked`, `Escape` close. |
 | **`Modal`** | Centered dialog (`rounded-[28px]`), `--scrim` tint (zero nested blur), `html.scroll-locked`, focus restore, `Escape` close. |
-| **`Toast`, `Skeleton`, `Tooltip` & `Badge`** | Hoverable stacking frosted-glass toast deck positioned **top-right below the navbar** (never covers bottom CTAs, mobile bottom sheets, or menu footers; `3`-card downward peek stack, hover-to-expand & pause auto-dismiss, `×N` deduplication, floating `Clear all` / alert counter pill, optional timed Undo bar with `scaleX` countdown, **zero toast spam on instant visual toggles** like theme or accent), GPU diagonal `.skeleton-shimmer` (`translate3d(-100%) → translate3d(100%)`), zero native browser `title=""` tooltips — use a pure arrowless Liquid Glass floating tooltip pill (only on icon-only / unlabeled controls, `top`/`bottom` auto-flip, viewport clamp, blurry focus-in/out + warm handoff, zero redundant meta clutter), and semantic status badges. |
+| **`Toast`, `Skeleton`, `Tooltip` & `Badge`** | Hoverable stacking solid-matte toast deck positioned **top-right below the navbar** (never covers bottom CTAs, mobile bottom sheets, or menu footers; `3`-card downward peek stack, single `1px solid var(--border)` hairline with zero inset/double borders, hover-to-expand & pause auto-dismiss, `×N` deduplication, floating `Clear all` / alert counter pill, optional timed Undo bar with `scaleX` countdown, **zero toast spam on instant visual toggles** like theme or accent), GPU diagonal `.skeleton-shimmer` (`translate3d(-100%) → translate3d(100%)`), zero native browser `title=""` tooltips — use a minimal solid-matte floating tooltip pill (only on icon-only / unlabeled controls, `top`/`bottom` auto-flip, viewport clamp, clean fade/scale), and semantic status badges. |
 
 **Optional `Magnetic` Wrapper (`src/components/ui/Magnetic.tsx`):**
 ```tsx
@@ -655,13 +643,13 @@ button {
   - Smooth expo-out (primary default): `[0.22, 1, 0.36, 1]` (`duration: 0.18–0.45s`)
   - Snappy micro-interaction (popovers/selects/drawers): `[0.16, 1, 0.3, 1]` (`duration: 0.16–0.34s`)
   - CSS ultra-smooth token: `cubic-bezier(0.23, 1, 0.32, 1)`
-- **Numeric Blur-Morph:** Updating counters, steppers, and numeric readouts always use `tabular-nums` with a directional blur-morph (`blur(5px) → 0`, `±5px` vertical roll based on increase/decrease, `opacity 0.25 → 1`, `scale 0.94 → 1` over `260ms` `[0.22, 1, 0.36, 1]`). Keep outer badge pills and input borders static (animate only the inner text/value span), and skip blur on sub-200ms clocks and `prefers-reduced-motion`.
+- **Directional Numeric Morph:** Updating counters, steppers, and numeric readouts always use `tabular-nums` with a strictly compositor-only directional roll (`±5px` vertical `translate3d`, `opacity 0.25 → 1`, `scale 0.95 → 1` over `200ms` `[0.22, 1, 0.36, 1]` — zero `filter: blur()`). Keep outer badge pills and input borders static (animate only the inner value span), and skip motion on sub-200ms clocks and `prefers-reduced-motion`.
 - **Signature Spring Presets:**
   - Crisp UI controls (segmented radios, modals, active pills): `{ type: "spring", stiffness: 420, damping: 32 }` (or `34`)
   - Magnetic / cursor / floating cards: `{ stiffness: 260, damping: 20, mass: 0.4 }` (or `stiffness: 340, damping: 22, mass: 0.35`)
 - **GPU Compositor Rules:**
-  - Animate only `transform` (`translate3d`, `scale`, `rotate`) and `opacity`.
-  - Use `.gpu-layer { transform: translate3d(0, 0, 0); backface-visibility: hidden; will-change: transform, opacity; }` selectively on animated layers.
+  - Animate strictly `transform` (`translate3d`, `scale`, `rotate`) and `opacity`.
+  - Never apply `will-change` globally or permanently to idle elements; promote only actively scrubbing layers (e.g., scroll progress hairlines or mounted skeleton shimmers).
   - Disable transitions on active drag/range/canvas targets (`[role="slider"], input[type="range"], canvas, [data-no-transition] { transition: none !important; }`).
 
 **Unified Lenis + Framer Motion Provider (`src/components/providers/LenisProvider.tsx`):**
@@ -1123,7 +1111,7 @@ Execute this checklist in order whenever scaffolding a new repository from this 
 1. **Initialize with `pnpm` & latest versions** — install every dependency with `pnpm add <pkg>@latest` / `pnpm add -D <pkg>@latest`, commit `pnpm-lock.yaml`, and add standard scripts (`dev`, `build`, `start`, `lint`, `typecheck`, plus `db:*` if using Postgres).
 2. **Configure strict TypeScript** — enable `"strict": true`, `"isolatedModules": true`, and `"@/*": ["./src/*"]`.
 3. **Establish folder architecture** — use `src/` App Router layout for Next.js. Never create `pages/` or `middleware.ts`.
-4. **Wire Tailwind v4 CSS-first design tokens** — configure `@import "tailwindcss";`, `@custom-variant dark`, `@theme inline`, pure `#000000` dark / `#FFFFFF` light tokens (plus the official `Brand Crimson (#dc2626)` secondary theme via `data-accent="crimson"` on branded builds), hairline borders, frosted glass vars, universal tap-highlight removal, and mobile input/scrollbar hygiene in `src/app/globals.css`. No `tailwind.config.js`.
+4. **Wire Tailwind v4 CSS-first design tokens** — configure `@import "tailwindcss";`, `@custom-variant dark`, `@theme inline`, pure `#000000` dark / `#FFFFFF` light tokens (plus the official `Brand Crimson (#dc2626)` secondary theme via `data-accent="crimson"` on branded builds), single hairline borders, solid elevation tokens, universal tap-highlight removal, and mobile input/scrollbar hygiene in `src/app/globals.css`. No `tailwind.config.js`.
 5. **Load fonts properly** — configure `Google_Sans` (or local `LINE Seed Sans` for brand/editorial sites) + `Alexandria` (soft geometric Arabic, wired inside `--font-sans` and `input/textarea` inheritance) + `JetBrains_Mono` in `src/app/layout.tsx`.
 6. **Set up Hugeicons wrapper** — install latest `@hugeicons/react` and `@hugeicons/core-free-icons`, create `createHugeIcon` in `src/components/ui/Icons.tsx`.
 7. **Mount root providers** — wrap app in `<LazyMotion features={domAnimation} strict>` + `<MotionConfig reducedMotion="user">` + atomic `ThemeProvider` (+ `LenisProvider` for editorial/portfolio sites, + `LocaleProvider` with Arabic ligature protection if bilingual).
@@ -1132,3 +1120,308 @@ Execute this checklist in order whenever scaffolding a new repository from this 
 10. **Create `.env.example` & verify `.gitignore`** — document every required env var with placeholder values, never expose secrets with `NEXT_PUBLIC_`, and ensure `.env*` (except `.env.example`) is ignored.
 11. **Add complete app shell & SEO files** — configure `Metadata` & `Viewport` in `layout.tsx`, plus `error.tsx`, `global-error.tsx`, `not-found.tsx`, `loading.tsx`, `robots.ts`, `sitemap.ts`, and `manifest.ts` (or `opengraph-image.tsx` where public-facing).
 12. **Verify real data, responsiveness & run checks** — confirm zero fake/hardcoded runtime values, pass the Responsive QA Checklist (`375×812`, `768×1024`, `1280×720`, `1440×900` with `scrollWidth <= innerWidth`), then execute `pnpm typecheck`, `pnpm lint`, and `pnpm build` (and `vitest run` where applicable) with zero errors.
+
+---
+
+## UI/UX Craft, Interaction Principles & Low-End Mobile Performance
+
+Every project built from this blueprint must feel like a native app on flagship displays **and** maintain a locked 60fps without thermal throttling or VRAM bloat on older, low-end mobile phones.
+
+### 1. Native-App Interaction & Craft Rules
+
+#### Origin-Aware Surfaces (Menus, Popovers, Tooltips, Modals)
+- **Menus, Popovers & Dropdowns:** Always set `transform-origin` to the exact trigger anchor (`top center` for full-width dropdowns, `top right` / `top left` under RTL for trailing corner popovers) and animate `scale(0.95 → 1)` + `opacity (0 → 1)` + a subtle `4px–6px` `translate3d` nudge. Never pop surfaces in abruptly or slide them from a disconnected viewport corner.
+- **Tooltips:** Compute the trigger's horizontal center relative to the clamped tooltip box (`--origin-x`) and anchor `transform-origin` to `var(--origin-x) 100%` when placed above or `var(--origin-x) 0%` when placed below.
+- **Modals & Drawers:**
+  - **Mobile (`< 640px`):** Render dialogs and sheets as rounded-top bottom sheets (`border-radius: 26px 26px 0 0`, `translate3d(0, 100%, 0) → translate3d(0, 0, 0)`, `env(safe-area-inset-bottom)` padding, subtle top drag handle).
+  - **Desktop (`>= 640px`):** Render centered origin-scale dialogs (`scale(0.95) → scale(1)`, `240ms var(--ease-expo)`) or side slide-overs (`>= 768px`).
+  - **Dismissal & Focus:** Always support instant backdrop click, `Escape` dismissal, `html.scroll-locked` (paired with `scrollbar-gutter: stable` so the viewport never shifts horizontally), initial focus inside the dialog, and automatic focus restoration to the triggering element on close.
+
+#### Optimistic UI (0ms Perceived Latency with Clean Rollback)
+- For routine user mutations (saves, bookmarks, likes, toggles, status updates, cart/list edits, deletes), update the UI **immediately** on interaction using React `useOptimistic` + `useTransition`, commit the request in the background, and automatically roll back with a clear inline error banner/toast if the server rejects or fails.
+- Guard against duplicate submissions on the active control (`disabled={isPending}`) without ever freezing the rest of the interface behind a full-screen loading spinner.
+
+#### Snappy, Interruptible Motion & Tactile Feedback
+- **Timing Tokens:**
+  - Micro-controls, dropdowns, popovers, tooltips, tab swaps: **`120ms–220ms`** (`cubic-bezier(0.22, 1, 0.36, 1)`).
+  - Sheets, modals, drawers, full-screen curtains: **`250ms–350ms`** (`cubic-bezier(0.22, 1, 0.36, 1)`).
+- **Interruptibility:** Every open/close and toggle transition must reverse cleanly mid-flight on rapid taps (CSS transitions or Framer Motion `AnimatePresence` without locking click handlers).
+- **Tactile Press:** Apply subtle press feedback (`active:scale-[0.97]` / `.btn:active { transform: scale(0.97); }`) on interactive controls.
+
+#### Zero-CLS Loading & Perceived Speed
+- Route `loading.tsx` skeletons must replicate the exact container width, grid column tracks, card padding, and element heights of the real view so hydration produces **0.00 Cumulative Layout Shift (CLS)**.
+- Use Next.js `<Link prefetch>` (or hover/focus prefetch on primary nav links) and `html { scrollbar-gutter: stable; }` to eliminate layout jumps during route transitions and modal scroll locking.
+
+---
+
+### 2. Low-End & Old-Phone Performance Rules (Locked 60fps)
+
+#### GPU Compositor-Only Motion
+- Strictly animate **`transform` (`translate3d`, `scale`, `scaleX`, `rotate`) and `opacity`**.
+- Never animate `width`, `height`, `top`, `left`, `margin`, `padding`, `border-radius`, `box-shadow`, or `filter: blur()` on scroll or frequent interactions.
+- Drive progress bars and slider fills via `width: 100%; transform-origin: left center; transform: scaleX(ratio)` (mirrored to `right center` under `[dir="rtl"]`).
+- Drive accordions/collapsibles via interruptible CSS Grid (`grid-template-rows: 0fr → 1fr`) paired with compositor-only inner `opacity` + `translate3d`.
+
+#### Solid Matte Surfaces (Zero Glassmorphism)
+- **Strict Zero-Glass Policy:** Never use `backdrop-filter`, `-webkit-backdrop-filter`, translucent glass layers, or `inset 0 1px 0` specular highlight lines. Every floating chrome element (sticky header, full-screen menu, toast deck, tooltips, modals, drawers) uses crisp opaque matte surfaces (`var(--background)`, `var(--surface-1)`, `var(--surface-2)`).
+- **Single Hairline Borders:** Pair solid surfaces with a **single** `1px solid var(--border)` border and subtle `--elevation-shadow` drop shadow — never stack `border` + `inset` highlight/ring shadows that cause double-border artifacts.
+- **No Giant Blur Divs:** Strictly ban giant `blur-3xl` or large `filter: blur(...)` ambient background divs. Keep layouts flat, clean, and sharp.
+
+#### Memory (VRAM), Scroll & Render Hygiene
+- **Zero Permanent `will-change` Bloat:** Never apply `will-change: transform` globally or statically to dozens of idle cards/buttons/pills (prevents mobile GPU texture exhaustion and tab crashes). Reserve `will-change` strictly for continuously scrubbing layers (e.g., scroll progress hairlines) or ephemeral mounted shimmer sweeps.
+- **Unified Visibility-Aware `rAF` & Passive Listeners:** Attach `{ passive: true }` to all `scroll`, `wheel`, `touchstart`, and `resize` listeners. Consolidate any frame-driven work (FPS telemetry, clocks, scroll effects) into a **single `requestAnimationFrame` loop** that pauses automatically when `document.hidden` is `true` or when the widget leaves the viewport (`IntersectionObserver`). Never read layout (`getBoundingClientRect` / `offsetWidth`) and mutate styles interleaved inside scroll loops.
+- **Off-Screen Containment & Media Sizing:** Apply `.section-contain { content-visibility: auto; contain-intrinsic-size: auto 480px; }` on below-the-fold sections and long lists. Give every image/video explicit `width`/`height` or `aspect-*` ratios plus `loading="lazy"` below the fold.
+- **Reduced Motion:** Under `@media (prefers-reduced-motion: reduce)`, disable translational/scale animations and swap to instant or minimal opacity feedback without breaking state visibility.
+
+---
+
+### 3. Strictly Forbidden Anti-Patterns
+
+| Anti-Pattern | Why It Breaks Low-End Mobile / Native UX | Required Replacement |
+| :--- | :--- | :--- |
+| Giant `blur-3xl` / `filter: blur(40px)` background divs | Forces continuous full-screen offscreen GPU raster passes; overheats older phones | Pure CSS `radial-gradient()` ambient light layers |
+| `backdrop-filter` / translucent glass layers / `inset 0 1px 0` specular double borders | Visual clutter, double-border edge artifacts, and unnecessary GPU fill-rate cost | Opaque matte `--surface-1` / `--surface-2`, single `1px solid var(--border)`, and clean `--elevation-shadow` |
+| Nested blur overlays or blurred modal scrims | Double-pass compositing artifacts and severe frame drops | Solid opaque panels + tint-only `--scrim` modal backdrops |
+| Per-frame `filter: blur(...)` on `<main>`, sections, modals, or cards | Re-rasterizes multi-megapixel GPU textures every animation frame | Strictly `transform` (`translate3d`, `scale`) + `opacity` |
+| Static `will-change: transform` on dozens of idle elements | Allocates unnecessary GPU VRAM textures; triggers iOS/Android tab reloads | Omit on idle elements; promote only active continuous scrub layers |
+| Animating `width`, `height`, `top`, `left`, `padding`, or `box-shadow` | Triggers main-thread Layout + Paint every frame (jank) | `transform: scaleX()` for bars/sliders; CSS Grid `0fr → 1fr` for collapsibles |
+| Unthrottled `setInterval` + permanent `rAF` loops running off-screen | Drains mobile battery and saturates CPU while tab is hidden or scrolled away | Single `rAF` loop gated by `IntersectionObserver` + `document.visibilitychange` |
+| Blocking routine toggles/saves behind full-screen spinners | Makes UI feel slow, sluggish, and "web-like" | React `useOptimistic` + `useTransition` with duplicate-tap lock & auto-rollback |
+| Modals popping centered on phones or menus detaching from triggers | Breaks thumb reach and spatial continuity | Mobile bottom sheets (`< 640px`), desktop origin-scale dialogs, exact trigger `transform-origin` |
+| Missing `prefers-reduced-motion` fallbacks | Hurts accessibility and vestibular comfort | Explicit reduced-motion CSS overrides |
+
+---
+
+### 4. Proven Reusable Snippets (Verified in Production Build)
+
+#### A. Solid Matte Elevation & Responsive Bottom-Sheet Modal (`src/app/globals.css`)
+```css
+:root,
+.dark {
+  --border-hover: #2e2e34;
+  --elevation-shadow:
+    0 12px 32px -8px rgba(0, 0, 0, 0.58),
+    0 4px 12px -2px rgba(0, 0, 0, 0.36);
+}
+
+.light {
+  --border-hover: rgba(11, 13, 18, 0.18);
+  --elevation-shadow:
+    0 12px 28px -8px rgba(11, 13, 18, 0.12),
+    0 3px 10px -2px rgba(11, 13, 18, 0.06);
+}
+
+/* Single-border solid matte card (zero glass, zero inset double border) */
+.toast-card {
+  background-color: var(--surface-1);
+  border: 1px solid var(--border);
+  box-shadow: var(--elevation-shadow);
+  border-radius: 16px;
+}
+
+/* Origin-aware dropdown (180ms expo-out, strictly transform + opacity) */
+.ui-dropdown-menu {
+  transform-origin: top center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, -4px, 0) scale(0.96);
+  pointer-events: none;
+  transition:
+    opacity 0.16s var(--ease-expo),
+    transform 0.18s var(--ease-expo),
+    visibility 0s linear 0.18s;
+}
+.ui-dropdown-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0) scale(1);
+  pointer-events: auto;
+  transition:
+    opacity 0.16s var(--ease-expo),
+    transform 0.18s var(--ease-expo),
+    visibility 0s linear 0s;
+}
+
+/* Mobile bottom-sheet modal -> Desktop origin-scale dialog */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: var(--scrim); /* Pure solid tint */
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease-snappy), visibility 0s linear 0.28s;
+}
+.modal-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.2s var(--ease-snappy), visibility 0s linear 0s;
+}
+.modal-dialog {
+  width: 100%;
+  border-radius: 26px 26px 0 0;
+  padding: 1.15rem 1.35rem max(1.35rem, env(safe-area-inset-bottom, 0px));
+  transform-origin: bottom center;
+  transform: translate3d(0, 100%, 0);
+  opacity: 0;
+  transition: transform 0.28s var(--ease-expo), opacity 0.22s var(--ease-expo);
+}
+.modal-backdrop.is-open .modal-dialog {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+@media (min-width: 640px) {
+  .modal-backdrop { align-items: center; padding: 1rem; }
+  .modal-dialog {
+    max-width: 480px;
+    border-radius: var(--radius-bento);
+    padding: 1.65rem;
+    transform-origin: center center;
+    transform: translate3d(0, 10px, 0) scale(0.95);
+    transition: transform 0.24s var(--ease-expo), opacity 0.2s var(--ease-expo);
+  }
+  .modal-backdrop.is-open .modal-dialog {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+```
+
+#### B. Optimistic UI Mutation with Duplicate-Submit Lock & Automatic Rollback (React 19)
+```tsx
+"use client";
+
+import * as React from "react";
+
+export function useOptimisticToggle(
+  initial: { saved: boolean; count: number },
+  commitToServer: (nextSaved: boolean) => Promise<void>
+) {
+  const [confirmed, setConfirmed] = React.useState(initial);
+  const [error, setError] = React.useState<string | null>(null);
+  const [isPending, startTransition] = React.useTransition();
+  const [optimistic, applyOptimistic] = React.useOptimistic(
+    confirmed,
+    (curr, nextSaved: boolean) => ({
+      saved: nextSaved,
+      count: curr.count + (nextSaved ? 1 : -1),
+    })
+  );
+
+  const toggle = () => {
+    if (isPending) return; // Duplicate-submit guard without freezing the page
+    const nextSaved = !confirmed.saved;
+    setError(null);
+
+    startTransition(async () => {
+      applyOptimistic(nextSaved); // 0ms instant UI feedback
+      try {
+        await commitToServer(nextSaved);
+        setConfirmed((prev) => ({
+          saved: nextSaved,
+          count: prev.count + (nextSaved ? 1 : -1),
+        }));
+      } catch (err) {
+        // React automatically rolls `optimistic` back to `confirmed` when transition ends
+        setError(err instanceof Error ? err.message : "Action failed — rolled back.");
+      }
+    });
+  };
+
+  return { state: optimistic, confirmed, isPending, error, toggle };
+}
+```
+
+#### C. Visibility-Aware Single-`rAF` Loop (Zero Background Battery/CPU Drain)
+```tsx
+React.useEffect(() => {
+  let rafId: number | null = null;
+  let isInViewport = true;
+  let frames = 0;
+  let fpsStartTs = performance.now();
+  let lastClockTs = 0;
+
+  const tick = (ts: number) => {
+    if (document.hidden || !isInViewport) {
+      rafId = null;
+      return;
+    }
+    if (ts - lastClockTs >= 100) {
+      setLiveClock(formatClock());
+      lastClockTs = ts;
+    }
+    frames += 1;
+    if (ts - fpsStartTs >= 500) {
+      setLiveFps(`${Math.round((frames * 1000) / (ts - fpsStartTs))} FPS`);
+      frames = 0;
+      fpsStartTs = ts;
+    }
+    rafId = requestAnimationFrame(tick);
+  };
+
+  const startLoop = () => {
+    if (rafId !== null || document.hidden || !isInViewport) return;
+    frames = 0;
+    fpsStartTs = performance.now();
+    lastClockTs = 0;
+    rafId = requestAnimationFrame(tick);
+  };
+  const stopLoop = () => {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  };
+
+  const onVisibility = () => (document.hidden ? stopLoop() : startLoop());
+  document.addEventListener("visibilitychange", onVisibility);
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      isInViewport = entries[0]?.isIntersecting ?? false;
+      if (isInViewport) startLoop();
+      else stopLoop();
+    },
+    { rootMargin: "120px 0px" }
+  );
+  if (containerRef.current) io.observe(containerRef.current);
+
+  return () => {
+    stopLoop();
+    io.disconnect();
+    document.removeEventListener("visibilitychange", onVisibility);
+  };
+}, []);
+```
+
+#### D. Compositor-Only `scaleX` Bar & Interruptible CSS Grid Collapsible
+```css
+/* Zero-layout-thrash progress & slider fill */
+.progress-fill,
+.ui-slider-fill {
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+[dir="rtl"] .progress-fill,
+[dir="rtl"] .ui-slider-fill {
+  transform-origin: right center;
+}
+
+/* Interruptible accordion/collapsible without height:"auto" JS measurement */
+.collapsible-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.26s var(--ease-expo);
+}
+.collapsible.is-expanded .collapsible-grid {
+  grid-template-rows: 1fr;
+}
+.collapsible-grid-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+```

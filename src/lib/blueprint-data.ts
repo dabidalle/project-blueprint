@@ -12,79 +12,85 @@ export const NAV_SECTIONS: NavSectionItem[] = [
   {
     id: "section-1",
     num: "01",
-    shortLabel: "01 Mindset",
+    shortLabel: "Mindset",
     title: "Mindset",
     subtitle: "Strict TypeScript, pnpm @latest, real values",
   },
   {
     id: "section-2",
     num: "02",
-    shortLabel: "02 Stack",
+    shortLabel: "Stack",
     title: "Stack",
     subtitle: "Next.js App Router, Neon, Prisma, Upstash Redis",
   },
   {
     id: "section-3",
     num: "03",
-    shortLabel: "03 Architecture",
+    shortLabel: "Architecture",
     title: "Architecture",
     subtitle: "Folder tree template & naming conventions",
   },
   {
     id: "section-4",
     num: "04",
-    shortLabel: "04 Design",
+    shortLabel: "Design",
     title: "Design",
     subtitle: "Tokens, typography, Hugeicons & UI primitives",
   },
   {
     id: "section-5",
     num: "05",
-    shortLabel: "05 Responsive",
+    shortLabel: "Responsive",
     title: "Responsive",
     subtitle: "Breakpoints, fluid scale & mobile hardening",
   },
   {
     id: "section-6",
     num: "06",
-    shortLabel: "06 Code & API",
+    shortLabel: "Code & API",
     title: "Code & API",
     subtitle: "RSC, server-only clients, security & proxy",
   },
   {
     id: "section-7",
     num: "07",
-    shortLabel: "07 Pre-Flight",
+    shortLabel: "Pre-Flight",
     title: "Pre-Flight",
     subtitle: "Interactive 12-item launch checklist",
   },
 ];
 
-export const COLOR_SWATCHES: Array<{
+export type ColorSwatchCategory = "surface" | "ink" | "semantic" | "brand";
+
+export interface ColorSwatchItem {
   name: string;
+  token: string;
   hex: string;
   ink: "light" | "dark";
-}> = [
-  { name: "Dark Canvas", hex: "#000000", ink: "light" },
-  { name: "Dark Surface 1", hex: "#0a0a0a", ink: "light" },
-  { name: "Dark Surface 2", hex: "#141414", ink: "light" },
-  { name: "Dark Surface 3", hex: "#1c1f27", ink: "light" },
-  { name: "Surface Active", hex: "#232732", ink: "light" },
-  { name: "Hairline Border", hex: "#1f1f1f", ink: "light" },
-  { name: "Dark Foreground", hex: "#fafafa", ink: "dark" },
-  { name: "Text Secondary", hex: "#a1a1aa", ink: "dark" },
-  { name: "Light Canvas", hex: "#ffffff", ink: "dark" },
-  { name: "Light Surface 1", hex: "#f5f6f8", ink: "dark" },
-  { name: "Light Surface 2", hex: "#ebedf2", ink: "dark" },
-  { name: "Light Foreground", hex: "#0b0d12", ink: "light" },
-  { name: "Success", hex: "#22c55e", ink: "dark" },
-  { name: "Warning", hex: "#facc15", ink: "dark" },
-  { name: "Danger", hex: "#ff3b5c", ink: "light" },
-  { name: "Brand Crimson · Secondary", hex: "#dc2626", ink: "light" },
-  { name: "Scarab Gold", hex: "#d4af37", ink: "dark" },
-  { name: "Electric Lime", hex: "#D0FF00", ink: "dark" },
-  { name: "Brand Cobalt", hex: "#1748e8", ink: "light" },
-  { name: "Obsidian Variant", hex: "#09090b", ink: "light" },
+  category: ColorSwatchCategory;
+}
+
+export const COLOR_SWATCHES: ColorSwatchItem[] = [
+  { name: "Dark Canvas", token: "--background", hex: "#000000", ink: "light", category: "surface" },
+  { name: "Dark Surface 1", token: "--surface-1", hex: "#0a0a0a", ink: "light", category: "surface" },
+  { name: "Dark Surface 2", token: "--surface-2", hex: "#141414", ink: "light", category: "surface" },
+  { name: "Dark Surface 3", token: "--surface-3", hex: "#1c1f27", ink: "light", category: "surface" },
+  { name: "Surface Active", token: "--surface-active", hex: "#232732", ink: "light", category: "surface" },
+  { name: "Hairline Border", token: "--border", hex: "#1f1f1f", ink: "light", category: "surface" },
+  { name: "Obsidian Variant", token: "--obsidian", hex: "#09090b", ink: "light", category: "surface" },
+  { name: "Light Canvas", token: "--background", hex: "#ffffff", ink: "dark", category: "surface" },
+  { name: "Light Surface 1", token: "--surface-1", hex: "#f5f6f8", ink: "dark", category: "surface" },
+  { name: "Light Surface 2", token: "--surface-2", hex: "#ebedf2", ink: "dark", category: "surface" },
+  { name: "Dark Foreground", token: "--foreground", hex: "#fafafa", ink: "dark", category: "ink" },
+  { name: "Text Secondary", token: "--text-secondary", hex: "#a1a1aa", ink: "dark", category: "ink" },
+  { name: "Light Foreground", token: "--foreground", hex: "#0b0d12", ink: "light", category: "ink" },
+  { name: "Success", token: "--success", hex: "#22c55e", ink: "dark", category: "semantic" },
+  { name: "Warning", token: "--warning", hex: "#facc15", ink: "dark", category: "semantic" },
+  { name: "Danger", token: "--danger", hex: "#ff3b5c", ink: "light", category: "semantic" },
+  { name: "Brand Crimson", token: "--accent", hex: "#dc2626", ink: "light", category: "brand" },
+  { name: "Scarab Gold", token: "--accent", hex: "#d4af37", ink: "dark", category: "brand" },
+  { name: "Electric Lime", token: "--accent", hex: "#D0FF00", ink: "dark", category: "brand" },
+  { name: "Brand Cobalt", token: "--accent", hex: "#1748e8", ink: "light", category: "brand" },
 ];
 
 export const SECTION1_TABS: CodeTab[] = [
@@ -266,10 +272,10 @@ export const GLOBALS_CSS_SNIPPET = `@import "tailwindcss";
   --success: #22c55e;
   --warning: #facc15;
   --danger: #ff3b5c;
-  --glass-bg: rgba(16, 19, 26, 0.58);
-  --glass-bg-fallback: rgba(16, 18, 23, 0.95);
-  --glass-border: rgba(255, 255, 255, 0.085);
-  --glass-backdrop: blur(24px) saturate(195%) brightness(1.08);
+  --border-hover: #2e2e34;
+  --elevation-shadow:
+    0 12px 32px -8px rgba(0, 0, 0, 0.58),
+    0 4px 12px -2px rgba(0, 0, 0, 0.36);
   --scrim: rgba(0, 0, 0, 0.62);
 }
 
@@ -290,10 +296,10 @@ export const GLOBALS_CSS_SNIPPET = `@import "tailwindcss";
   --success: #16a34a;
   --warning: #b45309;
   --danger: #e11d48;
-  --glass-bg: rgba(255, 255, 255, 0.68);
-  --glass-bg-fallback: rgba(255, 255, 255, 0.96);
-  --glass-border: rgba(11, 13, 18, 0.08);
-  --glass-backdrop: blur(24px) saturate(190%) brightness(1.04);
+  --border-hover: rgba(11, 13, 18, 0.18);
+  --elevation-shadow:
+    0 12px 28px -8px rgba(11, 13, 18, 0.12),
+    0 3px 10px -2px rgba(11, 13, 18, 0.06);
   --scrim: rgba(11, 13, 18, 0.45);
 }`;
 
@@ -554,7 +560,7 @@ export const PREFLIGHT_ITEMS = [
   {
     id: 4,
     title: "4. Wire Tailwind v4 CSS-first tokens",
-    desc: 'Add @import "tailwindcss";, @custom-variant dark, @theme inline, pure dark/light tokens, glass vars, and mobile hygiene. No tailwind.config.js.',
+    desc: 'Add @import "tailwindcss";, @custom-variant dark, @theme inline, pure dark/light tokens, solid elevation tokens, and mobile hygiene. No tailwind.config.js.',
   },
   {
     id: 5,

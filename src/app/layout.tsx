@@ -5,7 +5,7 @@ import { Providers } from "@/components/providers";
 import "./globals.css";
 
 const googleSans = Google_Sans({
-  subsets: ["latin"],
+  subsets: ["latin", "arabic"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-google-sans",
   display: "swap",
@@ -14,21 +14,21 @@ const googleSans = Google_Sans({
 
 const alexandria = Alexandria({
   subsets: ["arabic", "latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
   variable: "--font-alexandria",
   display: "swap",
 });
 
 const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["100", "400", "500", "600", "700", "800", "900"],
   variable: "--font-inter",
   display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["100", "400", "500", "600", "700", "800"],
   variable: "--font-jetbrains-mono",
   display: "swap",
 });
@@ -77,7 +77,7 @@ export const viewport: Viewport = {
   ],
 };
 
-const ANTI_FOUC_SCRIPT = `(function(){try{var t=localStorage.getItem('bp-theme');var m=(t==='light'||t==='dark')?t:'dark';var r=document.documentElement;r.classList.remove('dark','light');r.classList.add(m);var a=localStorage.getItem('bp-accent');var ok=['monochrome','crimson','gold','lime','cobalt'];if(a&&ok.indexOf(a)!==-1){r.setAttribute('data-accent',a);}}catch(e){}})();`;
+const ANTI_FOUC_SCRIPT = `(function(){try{var r=document.documentElement;var t=localStorage.getItem('bp-theme');var m=(t==='light'||t==='dark')?t:'dark';r.classList.remove('dark','light');r.classList.add(m);var a=localStorage.getItem('bp-accent');var ok=['monochrome','crimson','gold','lime','cobalt'];if(a&&ok.indexOf(a)!==-1){r.setAttribute('data-accent',a);}var ua=navigator.userAgent||'';var mtp=navigator.maxTouchPoints||0;var isIPad=/iPad/i.test(ua)||(navigator.platform==='MacIntel'&&mtp>1);var isPhoneUA=/iPhone|iPod|Android.*Mobile|Windows Phone|BlackBerry|Opera Mini|IEMobile/i.test(ua);var isTabletUA=isIPad||(/Android/i.test(ua)&&!/Mobile/i.test(ua))||/Tablet|Silk/i.test(ua);var mm=function(q){return window.matchMedia&&window.matchMedia(q).matches;};var coarse=mm('(pointer: coarse)');var noHover=mm('(hover: none)');var fineHover=mm('(hover: hover) and (pointer: fine)');var w=window.innerWidth||0;var touch=Boolean((coarse||noHover||isPhoneUA||isTabletUA)&&!fineHover)||((isPhoneUA||isTabletUA)&&mtp>0);var dev=isPhoneUA?'phone':isTabletUA?'tablet':touch?(w<768?'phone':w<1280?'tablet':'desktop'):'desktop';r.setAttribute('data-device',dev);r.setAttribute('data-input',touch?'touch':'mouse');}catch(e){}})();`;
 
 export default function RootLayout({
   children,

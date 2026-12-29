@@ -12,10 +12,13 @@ import {
   TickIcon,
 } from "@/components/ui/Icons";
 import { CodePanel } from "@/components/ui/CodePanel";
+import { FileTreePanel } from "@/components/ui/FileTreePanel";
+import { MorphHex } from "@/components/ui/MorphHex";
+import { MorphNumber } from "@/components/ui/MorphNumber";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { DesignSystemSection } from "@/components/blueprint/DesignSystemSection";
-import { useTheme } from "@/components/providers";
+import { useDevice, useTheme } from "@/components/providers";
 import { useToast } from "@/components/ui/Toast";
 import {
   BACKEND_MATRIX_ROWS,
@@ -46,6 +49,7 @@ function instantScrollTo(y: number) {
 
 export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
   const { bgHex, fgHex } = useTheme();
+  const { isTouch } = useDevice();
   const { showToast } = useToast();
 
   const [activeSection, setActiveSection] = React.useState("section-1");
@@ -55,6 +59,10 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
   const [modalOpen, setModalOpen] = React.useState(false);
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
+  const [bgDecoding, setBgDecoding] = React.useState(false);
+  const [fgDecoding, setFgDecoding] = React.useState(false);
+  const [bgReplay, setBgReplay] = React.useState(0);
+  const [fgReplay, setFgReplay] = React.useState(0);
   const [overflowMsg, setOverflowMsg] = React.useState<{
     text: string;
     ok: boolean | null;
@@ -68,6 +76,29 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
   const activeScrollRafRef = React.useRef<number | null>(null);
   const curtainTimersRef = React.useRef<ReturnType<typeof setTimeout>[]>([]);
   const mainRef = React.useRef<HTMLElement>(null);
+  const lastFocusRef = React.useRef<HTMLElement | null>(null);
+  const modalCloseRef = React.useRef<HTMLButtonElement>(null);
+  const drawerCloseRef = React.useRef<HTMLButtonElement>(null);
+
+  const openModal = React.useCallback(() => {
+    lastFocusRef.current = document.activeElement as HTMLElement | null;
+    setModalOpen(true);
+  }, []);
+
+  const closeModal = React.useCallback(() => {
+    setModalOpen(false);
+    requestAnimationFrame(() => lastFocusRef.current?.focus?.());
+  }, []);
+
+  const openDrawer = React.useCallback(() => {
+    lastFocusRef.current = document.activeElement as HTMLElement | null;
+    setDrawerOpen(true);
+  }, []);
+
+  const closeDrawer = React.useCallback(() => {
+    setDrawerOpen(false);
+    requestAnimationFrame(() => lastFocusRef.current?.focus?.());
+  }, []);
 
   // Hydrate persisted Pre-Flight Checklist
   React.useEffect(() => {
@@ -127,7 +158,7 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
     }
   }, []);
 
-  // Scroll lock & Escape close for Modal / Drawer
+  // Scroll lock, focus management & Escape close for Modal / Drawer
   React.useEffect(() => {
     const locked = modalOpen || drawerOpen;
     if (locked) {
@@ -135,15 +166,23 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
     } else if (!menuOpen) {
       document.documentElement.classList.remove("scroll-locked");
     }
+    const focusRaf = modalOpen
+      ? requestAnimationFrame(() => modalCloseRef.current?.focus())
+      : drawerOpen
+        ? requestAnimationFrame(() => drawerCloseRef.current?.focus())
+        : null;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        if (modalOpen) setModalOpen(false);
-        if (drawerOpen) setDrawerOpen(false);
+        if (modalOpen) closeModal();
+        if (drawerOpen) closeDrawer();
       }
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [modalOpen, drawerOpen, menuOpen]);
+    return () => {
+      if (focusRaf !== null) cancelAnimationFrame(focusRaf);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [modalOpen, drawerOpen, menuOpen, closeModal, closeDrawer]);
 
   const cancelKineticScroll = React.useCallback(() => {
     if (activeScrollRafRef.current !== null) {
@@ -151,7 +190,6 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
       activeScrollRafRef.current = null;
     }
     document.documentElement.classList.remove("is-kinetic-scroll");
-    if (mainRef.current) mainRef.current.style.filter = "";
   }, []);
 
   React.useEffect(() => {
@@ -319,9 +357,8 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
 
       document.documentElement.classList.add("is-kinetic-scroll");
       const duration = isTop
-        ? Math.min(720, Math.max(420, 320 + Math.abs(delta) * 0.08))
-        : Math.min(680, Math.max(360, 260 + Math.abs(delta) * 0.15));
-      const peakBlur = Math.min(2.4, Math.abs(delta) / 900);
+        ? Math.min(580, Math.max(320, 260 + Math.abs(delta) * 0.06))
+        : Math.min(520, Math.max(280, 220 + Math.abs(delta) * 0.12));
       const startTime = performance.now();
 
       const easeOutExpo = (t: number) =>
@@ -337,16 +374,11 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
           delta = endY - startY;
         }
         instantScrollTo(Math.round(startY + delta * eased));
-        if (mainRef.current && peakBlur > 0.15) {
-          const b = Math.sin(Math.PI * t) * peakBlur;
-          mainRef.current.style.filter = b > 0.08 ? `blur(${b.toFixed(2)}px)` : "";
-        }
         if (t < 1) {
           activeScrollRafRef.current = requestAnimationFrame(step);
         } else {
           activeScrollRafRef.current = null;
           document.documentElement.classList.remove("is-kinetic-scroll");
-          if (mainRef.current) mainRef.current.style.filter = "";
           revealChildren();
           const finalY = isTop ? 0 : getTargetY();
           if (isTop || Math.abs((window.scrollY || 0) - finalY) > 4) {
@@ -423,7 +455,7 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
       <Navbar
         activeSection={activeSection}
         onNavigate={navigateToSection}
-        onOpenModal={() => setModalOpen(true)}
+        onOpenModal={openModal}
         menuOpen={menuOpen}
         setMenuOpen={setMenuOpen}
         chosenSection={chosenSection}
@@ -435,7 +467,7 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
         <header className="hero">
           <div className="hero-grid">
             <div className="hero-primary">
-              <h1 className="hero-title hero-stagger">
+              <h1 className="hero-title hero-stagger hero-d1">
                 One blueprint.<span className="hero-title-muted">Every new repository.</span>
               </h1>
               <p className="hero-subtitle hero-stagger hero-d1">
@@ -495,7 +527,7 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
                     href="/PROJECT_BLUEPRINT.md"
                     download="PROJECT_BLUEPRINT.md"
                     className="btn btn-icon"
-                    data-tooltip="Download PROJECT_BLUEPRINT.md"
+                    data-tooltip={isTouch ? undefined : "Download .md"}
                     aria-label="Download PROJECT_BLUEPRINT.md"
                   >
                     <DownloadIcon className="hi-sm" />
@@ -525,35 +557,88 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
 
           <div className="hero-metrics hero-stagger hero-d3">
             <div className="hero-metric-cell">
-              <div className="hero-metric-value">7</div>
+              <div className="hero-metric-value">
+                <MorphNumber value={7} />
+              </div>
               <div className="hero-metric-label">Spec Sections</div>
             </div>
             <div className="hero-metric-cell">
               <div className="hero-metric-value tabular-nums">
-                {completedChecks} / {PREFLIGHT_ITEMS.length}
+                <MorphNumber value={completedChecks} numericValue={completedChecks} /> /{" "}
+                <MorphNumber value={PREFLIGHT_ITEMS.length} />
               </div>
               <div className="hero-metric-label">Pre-Flight Ready</div>
             </div>
-            <div className="hero-metric-cell">
+            <button
+              type="button"
+              className="hero-metric-cell hero-metric-token"
+              aria-label={`Copy Canvas Token ${bgHex}`}
+              onClick={() => {
+                setBgReplay((n) => n + 1);
+                handleCopyText("hero-bg", bgHex, `Copied ${bgHex}`);
+              }}
+            >
               <div className="hero-metric-value">
                 <span
-                  className="hero-metric-swatch hero-metric-swatch-bg"
+                  className={cn(
+                    "hero-metric-swatch hero-metric-swatch-bg",
+                    bgDecoding && "is-decoding",
+                    copiedKey === "hero-bg" && "is-copied"
+                  )}
                   aria-hidden="true"
+                >
+                  <span className="hero-metric-swatch-core" />
+                </span>
+                <MorphHex
+                  value={bgHex}
+                  replayKey={bgReplay}
+                  onDecodingChange={setBgDecoding}
                 />
-                <span>{bgHex}</span>
               </div>
-              <div className="hero-metric-label">Canvas Token</div>
-            </div>
-            <div className="hero-metric-cell">
+              <div
+                className={cn(
+                  "hero-metric-label",
+                  copiedKey === "hero-bg" && "is-copied"
+                )}
+              >
+                {copiedKey === "hero-bg" ? "Copied" : "Canvas Token"}
+              </div>
+            </button>
+            <button
+              type="button"
+              className="hero-metric-cell hero-metric-token"
+              aria-label={`Copy Ink Token ${fgHex}`}
+              onClick={() => {
+                setFgReplay((n) => n + 1);
+                handleCopyText("hero-fg", fgHex, `Copied ${fgHex}`);
+              }}
+            >
               <div className="hero-metric-value">
                 <span
-                  className="hero-metric-swatch hero-metric-swatch-fg"
+                  className={cn(
+                    "hero-metric-swatch hero-metric-swatch-fg",
+                    fgDecoding && "is-decoding",
+                    copiedKey === "hero-fg" && "is-copied"
+                  )}
                   aria-hidden="true"
+                >
+                  <span className="hero-metric-swatch-core" />
+                </span>
+                <MorphHex
+                  value={fgHex}
+                  replayKey={fgReplay}
+                  onDecodingChange={setFgDecoding}
                 />
-                <span>{fgHex}</span>
               </div>
-              <div className="hero-metric-label">Ink Token</div>
-            </div>
+              <div
+                className={cn(
+                  "hero-metric-label",
+                  copiedKey === "hero-fg" && "is-copied"
+                )}
+              >
+                {copiedKey === "hero-fg" ? "Copied" : "Ink Token"}
+              </div>
+            </button>
           </div>
         </header>
 
@@ -622,7 +707,7 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
               <p className="card-text">
                 Borderless tonal surface hierarchy, pure <code className="inline">#000000</code>{" "}
                 dark-mode-first surfaces with <code className="inline">#FFFFFF</code> light-mode
-                parity, sharp typography, and restrained frosted glass accents.
+                parity, sharp typography, and crisp solid matte surfaces.
               </p>
             </article>
             <article className="card card-bento">
@@ -759,7 +844,11 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
             </p>
           </div>
 
-          <CodePanel title="Next.js App Router Template (src/)" code={FOLDER_TREE} copyLabel="Copy Tree" />
+          <FileTreePanel
+            title="Next.js App Router Template (src/)"
+            rawTree={FOLDER_TREE}
+            copyLabel="Copy Tree"
+          />
 
           <h3 className="subsection-title">Naming Conventions</h3>
           <div className="table-wrap">
@@ -788,8 +877,8 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
 
         {/* Section 04 — UI/UX Design System & Interactive Playground */}
         <DesignSystemSection
-          onOpenModal={() => setModalOpen(true)}
-          onOpenDrawer={() => setDrawerOpen(true)}
+          onOpenModal={openModal}
+          onOpenDrawer={openDrawer}
         />
 
         {/* Section 05 — Responsive Design & Viewport Standards */}
@@ -948,7 +1037,11 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
                         : "var(--danger)",
                 }}
               >
-                {overflowMsg.text}
+                {overflowMsg.ok === null
+                  ? isTouch
+                    ? "Tap to measure scrollWidth vs. innerWidth right now."
+                    : "Click to measure scrollWidth vs. innerWidth right now."
+                  : overflowMsg.text}
               </div>
             </div>
             <button type="button" className="btn btn-accent btn-sm" onClick={runOverflowCheck}>
@@ -1013,9 +1106,15 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
 
           <div className="checklist-bar-wrap">
             <div className="checklist-bar-top">
-              <strong className="tabular-nums">
-                {completedChecks} / {PREFLIGHT_ITEMS.length} completed
-              </strong>
+              <div style={{ display: "inline-flex", alignItems: "center", gap: "0.6rem" }}>
+                <strong className="tabular-nums">
+                  <MorphNumber value={completedChecks} numericValue={completedChecks} /> /{" "}
+                  <MorphNumber value={PREFLIGHT_ITEMS.length} /> completed
+                </strong>
+                <span className="ui-badge tabular-nums">
+                  <MorphNumber value={`${progressPct}%`} numericValue={progressPct} />
+                </span>
+              </div>
               <button type="button" className="btn btn-sm" onClick={resetChecklist}>
                 <RefreshIcon className="hi-sm" />
                 <span>Reset Checklist</span>
@@ -1028,7 +1127,10 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
               aria-valuemax={PREFLIGHT_ITEMS.length}
               aria-valuenow={completedChecks}
             >
-              <div className="progress-fill" style={{ width: `${progressPct}%` }} />
+              <div
+                className="progress-fill"
+                style={{ transform: `scaleX(${completedChecks / PREFLIGHT_ITEMS.length})` }}
+              />
             </div>
           </div>
 
@@ -1062,11 +1164,11 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
           completedChecks={completedChecks}
           totalChecks={PREFLIGHT_ITEMS.length}
           onNavigate={navigateToSection}
-          onOpenModal={() => setModalOpen(true)}
+          onOpenModal={openModal}
         />
       </main>
 
-      {/* Accessible Scroll-Lock Test Modal */}
+      {/* Accessible Scroll-Lock Test Modal (Bottom sheet on mobile, origin-scale dialog on desktop) */}
       <div
         className={cn("modal-backdrop", modalOpen && "is-open")}
         role="dialog"
@@ -1074,10 +1176,11 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
         aria-labelledby="modalTitle"
         aria-hidden={!modalOpen}
         onClick={(e) => {
-          if (e.target === e.currentTarget) setModalOpen(false);
+          if (e.target === e.currentTarget) closeModal();
         }}
       >
         <div className="modal-dialog">
+          <div className="modal-handle" aria-hidden="true" />
           <div
             style={{
               display: "flex",
@@ -1091,33 +1194,29 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
               Accessible Scroll-Lock Modal
             </h3>
             <button
+              ref={modalCloseRef}
               type="button"
               className="btn btn-icon"
               aria-label="Close modal"
-              onClick={() => setModalOpen(false)}
+              onClick={closeModal}
             >
               <CancelIcon className="hi-sm" />
             </button>
           </div>
           <p className="card-text" style={{ marginBottom: "1.25rem" }}>
-            Uses a simple <code className="inline">--scrim</code> tint (zero nested{" "}
-            <code className="inline">backdrop-filter</code>), locks document scroll cleanly via{" "}
-            <code className="inline">html.scroll-locked</code>, and closes cleanly with{" "}
-            <code className="inline">Escape</code> or backdrop click.
+            Bottom-sheet motion on mobile (<code className="inline">&lt; 640px</code>), origin-scale
+            dialog on desktop, solid surface elevation, clean <code className="inline">--scrim</code>{" "}
+            tint, and focus restoration on close.
           </p>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5rem" }}>
-            <button
-              type="button"
-              className="btn btn-sm"
-              onClick={() => setModalOpen(false)}
-            >
+            <button type="button" className="btn btn-sm" onClick={closeModal}>
               Cancel
             </button>
             <button
               type="button"
               className="btn btn-accent btn-sm"
               onClick={() => {
-                setModalOpen(false);
+                closeModal();
                 showToast("Modal confirmed cleanly", "success", { key: "modal-confirm" });
               }}
             >
@@ -1135,7 +1234,7 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
         aria-labelledby="drawerTitle"
         aria-hidden={!drawerOpen}
         onClick={(e) => {
-          if (e.target === e.currentTarget) setDrawerOpen(false);
+          if (e.target === e.currentTarget) closeDrawer();
         }}
       >
         <div className="drawer-panel">
@@ -1153,10 +1252,11 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
               Responsive Drawer / Bottom Sheet
             </h3>
             <button
+              ref={drawerCloseRef}
               type="button"
               className="btn btn-icon"
               aria-label="Close drawer"
-              onClick={() => setDrawerOpen(false)}
+              onClick={closeDrawer}
             >
               <CancelIcon className="hi-sm" />
             </button>
@@ -1171,7 +1271,7 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
               type="button"
               className="btn btn-accent btn-sm"
               onClick={() => {
-                setDrawerOpen(false);
+                closeDrawer();
                 showToast("Drawer closed", "default", { key: "drawer-close" });
               }}
             >

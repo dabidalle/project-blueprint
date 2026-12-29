@@ -30,14 +30,17 @@ export function TooltipPortal() {
 
       const preferTop = rect.top >= tipH + gap + margin;
       const top = preferTop ? rect.top - tipH - gap : rect.bottom + gap;
-      let left = rect.left + rect.width / 2 - tipW / 2;
+      const triggerCenterX = rect.left + rect.width / 2;
+      let left = triggerCenterX - tipW / 2;
       left = Math.max(margin, Math.min(window.innerWidth - tipW - margin, left));
+      const originX = Math.max(12, Math.min(tipW - 12, Math.round(triggerCenterX - left)));
 
-      const fromY = preferTop ? top + 6 : top - 6;
+      const fromY = preferTop ? top + 4 : top - 4;
       if (instant) tip.classList.add("is-instant");
       tip.style.setProperty("--tx", `${Math.round(left)}px`);
       tip.style.setProperty("--ty", `${Math.round(top)}px`);
       tip.style.setProperty("--ty-from", `${Math.round(fromY)}px`);
+      tip.style.setProperty("--origin-x", `${originX}px`);
       tip.setAttribute("data-placement", preferTop ? "top" : "bottom");
       if (instant) {
         void tip.offsetWidth;
@@ -77,7 +80,7 @@ export function TooltipPortal() {
             updateContent();
             place(target, false);
             inner.classList.remove("is-swapping");
-          }, 80);
+          }, 55);
         } else {
           updateContent();
           place(target, true);
@@ -89,7 +92,7 @@ export function TooltipPortal() {
       };
 
       if (isWarm) run();
-      else showTimer = setTimeout(run, 140);
+      else showTimer = setTimeout(run, 120);
     };
 
     const hide = () => {
@@ -106,8 +109,12 @@ export function TooltipPortal() {
       }, 60);
     };
 
+    const isTouchEnv = () =>
+      document.documentElement.getAttribute("data-input") === "touch" ||
+      window.matchMedia("(hover: none), (pointer: coarse)").matches;
+
     const onPointerOver = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return;
+      if (e.pointerType === "touch" || isTouchEnv()) return;
       const target = (e.target as HTMLElement | null)?.closest?.("[data-tooltip]") as HTMLElement | null;
       if (target && target !== activeEl) showFor(target);
     };
@@ -122,8 +129,9 @@ export function TooltipPortal() {
     };
 
     const onFocusIn = (e: FocusEvent) => {
+      if (isTouchEnv()) return;
       const target = (e.target as HTMLElement | null)?.closest?.("[data-tooltip]") as HTMLElement | null;
-      if (target) showFor(target);
+      if (target && target.matches(":focus-visible")) showFor(target);
     };
 
     const onFocusOut = () => hide();

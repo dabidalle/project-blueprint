@@ -1,9 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { CopyIcon, TickIcon } from "@/components/ui/Icons";
+import { m } from "framer-motion";
+import { ArrowDownIcon, CopyIcon, TickIcon } from "@/components/ui/Icons";
+import { MorphNumber } from "@/components/ui/MorphNumber";
 import { useToast } from "@/components/ui/Toast";
+import { detectCodeLang, tokenizeLine } from "@/lib/code-highlight";
 import { cn } from "@/lib/cn";
+
+const COLLAPSE_THRESHOLD = 22;
+const COLLAPSE_PREVIEW = 18;
+const HEIGHT_EASE = [0.22, 1, 0.36, 1] as const;
 
 export interface CodeTab {
   id: string;
@@ -31,11 +38,15 @@ export function CodePanel({
   const [dirPrev, setDirPrev] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
   const [morphing, setMorphing] = React.useState(false);
+  const [expanded, setExpanded] = React.useState(false);
+  const [heights, setHeights] = React.useState<{ collapsed: number; full: number } | null>(null);
 
   const tabGroupRef = React.useRef<HTMLDivElement>(null);
   const pillRef = React.useRef<HTMLSpanElement>(null);
   const btnRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
   const copyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const preRef = React.useRef<HTMLPreElement>(null);
+  const previewEndRef = React.useRef<HTMLSpanElement>(null);
 
   const positionPill = React.useCallback((idx: number, instant: boolean) => {
     const pill = pillRef.current;
@@ -69,12 +80,62 @@ export function CodePanel({
     };
   }, []);
 
-  const currentCode = tabs ? (tabs[activeIdx]?.code ?? "") : (code ?? "");
+  const activeTab = tabs ? tabs[activeIdx] : undefined;
+  const currentCode = activeTab ? activeTab.code : (code ?? "");
+  const activeLabel = activeTab ? activeTab.label : title;
+
+  const lines = React.useMemo(
+    () => currentCode.replace(/\n$/, "").split("\n"),
+    [currentCode]
+  );
+  const lang = React.useMemo(
+    () => detectCodeLang(activeLabel, currentCode),
+    [activeLabel, currentCode]
+  );
+  const isCollapsible = lines.length > COLLAPSE_THRESHOLD;
+  const tokenizedLines = React.useMemo(
+    () => lines.map((line) => tokenizeLine(line, lang)),
+    [lines, lang]
+  );
+
+  React.useEffect(() => {
+    if (!isCollapsible) return;
+    const preEl = preRef.current;
+    if (!preEl) return;
+
+    const measure = () => {
+      const endEl = previewEndRef.current;
+      if (!preEl || !endEl) return;
+      const padBottom = parseFloat(getComputedStyle(preEl).paddingBottom) || 14.4;
+      const collapsed = Math.ceil(endEl.offsetTop + endEl.offsetHeight + padBottom);
+      const full = Math.ceil(preEl.scrollHeight);
+      if (collapsed <= 0 || full <= 0) return;
+      setHeights((prev) =>
+        prev && prev.collapsed === collapsed && prev.full === full
+          ? prev
+          : { collapsed, full }
+      );
+    };
+
+    const rafId = requestAnimationFrame(measure);
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(measure);
+      ro.observe(preEl);
+    }
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro?.disconnect();
+    };
+  }, [activeIdx, currentCode, isCollapsible]);
 
   const handleSelectTab = (idx: number) => {
     if (idx === activeIdx) return;
     setDirPrev(idx < activeIdx);
     setActiveIdx(idx);
+    setExpanded(false);
+    setHeights(null);
     requestAnimationFrame(() => positionPill(idx, false));
   };
 
@@ -113,6 +174,46 @@ export function CodePanel({
     }, 1800);
   };
 
+  const codeContent = (
+    <pre ref={preRef} className="code-block">
+      <code className="code-root">
+        {tokenizedLines.map((tokens, i) => {
+          const isPreviewEnd = isCollapsible && i === COLLAPSE_PREVIEW - 1;
+          const isExtra = isCollapsible && i >= COLLAPSE_PREVIEW;
+          return (
+            <span
+              key={i}
+              ref={isPreviewEnd ? previewEndRef : undefined}
+              className={cn("code-line", isExtra && "code-line-extra")}
+              style={
+                isExtra
+                  ? ({ "--tail-i": Math.min(i - COLLAPSE_PREVIEW, 10) } as React.CSSProperties)
+                  : undefined
+              }
+            >
+              <span className="code-ln" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span className="code-line-text">
+                {tokens.length > 0
+                  ? tokens.map((tok, tIdx) =>
+                      tok.type === "plain" ? (
+                        tok.text
+                      ) : (
+                        <span key={tIdx} className={`tok-${tok.type}`}>
+                          {tok.text}
+                        </span>
+                      )
+                    )
+                  : "\u200B"}
+              </span>
+            </span>
+          );
+        })}
+      </code>
+    </pre>
+  );
+
   return (
     <div className={cn("code-panel", className)}>
       <div className="code-header">
@@ -139,25 +240,59 @@ export function CodePanel({
           <span className="code-title-label">{title}</span>
         )}
 
-        <button
-          type="button"
-          className={cn("btn btn-sm copy-active-btn", copied && "btn-copied")}
-          onClick={handleCopy}
-        >
-          <span className={cn("inline-flex items-center gap-1.5", morphing && "is-blur-morph")}>
-            {copied ? <TickIcon className="hi-sm" /> : <CopyIcon className="hi-sm" />}
-            <span>{copied ? "Copied" : copyLabel}</span>
+        <div className="code-header-right">
+          <span className="code-meta-count tabular-nums">
+            <MorphNumber value={lines.length} numericValue={lines.length} /> lines
           </span>
-        </button>
+          <button
+            type="button"
+            className={cn("btn btn-sm copy-active-btn", copied && "btn-copied")}
+            onClick={handleCopy}
+          >
+            <span className={cn("inline-flex items-center gap-1.5", morphing && "is-blur-morph")}>
+              {copied ? <TickIcon className="hi-sm" /> : <CopyIcon className="hi-sm" />}
+              <span>{copied ? "Copied" : copyLabel}</span>
+            </span>
+          </button>
+        </div>
       </div>
 
       <div
-        key={tabs ? tabs[activeIdx]?.id : "single"}
+        key={activeTab ? activeTab.id : "single"}
         className={cn("tab-pane is-active", dirPrev && "is-dir-prev")}
       >
-        <pre className="code-block">
-          <code>{currentCode}</code>
-        </pre>
+        {isCollapsible ? (
+          <m.div
+            className={cn("code-body is-collapsible", expanded ? "is-expanded" : "is-collapsed")}
+            initial={false}
+            animate={heights ? { height: expanded ? heights.full : heights.collapsed } : undefined}
+            transition={{ duration: 0.44, ease: HEIGHT_EASE }}
+          >
+            {codeContent}
+            <div className="code-fade" aria-hidden="true" />
+          </m.div>
+        ) : (
+          <div className="code-body">{codeContent}</div>
+        )}
+
+        {isCollapsible && (
+          <button
+            type="button"
+            className={cn("code-expand-bar", expanded && "is-expanded")}
+            aria-expanded={expanded}
+            onClick={() => setExpanded((v) => !v)}
+          >
+            <span className="code-expand-label-stage">
+              <span className={cn("code-expand-label", expanded && "is-hidden")}>
+                Show all {lines.length} lines
+              </span>
+              <span className={cn("code-expand-label", !expanded && "is-hidden")}>
+                Show fewer lines
+              </span>
+            </span>
+            <ArrowDownIcon className="hi-xs code-expand-icon" />
+          </button>
+        )}
       </div>
     </div>
   );

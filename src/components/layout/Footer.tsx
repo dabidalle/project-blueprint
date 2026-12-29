@@ -10,6 +10,7 @@ import {
   SunIcon,
 } from "@/components/ui/Icons";
 import { ACCENT_META, useTheme } from "@/components/providers";
+import { MorphNumber } from "@/components/ui/MorphNumber";
 import { cn } from "@/lib/cn";
 
 export interface FooterProps {
@@ -137,7 +138,8 @@ export function Footer({
               <span className="status-pill">
                 <CheckCircleIcon className="hi-xs" />
                 <span className="tabular-nums">
-                  {completedChecks} / {totalChecks} Ready
+                  <MorphNumber value={completedChecks} numericValue={completedChecks} /> /{" "}
+                  <MorphNumber value={totalChecks} /> Ready
                 </span>
               </span>
             </div>

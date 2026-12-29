@@ -8,6 +8,7 @@ import {
   CheckCircleIcon,
   InfoIcon,
 } from "@/components/ui/Icons";
+import { useDevice } from "@/components/providers";
 import { cn } from "@/lib/cn";
 
 export type ToastTone = "default" | "success" | "error";
@@ -53,6 +54,7 @@ const DEFAULT_TOAST_HEIGHT = 58;
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const { canHover } = useDevice();
   const [toasts, setToasts] = React.useState<ToastItem[]>([]);
   const [expanded, setExpanded] = React.useState(false);
   const [totalErrorCount, setTotalErrorCount] = React.useState(0);
@@ -285,20 +287,16 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           className="toast-region"
           aria-live="polite"
           aria-relevant="additions text"
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
-          onFocusCapture={handleMouseEnter}
+          onMouseEnter={canHover ? handleMouseEnter : undefined}
+          onMouseLeave={canHover ? handleMouseLeave : undefined}
+          onFocusCapture={canHover ? handleMouseEnter : undefined}
           onBlurCapture={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
               setExpanded(false);
             }
           }}
         >
-          <m.div
-            animate={{ height: deckHeight }}
-            transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
-            className="toast-deck"
-          >
+          <div className="toast-deck" style={{ height: deckHeight }}>
             <AnimatePresence initial={false}>
               {toasts.map((toast, idx) => {
                 const isFront = idx === 0;
@@ -320,22 +318,25 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                     key={toast.id}
                     ref={(node) => measureHeight(toast.id, node)}
                     data-tone={toast.tone}
-                    initial={{ opacity: 0, y: -18, scale: 0.94, filter: "blur(8px)" }}
+                    initial={{ opacity: 0, y: -14, scale: 0.95 }}
                     animate={{
                       opacity: targetOpacity,
                       y: targetY,
                       scale: targetScale,
-                      filter: isHidden ? "blur(6px)" : "blur(0px)",
                     }}
-                    exit={{ opacity: 0, x: 28, scale: 0.94, filter: "blur(8px)" }}
-                    transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
+                    exit={{ opacity: 0, x: 24, scale: 0.95 }}
+                    transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
                     style={{
                       zIndex: 50 - idx,
                       transformOrigin: "top center",
                       pointerEvents: isHidden ? "none" : "auto",
                     }}
-                    onClick={() => {
-                      if (!expanded && toasts.length > 1 && !isFront) {
+                    onClick={(e) => {
+                      if ((e.target as HTMLElement | null)?.closest?.("button, a")) return;
+                      if (toasts.length <= 1) return;
+                      if (!canHover) {
+                        setExpanded((v) => !v);
+                      } else if (!expanded && !isFront) {
                         setExpanded(true);
                       }
                     }}
@@ -403,16 +404,16 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 );
               })}
             </AnimatePresence>
-          </m.div>
+          </div>
 
           <AnimatePresence>
             {(activeErrors > 0 || toasts.length > 1) && (
               <m.div
                 key="toast-controls"
-                initial={{ opacity: 0, y: -6, scale: 0.94, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -4, scale: 0.94, filter: "blur(6px)" }}
-                transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                initial={{ opacity: 0, y: -6, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -4, scale: 0.95 }}
+                transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
                 className="toast-controls is-shown"
               >
                 {activeErrors > 0 && (

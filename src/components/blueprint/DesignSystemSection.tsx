@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AnimatePresence, m } from "framer-motion";
 import {
   AddIcon,
   ArrowDownIcon,
@@ -8,7 +9,6 @@ import {
   CancelIcon,
   CheckCircleIcon,
   CodeGlyph,
-  ComputerGlyph,
   CopyIcon,
   DashboardIcon,
   DrawerIcon,
@@ -17,7 +17,6 @@ import {
   InfoIcon,
   LayersIcon,
   LockIcon,
-  PhoneIcon,
   PlayGlyph,
   RefreshIcon,
   RemoveIcon,
@@ -31,13 +30,26 @@ import {
 import { CodePanel } from "@/components/ui/CodePanel";
 import { Collapsible } from "@/components/ui/Collapsible";
 import { Magnetic } from "@/components/ui/Magnetic";
+import { MorphNumber } from "@/components/ui/MorphNumber";
+import { useDevice } from "@/components/providers";
 import { useToast } from "@/components/ui/Toast";
 import {
   COLOR_SWATCHES,
+  type ColorSwatchCategory,
   FONT_TABS,
   GLOBALS_CSS_SNIPPET,
 } from "@/lib/blueprint-data";
 import { cn } from "@/lib/cn";
+
+type SwatchFilter = "all" | ColorSwatchCategory;
+
+const SWATCH_FILTER_OPTIONS: Array<{ id: SwatchFilter; label: string }> = [
+  { id: "all", label: "All" },
+  { id: "surface", label: "Surfaces" },
+  { id: "ink", label: "Ink" },
+  { id: "semantic", label: "Semantic" },
+  { id: "brand", label: "Brand" },
+];
 
 type SpecimenFont = "google-sans" | "line-seed" | "alexandria" | "inter" | "jetbrains-mono";
 
@@ -104,13 +116,14 @@ function PointerSlider({
   ariaLabel: string;
 }) {
   const trackRef = React.useRef<HTMLDivElement>(null);
-  const pct = ((value - min) / (max - min)) * 100;
+  const ratio = max > min ? (value - min) / (max - min) : 0;
+  const pct = ratio * 100;
 
   const updateFromClientX = (clientX: number) => {
     const rect = trackRef.current?.getBoundingClientRect();
     if (!rect || !rect.width) return;
-    const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-    onChange(Math.round(min + ratio * (max - min)));
+    const nextRatio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    onChange(Math.round(min + nextRatio * (max - min)));
   };
 
   return (
@@ -144,7 +157,10 @@ function PointerSlider({
       }}
     >
       <div className="ui-slider-rail">
-        <div className="ui-slider-fill" style={{ width: `${pct}%` }} />
+        <div
+          className="ui-slider-fill"
+          style={{ transform: `scaleX(${ratio.toFixed(4)})` }}
+        />
       </div>
       <span className="ui-slider-thumb" style={{ left: `${pct}%` }} />
     </div>
@@ -156,30 +172,57 @@ export function DesignSystemSection({
   onOpenDrawer,
 }: DesignSystemSectionProps) {
   const { showToast } = useToast();
+  const { device, isTouch } = useDevice();
 
-  // Color swatch copy state
+  // Color swatch filter & copy state
+  const [swatchFilter, setSwatchFilter] = React.useState<SwatchFilter>("all");
   const [copiedSwatch, setCopiedSwatch] = React.useState<string | null>(null);
   const swatchTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const swatchPillRef = React.useRef<HTMLSpanElement>(null);
+  const swatchFilterBtnRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
 
-  // Typography playground state
+  // Typography playground state (decouple instant tab pill from delayed specimen blur)
+  const [selectedFontIdx, setSelectedFontIdx] = React.useState(0);
   const [activeFontIdx, setActiveFontIdx] = React.useState(0);
   const [fontBlurDir, setFontBlurDir] = React.useState<"next" | "prev" | null>(null);
+  const [selectedWeight, setSelectedWeight] = React.useState(700);
   const [fontWeight, setFontWeight] = React.useState(700);
   const [weightMorphing, setWeightMorphing] = React.useState(false);
   const [fontSize, setFontSize] = React.useState(38);
   const [tracking, setTracking] = React.useState(-3);
+  const [displayHasArabic, setDisplayHasArabic] = React.useState(false);
   const [fontLoaded, setFontLoaded] = React.useState(true);
   const [resetSpinning, setResetSpinning] = React.useState(false);
 
   const fontPillRef = React.useRef<HTMLSpanElement>(null);
   const fontBtnRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
+  const weightPillRef = React.useRef<HTMLSpanElement>(null);
+  const weightBtnRefs = React.useRef<Record<number, HTMLButtonElement | null>>({});
   const fontSwitchTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const weightSwitchTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Real browser telemetry state
+  // Real browser telemetry state (single visibility-aware rAF loop)
+  const specimenRef = React.useRef<HTMLDivElement>(null);
   const [liveClock, setLiveClock] = React.useState("—");
   const [liveFps, setLiveFps] = React.useState("—");
   const [domInteractive, setDomInteractive] = React.useState("—");
   const [liveViewport, setLiveViewport] = React.useState("—");
+
+  // Optimistic UI demo state (React 19 useOptimistic + useTransition + clean rollback)
+  const [savedServerState, setSavedServerState] = React.useState<{
+    saved: boolean;
+    count: number;
+  }>({ saved: false, count: 12 });
+  const [simulateFailure, setSimulateFailure] = React.useState(false);
+  const [optimisticError, setOptimisticError] = React.useState<string | null>(null);
+  const [isPendingSave, startSaveTransition] = React.useTransition();
+  const [optimisticSave, applyOptimisticSave] = React.useOptimistic(
+    savedServerState,
+    (current, nextSaved: boolean) => ({
+      saved: nextSaved,
+      count: current.count + (nextSaved ? 1 : -1),
+    })
+  );
 
   // Primitives playground state
   const [ddOpen, setDdOpen] = React.useState(false);
@@ -197,6 +240,7 @@ export function DesignSystemSection({
   const [sliderResetSpin, setSliderResetSpin] = React.useState(false);
 
   const [quantity, setQuantity] = React.useState(5);
+  const [editingQty, setEditingQty] = React.useState(false);
   const [showPassword, setShowPassword] = React.useState(false);
   const toastDemoStepRef = React.useRef(0);
 
@@ -243,12 +287,52 @@ export function DesignSystemSection({
     }
   }, []);
 
+  const syncWeightPill = React.useCallback((weight: number, instant: boolean) => {
+    const pill = weightPillRef.current;
+    const btn = weightBtnRefs.current[weight];
+    if (!pill || !btn || btn.offsetWidth <= 0) return;
+    if (instant) pill.classList.add("is-instant");
+    pill.style.width = `${btn.offsetWidth}px`;
+    pill.style.height = `${btn.offsetHeight}px`;
+    pill.style.transform = `translate3d(${btn.offsetLeft}px, ${btn.offsetTop}px, 0)`;
+    pill.style.opacity = "1";
+    if (instant) {
+      void pill.offsetWidth;
+      pill.classList.remove("is-instant");
+    }
+  }, []);
+
+  const syncSwatchPill = React.useCallback((idx: number, instant: boolean) => {
+    const pill = swatchPillRef.current;
+    const btn = swatchFilterBtnRefs.current[idx];
+    if (!pill || !btn || btn.offsetWidth <= 0) return;
+    if (instant) pill.classList.add("is-instant");
+    pill.style.width = `${btn.offsetWidth}px`;
+    pill.style.height = `${btn.offsetHeight}px`;
+    pill.style.transform = `translate3d(${btn.offsetLeft}px, ${btn.offsetTop}px, 0)`;
+    pill.style.opacity = "1";
+    if (instant) {
+      void pill.offsetWidth;
+      pill.classList.remove("is-instant");
+    }
+  }, []);
+
   React.useEffect(() => {
     const densIdx = DENSITY_OPTIONS.indexOf(density);
-    syncFontPill(activeFontIdx, true);
+    const filterIdx = SWATCH_FILTER_OPTIONS.findIndex((o) => o.id === swatchFilter);
+    syncFontPill(selectedFontIdx, true);
+    syncWeightPill(selectedWeight, true);
+    syncSwatchPill(filterIdx, true);
     syncSegPill(densIdx, true);
     const onResize = () => {
-      syncFontPill(activeFontIdx, true);
+      const sb = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+      document.documentElement.style.setProperty("--scrollbar-w", `${sb}px`);
+      syncFontPill(selectedFontIdx, true);
+      syncWeightPill(selectedWeight, true);
+      syncSwatchPill(
+        SWATCH_FILTER_OPTIONS.findIndex((o) => o.id === swatchFilter),
+        true
+      );
       syncSegPill(DENSITY_OPTIONS.indexOf(density), true);
       motionTrackRefs.current.forEach((track) => {
         if (track) {
@@ -260,12 +344,26 @@ export function DesignSystemSection({
     window.addEventListener("resize", onResize);
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
-        syncFontPill(activeFontIdx, true);
+        syncFontPill(selectedFontIdx, true);
+        syncWeightPill(selectedWeight, true);
+        syncSwatchPill(
+          SWATCH_FILTER_OPTIONS.findIndex((o) => o.id === swatchFilter),
+          true
+        );
         syncSegPill(DENSITY_OPTIONS.indexOf(density), true);
       });
     }
     return () => window.removeEventListener("resize", onResize);
-  }, [activeFontIdx, density, syncFontPill, syncSegPill]);
+  }, [
+    selectedFontIdx,
+    selectedWeight,
+    swatchFilter,
+    density,
+    syncFontPill,
+    syncWeightPill,
+    syncSwatchPill,
+    syncSegPill,
+  ]);
 
   // Verify real loaded font face
   React.useEffect(() => {
@@ -288,31 +386,73 @@ export function DesignSystemSection({
     document.fonts?.ready?.then(checkFace);
   }, [activeFont, fontWeight]);
 
-  // Real browser telemetry (clock, rolling rAF FPS, domInteractive, viewport x DPR)
+  // Real browser telemetry — unified single visibility-aware rAF loop (zero background CPU drain)
   React.useEffect(() => {
-    const updateClock = () => {
-      const now = new Date();
-      setLiveClock(
-        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}.${String(Math.floor(now.getMilliseconds() / 10)).padStart(2, "0")}`
-      );
-    };
-    updateClock();
-    const clockId = setInterval(updateClock, 90);
-
-    let rafId = 0;
+    let rafId: number | null = null;
+    let isInViewport = true;
     let frames = 0;
-    let startTs = performance.now();
-    const measureFps = (ts: number) => {
+    let fpsStartTs = performance.now();
+    let lastClockTs = 0;
+
+    const formatClock = () => {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}.${String(Math.floor(now.getMilliseconds() / 10)).padStart(2, "0")}`;
+    };
+
+    const tick = (ts: number) => {
+      if (document.hidden || !isInViewport) {
+        rafId = null;
+        return;
+      }
+      if (ts - lastClockTs >= 100) {
+        setLiveClock(formatClock());
+        lastClockTs = ts;
+      }
       frames += 1;
-      const elapsed = ts - startTs;
+      const elapsed = ts - fpsStartTs;
       if (elapsed >= 500) {
         setLiveFps(`${Math.round((frames * 1000) / elapsed)} FPS`);
         frames = 0;
-        startTs = ts;
+        fpsStartTs = ts;
       }
-      rafId = requestAnimationFrame(measureFps);
+      rafId = requestAnimationFrame(tick);
     };
-    rafId = requestAnimationFrame(measureFps);
+
+    const startLoop = () => {
+      if (rafId !== null || document.hidden || !isInViewport) return;
+      frames = 0;
+      fpsStartTs = performance.now();
+      lastClockTs = 0;
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    let io: IntersectionObserver | null = null;
+    if ("IntersectionObserver" in window && specimenRef.current) {
+      io = new IntersectionObserver(
+        (entries) => {
+          isInViewport = entries[0]?.isIntersecting ?? false;
+          if (isInViewport) startLoop();
+          else stopLoop();
+        },
+        { rootMargin: "120px 0px" }
+      );
+      io.observe(specimenRef.current);
+    } else {
+      startLoop();
+    }
 
     const navRaf = requestAnimationFrame(() => {
       const navEntries = performance.getEntriesByType(
@@ -328,11 +468,12 @@ export function DesignSystemSection({
       setLiveViewport(`${window.innerWidth}×${window.innerHeight} @${dpr}x`);
     };
     const vpRaf = requestAnimationFrame(updateViewport);
-    window.addEventListener("resize", updateViewport);
+    window.addEventListener("resize", updateViewport, { passive: true });
 
     return () => {
-      clearInterval(clockId);
-      cancelAnimationFrame(rafId);
+      stopLoop();
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       cancelAnimationFrame(navRaf);
       cancelAnimationFrame(vpRaf);
       window.removeEventListener("resize", updateViewport);
@@ -370,9 +511,10 @@ export function DesignSystemSection({
   };
 
   const handleFontSwitch = (nextIdx: number) => {
-    if (nextIdx === activeFontIdx) return;
-    const dir = nextIdx < activeFontIdx ? "prev" : "next";
-    syncFontPill(nextIdx, false);
+    if (nextIdx === selectedFontIdx) return;
+    const dir = nextIdx < selectedFontIdx ? "prev" : "next";
+    setSelectedFontIdx(nextIdx);
+    requestAnimationFrame(() => syncFontPill(nextIdx, false));
     if (fontSwitchTimerRef.current) clearTimeout(fontSwitchTimerRef.current);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
@@ -383,13 +525,21 @@ export function DesignSystemSection({
     fontSwitchTimerRef.current = setTimeout(() => {
       setActiveFontIdx(nextIdx);
       requestAnimationFrame(() => setFontBlurDir(null));
-    }, 155);
+    }, 140);
   };
 
   const handleWeightSwitch = (w: number) => {
-    if (w === fontWeight) return;
+    if (w === selectedWeight) return;
+    setSelectedWeight(w);
+    requestAnimationFrame(() => syncWeightPill(w, false));
+    if (weightSwitchTimerRef.current) clearTimeout(weightSwitchTimerRef.current);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      setFontWeight(w);
+      return;
+    }
     setWeightMorphing(true);
-    setTimeout(() => {
+    weightSwitchTimerRef.current = setTimeout(() => {
       setFontWeight(w);
       setWeightMorphing(false);
     }, 95);
@@ -398,6 +548,8 @@ export function DesignSystemSection({
   const handleResetType = () => {
     setResetSpinning(true);
     setTimeout(() => setResetSpinning(false), 360);
+    setSelectedWeight(700);
+    requestAnimationFrame(() => syncWeightPill(700, false));
     setFontWeight(700);
     setFontSize(38);
     setTracking(-3);
@@ -412,8 +564,10 @@ export function DesignSystemSection({
         unique: true,
       });
     } else if (step === 1) {
-      showToast("Frosted-glass stacking deck active", "default", {
-        description: "Hover the deck to expand & pause auto-dismiss.",
+      showToast("Stacking toast deck active", "default", {
+        description: isTouch
+          ? "Tap a stacked card to expand notifications."
+          : "Hover the deck to expand & pause auto-dismiss.",
         unique: true,
       });
     } else if (step === 2) {
@@ -426,7 +580,9 @@ export function DesignSystemSection({
       });
     } else {
       showToast("Rate limit threshold reached", "error", {
-        description: "Persistent alert — dismiss manually or click Clear all.",
+        description: isTouch
+          ? "Persistent alert — dismiss manually or tap Clear all."
+          : "Persistent alert — dismiss manually or click Clear all.",
         persistent: true,
         unique: true,
       });
@@ -438,44 +594,142 @@ export function DesignSystemSection({
     setTimeout(() => {
       setIsArabic((v) => !v);
       setRtlMorphing(false);
-    }, 115);
+    }, 105);
+  };
+
+  const handleOptimisticToggle = () => {
+    if (isPendingSave) return;
+    const nextSaved = !savedServerState.saved;
+    const shouldFail = simulateFailure;
+    setOptimisticError(null);
+
+    startSaveTransition(async () => {
+      applyOptimisticSave(nextSaved);
+      await new Promise((resolve) => setTimeout(resolve, 650));
+
+      if (shouldFail) {
+        setOptimisticError("Server rejected mutation — UI automatically rolled back.");
+        showToast("Sync failed — rolled back cleanly", "error", {
+          key: "optimistic-rollback",
+          description: "React useOptimistic restored confirmed server state.",
+          persistent: false,
+          durationMs: 3600,
+        });
+        return;
+      }
+
+      setSavedServerState((prev) => ({
+        saved: nextSaved,
+        count: prev.count + (nextSaved ? 1 : -1),
+      }));
+      showToast(nextSaved ? "Saved to blueprint library" : "Removed from saved", "success", {
+        key: "optimistic-commit",
+      });
+    });
   };
 
   const checkedMiniCount = miniChecks.filter(Boolean).length;
 
+  const filteredSwatches = React.useMemo(
+    () =>
+      COLOR_SWATCHES.filter(
+        (sw) => swatchFilter === "all" || sw.category === swatchFilter
+      ),
+    [swatchFilter]
+  );
+
   return (
-    <section className="section reveal section-contain" id="section-4">
+    <section className="section reveal" id="section-4">
       <div className="section-head">
         <span className="section-num">Section 04</span>
         <h2 className="section-title">UI/UX Design System &amp; Visual Identity</h2>
         <p className="section-desc">
-          Every token below is live on this page. Click any swatch to copy its exact hex value,
+          Every token below is live on this page. {isTouch ? "Tap" : "Click"} any swatch to copy its exact hex value,
           switch Dark/Light mode or brand accents in the controls menu, test smooth geometric{" "}
           <code className="inline">Alexandria</code> Arabic rendering, and replay the GPU motion
           tracks.
         </p>
       </div>
 
-      <h3 className="subsection-title">Interactive Color Tokens (Click Swatch to Copy)</h3>
-      <div className="swatch-grid">
-        {COLOR_SWATCHES.map((sw) => {
-          const isCopied = copiedSwatch === sw.hex;
-          return (
+      <div className="swatch-toolbar">
+        <h3 className="subsection-title" style={{ margin: 0 }}>
+          Interactive Color Tokens
+        </h3>
+        <div className="tab-group" role="tablist" aria-label="Filter color tokens">
+          <span ref={swatchPillRef} className="sliding-pill" aria-hidden="true" />
+          {SWATCH_FILTER_OPTIONS.map((opt, idx) => (
             <button
-              key={sw.name}
+              key={opt.id}
+              ref={(el) => {
+                swatchFilterBtnRefs.current[idx] = el;
+              }}
               type="button"
-              className={cn("swatch-btn", isCopied && "is-copied")}
-              data-ink={sw.ink}
-              style={{ "--swatch-bg": sw.hex } as React.CSSProperties}
-              onClick={() => handleCopySwatch(sw.hex)}
+              role="tab"
+              aria-selected={swatchFilter === opt.id}
+              className={cn("tab-btn", swatchFilter === opt.id && "is-active")}
+              onClick={() => {
+                setSwatchFilter(opt.id);
+                syncSwatchPill(idx, false);
+              }}
             >
-              <span className="swatch-name">{sw.name}</span>
-              <span className="swatch-hex-wrap">
-                <span className="swatch-hex">{isCopied ? "Copied" : sw.hex}</span>
-              </span>
+              {opt.label}
             </button>
-          );
-        })}
+          ))}
+        </div>
+      </div>
+
+      <div className="swatch-stage">
+        <m.div
+          layout
+          transition={{ layout: { duration: 0.46, ease: [0.22, 1, 0.36, 1] } }}
+          className="swatch-grid"
+          data-count={filteredSwatches.length}
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            {filteredSwatches.map((sw) => {
+              const isCopied = copiedSwatch === sw.hex;
+              return (
+                <m.button
+                  key={sw.name}
+                  layout
+                  type="button"
+                  initial={{ opacity: 0, filter: "blur(8px)", scale: 0.96 }}
+                  animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
+                  exit={{
+                    opacity: 0,
+                    filter: "blur(8px)",
+                    scale: 0.96,
+                    transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+                  }}
+                  transition={{
+                    layout: { duration: 0.46, ease: [0.22, 1, 0.36, 1] },
+                    opacity: { duration: 0.32, ease: [0.22, 1, 0.36, 1] },
+                    filter: { duration: 0.32, ease: [0.22, 1, 0.36, 1] },
+                    scale: { duration: 0.32, ease: [0.22, 1, 0.36, 1] },
+                  }}
+                  className={cn("swatch-btn", isCopied && "is-copied")}
+                  data-ink={sw.ink}
+                  style={{ "--swatch-bg": sw.hex } as React.CSSProperties}
+                  onClick={() => handleCopySwatch(sw.hex)}
+                >
+                  <m.span layout="position" className="swatch-inner">
+                    <span className="swatch-top">
+                      <span className="swatch-name">{sw.name}</span>
+                      <span className="swatch-var">{sw.token}</span>
+                    </span>
+                    <span className="swatch-hex-wrap">
+                      <span className="swatch-hex">{sw.hex}</span>
+                    </span>
+                    <span className="swatch-copied-overlay" aria-hidden={!isCopied}>
+                      <TickIcon className="hi-sm" />
+                      <span>Copied</span>
+                    </span>
+                  </m.span>
+                </m.button>
+              );
+            })}
+          </AnimatePresence>
+        </m.div>
       </div>
 
       <Collapsible
@@ -503,7 +757,7 @@ export function DesignSystemSection({
               fontBtnRefs.current[idx] = el;
             }}
             type="button"
-            className={cn("tab-btn", idx === activeFontIdx && "is-active")}
+            className={cn("tab-btn", idx === selectedFontIdx && "is-active")}
             onClick={() => handleFontSwitch(idx)}
           >
             {f.label}
@@ -511,13 +765,15 @@ export function DesignSystemSection({
         ))}
       </div>
 
-      <div className="specimen-area" id="specimenArea" data-specimen-font={activeFont.id}>
+      <div ref={specimenRef} className="specimen-area" id="specimenArea" data-specimen-font={activeFont.id}>
         <div className="specimen-meta">
           <span>
             Active font: {activeFont.label} · {activeWeightMeta.label}
           </span>
           <span className="specimen-meta-right">
-            <span className="specimen-edit-hint">Click text to edit</span>
+            <span className="specimen-edit-hint">
+              {isTouch ? "Tap text to edit" : "Click text to edit"}
+            </span>
             <span className={cn("ui-badge", fontLoaded ? "ui-badge-success" : "ui-badge-warning")}>
               {fontLoaded ? `Loaded · ${activeFont.label}` : `Loading · ${activeFont.label}`}
             </span>
@@ -541,11 +797,20 @@ export function DesignSystemSection({
             contentEditable
             suppressContentEditableWarning
             spellCheck={false}
+            dir="auto"
             aria-label="Editable display headline"
+            onInput={(e) => {
+              const text = e.currentTarget.textContent ?? "";
+              setDisplayHasArabic(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(text));
+            }}
             style={{
               fontWeight,
               fontSize: `clamp(1.25rem, ${fontSize}px, ${fontSize}px)`,
-              letterSpacing: `${(tracking / 100).toFixed(2)}em`,
+              letterSpacing: displayHasArabic ? "0" : `${(tracking / 100).toFixed(2)}em`,
+              fontFeatureSettings: displayHasArabic ? "normal" : undefined,
+              fontVariantLigatures: displayHasArabic
+                ? "contextual common-ligatures"
+                : undefined,
             }}
           >
             Engineered for precision, speed, and zero visual noise.
@@ -559,7 +824,7 @@ export function DesignSystemSection({
           </p>
           <p
             className={cn(
-              "specimen-ar-line font-arabic specimen-editable specimen-weight-blur",
+              "specimen-ar-line specimen-editable specimen-weight-blur",
               weightMorphing && "is-blur-morph"
             )}
             contentEditable
@@ -568,7 +833,7 @@ export function DesignSystemSection({
             dir="rtl"
             lang="ar"
             aria-label="Editable Arabic specimen"
-            style={{ fontWeight: Math.min(700, Math.max(300, fontWeight)) }}
+            style={{ fontWeight }}
           >
             تصميم هندسي ناعم، متوازن، وخالٍ تماماً من التعقيد البصري.
           </p>
@@ -576,13 +841,17 @@ export function DesignSystemSection({
 
         <div className="type-playground" aria-label="Interactive typography playground">
           <div className="weight-strip" role="radiogroup" aria-label="Select specimen font weight">
+            <span ref={weightPillRef} className="sliding-pill" aria-hidden="true" />
             {WEIGHT_OPTIONS.map((w) => (
               <button
                 key={w.weight}
+                ref={(el) => {
+                  weightBtnRefs.current[w.weight] = el;
+                }}
                 type="button"
                 role="radio"
-                aria-checked={fontWeight === w.weight}
-                className={cn("weight-btn", fontWeight === w.weight && "is-active")}
+                aria-checked={selectedWeight === w.weight}
+                className={cn("weight-btn", selectedWeight === w.weight && "is-active")}
                 style={{ fontWeight: w.weight }}
                 onClick={() => handleWeightSwitch(w.weight)}
               >
@@ -600,7 +869,9 @@ export function DesignSystemSection({
                 onChange={setFontSize}
                 ariaLabel="Specimen font size"
               />
-              <span className="type-control-val tabular-nums">{fontSize}px</span>
+              <span className="type-control-val tabular-nums">
+                <MorphNumber value={`${fontSize}px`} numericValue={fontSize} />
+              </span>
             </div>
             <div className="type-control-item">
               <span className="type-control-label">Tracking</span>
@@ -612,13 +883,13 @@ export function DesignSystemSection({
                 ariaLabel="Specimen letter spacing"
               />
               <span className="type-control-val tabular-nums">
-                {(tracking / 100).toFixed(2)}em
+                <MorphNumber value={`${(tracking / 100).toFixed(2)}em`} numericValue={tracking} />
               </span>
             </div>
             <button
               type="button"
               className="btn btn-icon"
-              data-tooltip="Reset typography"
+              data-tooltip={isTouch ? undefined : "Reset typography"}
               aria-label="Reset typography playground"
               onClick={handleResetType}
             >
@@ -629,20 +900,24 @@ export function DesignSystemSection({
 
         <div className="telemetry-strip">
           <div>
-            <small>Live Clock (new Date)</small>
-            <span>{liveClock}</span>
+            <small>Live Clock</small>
+            <span className="telemetry-val">{liveClock}</span>
           </div>
           <div>
-            <small>Live FPS (rAF)</small>
-            <span>{liveFps}</span>
+            <small>Live FPS</small>
+            <span className="telemetry-val">{liveFps}</span>
           </div>
           <div>
             <small>DOM Interactive</small>
-            <span>{domInteractive}</span>
+            <span className="telemetry-val">{domInteractive}</span>
           </div>
           <div>
             <small>Live Viewport</small>
-            <span>{liveViewport}</span>
+            <span className="telemetry-val">
+              {liveViewport === "—"
+                ? "—"
+                : `${liveViewport.split(" ")[0]} · ${device === "phone" ? "Phone" : device === "tablet" ? "Tablet" : "Desktop"}`}
+            </span>
           </div>
         </div>
       </div>
@@ -650,8 +925,12 @@ export function DesignSystemSection({
       <CodePanel tabs={FONT_TABS} />
 
       <h3 className="subsection-title">
-        Iconography (<code className="inline">@hugeicons/react</code> ·{" "}
-        <code className="inline">strokeWidth={"{1.8}"}</code>)
+        <span>Iconography</span>
+        <span className="subsection-meta">
+          <code className="inline">@hugeicons/react</code>
+          <span aria-hidden="true">·</span>
+          <code className="inline">strokeWidth={"{1.8}"}</code>
+        </span>
       </h3>
       <div className="icon-grid">
         {ICON_GALLERY.map(({ name, Icon }) => (
@@ -763,7 +1042,8 @@ export function DesignSystemSection({
           <div className="primitive-head">
             <h4 className="primitive-title">Checkbox, Checklist &amp; Switch</h4>
             <span className="ui-badge tabular-nums">
-              {checkedMiniCount} / {miniChecks.length} selected
+              <MorphNumber value={checkedMiniCount} numericValue={checkedMiniCount} /> /{" "}
+              <MorphNumber value={miniChecks.length} /> selected
             </span>
           </div>
           <div className="mini-checklist">
@@ -799,15 +1079,18 @@ export function DesignSystemSection({
                 Magnetic Buttons (Optional)
               </strong>
               <span style={{ fontSize: "0.74rem", color: "var(--text-secondary)" }}>
-                Pointer pull on mouse hover only
+                {isTouch
+                  ? "Auto-disabled on touch devices (desktop mouse only)"
+                  : "Pointer pull on mouse hover only"}
               </span>
             </div>
             <button
               type="button"
               className="ui-switch"
               role="switch"
-              aria-checked={magneticEnabled}
+              aria-checked={!isTouch && magneticEnabled}
               aria-label="Toggle optional magnetic buttons"
+              disabled={isTouch}
               onClick={() => {
                 const next = !magneticEnabled;
                 setMagneticEnabled(next);
@@ -825,8 +1108,15 @@ export function DesignSystemSection({
         <div className="primitive-card">
           <div className="primitive-head">
             <h4 className="primitive-title">Magnetic Buttons &amp; Slider</h4>
-            <span className={cn("ui-badge", magneticEnabled && "ui-badge-success")}>
-              {magneticEnabled ? "ON" : "OFF"} · {magneticStrength}px
+            <span className={cn("ui-badge", !isTouch && magneticEnabled && "ui-badge-success")}>
+              {isTouch ? (
+                "Touch · N/A"
+              ) : (
+                <>
+                  {magneticEnabled ? "ON" : "OFF"} ·{" "}
+                  <MorphNumber value={`${magneticStrength}px`} numericValue={magneticStrength} />
+                </>
+              )}
             </span>
           </div>
           <p className="primitive-sub">
@@ -834,22 +1124,22 @@ export function DesignSystemSection({
             on touch &amp; reduced motion.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "0.55rem", alignItems: "center" }}>
-            <Magnetic strength={magneticStrength} disabled={!magneticEnabled}>
+            <Magnetic strength={magneticStrength} disabled={isTouch || !magneticEnabled}>
               <button type="button" className="btn btn-accent">
                 Primary
               </button>
             </Magnetic>
-            <Magnetic strength={magneticStrength} disabled={!magneticEnabled}>
+            <Magnetic strength={magneticStrength} disabled={isTouch || !magneticEnabled}>
               <button type="button" className="btn">
                 Secondary
               </button>
             </Magnetic>
-            <Magnetic strength={magneticStrength} disabled={!magneticEnabled}>
+            <Magnetic strength={magneticStrength} disabled={isTouch || !magneticEnabled}>
               <button type="button" className="btn btn-ghost">
                 Ghost
               </button>
             </Magnetic>
-            <Magnetic strength={magneticStrength} disabled={!magneticEnabled}>
+            <Magnetic strength={magneticStrength} disabled={isTouch || !magneticEnabled}>
               <button type="button" className="btn btn-danger">
                 Danger
               </button>
@@ -862,7 +1152,7 @@ export function DesignSystemSection({
                 className="tabular-nums"
                 style={{ fontFamily: "var(--font-mono)", color: "var(--foreground)" }}
               >
-                {magneticStrength} px
+                <MorphNumber value={magneticStrength} numericValue={magneticStrength} /> px
               </span>
             </div>
             <div className="ui-slider-row">
@@ -876,7 +1166,7 @@ export function DesignSystemSection({
               <button
                 type="button"
                 className="btn btn-icon"
-                data-tooltip="Reset to 6px"
+                data-tooltip={isTouch ? undefined : "Reset to 6px"}
                 aria-label="Reset magnetic strength"
                 onClick={() => {
                   setMagneticStrength(6);
@@ -917,17 +1207,38 @@ export function DesignSystemSection({
               >
                 <RemoveIcon className="hi-sm" />
               </button>
-              <input
-                type="number"
-                value={quantity}
-                min={0}
-                max={100}
-                aria-label="Quantity"
-                onChange={(e) => {
-                  const val = parseInt(e.target.value, 10);
-                  if (!Number.isNaN(val)) setQuantity(Math.min(100, Math.max(0, val)));
-                }}
-              />
+              <div className="stepper-field" onClick={() => setEditingQty(true)}>
+                {editingQty ? (
+                  <input
+                    type="number"
+                    value={quantity}
+                    min={0}
+                    max={100}
+                    autoFocus
+                    aria-label="Quantity"
+                    onBlur={() => setEditingQty(false)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === "Escape") {
+                        setEditingQty(false);
+                      }
+                    }}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value, 10);
+                      if (!Number.isNaN(val)) setQuantity(Math.min(100, Math.max(0, val)));
+                    }}
+                  />
+                ) : (
+                  <span
+                    className="stepper-display tabular-nums"
+                    role="textbox"
+                    tabIndex={0}
+                    aria-label="Quantity"
+                    onFocus={() => setEditingQty(true)}
+                  >
+                    <MorphNumber value={quantity} numericValue={quantity} />
+                  </span>
+                )}
+              </div>
               <button
                 type="button"
                 aria-label="Increase value"
@@ -978,8 +1289,15 @@ export function DesignSystemSection({
               type="button"
               className="btn btn-icon"
               aria-label="Overlay accessibility info"
-              data-tooltip="No nested backdrop-filter on scrims"
+              data-tooltip={isTouch ? undefined : "Solid matte surfaces with clean scrim tint"}
               style={{ width: "28px", height: "28px" }}
+              onClick={() => {
+                if (isTouch) {
+                  showToast("Solid matte surfaces with clean scrim tint", "default", {
+                    key: "overlay-info",
+                  });
+                }
+              }}
             >
               <InfoIcon className="hi-sm" />
             </button>
@@ -1015,6 +1333,78 @@ export function DesignSystemSection({
             <span className="ui-badge ui-badge-warning">Warning</span>
             <span className="ui-badge ui-badge-danger">Danger</span>
           </div>
+        </div>
+
+        {/* Card 7: Optimistic UI (React 19 useOptimistic + Automatic Rollback) */}
+        <div className="primitive-card primitive-card-wide">
+          <div className="primitive-head">
+            <h4 className="primitive-title">Optimistic UI Mutation &amp; Rollback</h4>
+            <span className={cn("ui-badge", isPendingSave ? "ui-badge-warning" : "ui-badge-success")}>
+              <span
+                className={cn("optimistic-sync-dot", isPendingSave && "is-syncing")}
+                aria-hidden="true"
+              />
+              {isPendingSave ? "Syncing in background…" : "Confirmed"}
+            </span>
+          </div>
+          <p className="primitive-sub">
+            Powered by React <code className="inline">useOptimistic</code> +{" "}
+            <code className="inline">useTransition</code>: instant 0ms state update with duplicate-tap
+            guard and automatic rollback if the background request fails.
+          </p>
+          <div className="optimistic-layout">
+            <div className="optimistic-actions">
+              <button
+                type="button"
+                className={cn("btn", optimisticSave.saved && "btn-accent")}
+                disabled={isPendingSave}
+                aria-pressed={optimisticSave.saved}
+                onClick={handleOptimisticToggle}
+              >
+                <CheckCircleIcon className="hi-sm" />
+                <span>{optimisticSave.saved ? "Saved" : "Save Blueprint"}</span>
+                <span className="ui-badge tabular-nums">
+                  <MorphNumber value={optimisticSave.count} numericValue={optimisticSave.count} />
+                </span>
+              </button>
+              <span style={{ fontSize: "0.78rem", color: "var(--muted)" }}>
+                Confirmed server count:{" "}
+                <strong className="tabular-nums" style={{ color: "var(--foreground)" }}>
+                  <MorphNumber value={savedServerState.count} numericValue={savedServerState.count} />
+                </strong>
+              </span>
+            </div>
+
+            <div className="ui-switch-row">
+              <div>
+                <strong style={{ display: "block", fontSize: "0.82rem" }}>
+                  Simulate Network Failure
+                </strong>
+                <span style={{ fontSize: "0.73rem", color: "var(--text-secondary)" }}>
+                  Test clean automatic rollback after 650ms
+                </span>
+              </div>
+              <button
+                type="button"
+                className="ui-switch"
+                role="switch"
+                aria-checked={simulateFailure}
+                aria-label="Simulate network failure for optimistic rollback"
+                onClick={() => {
+                  setSimulateFailure((v) => !v);
+                  setOptimisticError(null);
+                }}
+              >
+                <span className="ui-switch-thumb" />
+              </button>
+            </div>
+          </div>
+          {optimisticError && (
+            <div className="optimistic-error-bar" role="alert">
+              <CancelIcon className="hi-sm" />
+              <span>{optimisticError}</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -1169,14 +1559,6 @@ export function DesignSystemSection({
           ))}
         </div>
       </div>
-
-      {/* Unused icon references check: PhoneIcon & ComputerGlyph used in Section 5 */}
-      <span className="sr-only" aria-hidden="true">
-        <PhoneIcon />
-        <ComputerGlyph />
-        <CheckCircleIcon />
-        <CancelIcon />
-      </span>
     </section>
   );
 }

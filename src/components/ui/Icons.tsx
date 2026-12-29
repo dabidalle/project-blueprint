@@ -12,9 +12,14 @@ import {
   CodeIcon,
   ComputerIcon,
   Copy01Icon,
+  DatabaseIcon,
   DashboardSquare01Icon,
   Download01Icon,
+  File01Icon,
+  FileCodeIcon,
   FilterHorizontalIcon,
+  Folder01Icon,
+  FolderOpenIcon,
   InformationCircleIcon,
   Layers01Icon,
   LockPasswordIcon,
@@ -94,3 +99,8 @@ export const InfoIcon = createHugeIcon(InformationCircleIcon, "InfoIcon");
 export const SlidersIcon = createHugeIcon(FilterHorizontalIcon, "SlidersIcon");
 export const MenuIcon = createHugeIcon(Menu01Icon, "MenuIcon");
 export const DownloadIcon = createHugeIcon(Download01Icon, "DownloadIcon");
+export const FolderIcon = createHugeIcon(Folder01Icon, "FolderIcon");
+export const FolderOpenGlyph = createHugeIcon(FolderOpenIcon, "FolderOpenGlyph");
+export const FileGlyph = createHugeIcon(File01Icon, "FileGlyph");
+export const FileCodeGlyph = createHugeIcon(FileCodeIcon, "FileCodeGlyph");
+export const DatabaseGlyph = createHugeIcon(DatabaseIcon, "DatabaseGlyph");
