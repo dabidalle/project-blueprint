@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Alexandria, Google_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
-import { GeistPixelGrid } from "geist/font/pixel";
 import { Providers } from "@/components/providers";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -118,7 +117,7 @@ export default function RootLayout({
     <html
       lang="en"
       dir="ltr"
-      className={`dark ${googleSans.variable} ${alexandria.variable} ${inter.variable} ${jetbrainsMono.variable} ${lineSeed.variable} ${GeistPixelGrid.variable}`}
+      className={`dark ${googleSans.variable} ${alexandria.variable} ${inter.variable} ${jetbrainsMono.variable} ${lineSeed.variable}`}
       data-accent="monochrome"
       suppressHydrationWarning
     >

@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/Icons";
 import { ACCENT_META, useTheme } from "@/components/providers";
 import { SACRED_RELICS, triggerSacredArchitectEvent } from "@/components/blueprint/EasterEggs";
-import { FooterMonument } from "@/components/layout/FooterMonument";
 import { MorphNumber } from "@/components/ui/MorphNumber";
 import { SacredGlyph } from "@/components/ui/SacredGlyphs";
 import { cn } from "@/lib/cn";
@@ -176,8 +175,21 @@ export function Footer({
           </div>
         </div>
 
-        {/* True edge-to-edge monumental Google Sans wordmark with desktop pixel-lens hover */}
-        <FooterMonument onBackToTop={handleBackToTop} />
+        {/* True edge-to-edge monumental Google Sans wordmark */}
+        <div className="footer-monument-wrap">
+          <a
+            href="#top"
+            className="footer-monument"
+            draggable={false}
+            aria-label="Back to top — Blueprint.md"
+            onClick={(e) => {
+              e.preventDefault();
+              handleBackToTop();
+            }}
+          >
+            Blueprint<span className="footer-monument-ext">.md</span>
+          </a>
+        </div>
 
         {/* Minimal bottom meta hairline */}
         <div className="container">
