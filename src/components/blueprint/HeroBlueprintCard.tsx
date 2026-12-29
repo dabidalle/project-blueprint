@@ -308,7 +308,20 @@ export function HeroBlueprintCard({
                 <div className="section-menu-accent-block">
                   <div className="hero-ctrl-row">
                     <span className="section-menu-appearance-label">Accent</span>
-                    <span className="section-menu-accent-name">{ACCENT_META[accent].label}</span>
+                    <span className="section-menu-accent-name-stage">
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        <m.span
+                          key={accent}
+                          className="section-menu-accent-name"
+                          initial={{ opacity: 0, y: 6, filter: "blur(4px)" }}
+                          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                          exit={{ opacity: 0, y: -6, filter: "blur(4px)" }}
+                          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                        >
+                          {ACCENT_META[accent].label}
+                        </m.span>
+                      </AnimatePresence>
+                    </span>
                   </div>
                   <div className="accent-picker" role="group" aria-label="Brand accent color">
                     {ACCENT_KEYS.map((key) => {

@@ -1234,7 +1234,7 @@ button, a {
 .section-menu-num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 0.68rem;
+  font-size: 0.76rem;
   font-weight: 500;
   color: var(--muted);
   transition: color 0.22s var(--ease-expo);
@@ -1246,10 +1246,10 @@ button, a {
 
 .section-menu-title {
   font-family: var(--font-google-sans), var(--app-font-sans);
-  font-size: clamp(1.12rem, 2.35vw, 1.95rem);
-  font-weight: 600;
-  letter-spacing: -0.032em;
-  line-height: 1.15;
+  font-size: clamp(1.7rem, 3.1vw, 2.65rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
 }
 
 /* Single minimal hairline utility bar below navigation */
@@ -1310,11 +1310,11 @@ button, a {
   flex: 1 1 auto;
   max-width: 240px;
   grid-template-columns: repeat(8, minmax(0, 1fr));
-  border-radius: var(--radius-full);
+  border-radius: 6px;
 }
 .section-menu-accent-inline .accent-chip {
-  height: 30px;
-  min-height: 30px;
+  height: 28px;
+  min-height: 28px;
 }
 @media (min-width: 640px) {
   .section-menu-accent-inline {
@@ -1323,7 +1323,7 @@ button, a {
   }
   .section-menu-accent-inline .accent-picker {
     flex: 0 0 auto;
-    width: 164px;
+    width: 176px;
     max-width: none;
   }
   .section-menu-accent-inline .accent-chip {
@@ -1332,11 +1332,21 @@ button, a {
   }
 }
 
+.section-menu-accent-name-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.2em;
+  overflow: hidden;
+  padding-block: 2px;
+}
+
 .section-menu-accent-name {
+  display: inline-block;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 500;
-  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--accent-ink);
   white-space: nowrap;
 }
 
