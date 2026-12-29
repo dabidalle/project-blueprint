@@ -398,27 +398,20 @@ html.light[data-accent="crimson"] {
 | **Agency / Editorial Display Sans** | `LINE Seed Sans` | `100`, `400`, `700`, `800`, `900` | `next/font/local` from `public/fonts/LINESeedSans_W_{Th,Rg,Bd,XBd,He}.woff2` (`--font-custom`, `display: "swap"`) |
 | **Clean Utility Sans** | `Inter` & `Plus Jakarta Sans` | `400`–`800` | `next/font/google` (`--font-sans` / `--font-display`) |
 | **Monospace / Telemetry / Counters** | `JetBrains Mono` | `400`, `500`, `600`, `700` | `next/font/google` (`--font-mono`) + always apply `font-variant-numeric: tabular-nums` |
-| **Arabic UI Font (Default — Soft Geometric)** | `Alexandria` | `300`, `400`, `500`, `600`, `700` | `next/font/google` (`subsets: ["arabic", "latin"]`, `--font-arabic`, `display: "swap"`) — smooth, soft, geometric curves pairing naturally with `Google Sans` |
+| **Arabic UI Font (Default)** | `Google Sans` | `400`, `500`, `600`, `700` | `next/font/google` (`subsets: ["latin", "arabic"]`, `--font-sans` & `--font-arabic`, `display: "block"`) — unified Latin & Arabic typography |
 
 *Arabic alternatives (optional):* `IBM Plex Sans Arabic`, `Readex Pro`.
 
 **Standard `next/font` Setup (`src/app/layout.tsx`):**
 ```tsx
-import { Google_Sans, Alexandria, JetBrains_Mono } from "next/font/google";
+import { Google_Sans, JetBrains_Mono } from "next/font/google";
 
 const googleSans = Google_Sans({
-  subsets: ["latin"],
+  subsets: ["latin", "arabic"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
-  display: "swap",
+  display: "block",
   adjustFontFallback: false,
-});
-
-const alexandria = Alexandria({
-  subsets: ["arabic", "latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-arabic",
-  display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -429,7 +422,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 ```
 
-- Always include `var(--font-arabic)` directly inside `--font-sans` AND set `input, textarea, select, button { font-family: inherit; }` so **every** Arabic glyph anywhere—including `[dir="auto"]` inputs and mixed EN/AR prose—renders in `Alexandria` instead of falling back to OS system fonts.
+- Always load `Google_Sans` with `subsets: ["latin", "arabic"]` AND set `input, textarea, select, button { font-family: inherit; }` so **every** Arabic glyph anywhere—including `[dir="auto"]` inputs and mixed EN/AR prose—renders in `Google Sans` instead of falling back to OS system fonts.
 - Display headings (Latin only): `letter-spacing: -0.02em` to `-0.05em`.
 - Always enable `-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;`.
 - Always apply `.tabular-nums` (`font-variant-numeric: tabular-nums`) to live counters, timestamps, prices, and metrics.
@@ -482,14 +475,14 @@ export const Sparkles = createHugeIcon(SparklesIcon);
 | Primitive | Purpose & Required Behavior |
 | --- | --- |
 | **`Button`** | Variants: `primary`, `secondary`, `ghost`, `danger`, `icon`. Minimum `44×44px` (`min-h-11 min-w-11`) touch target on mobile, tactile `active:scale-[0.97]`. |
-| **`Magnetic`** *(Optional / Opt-In)* | Subtle mouse-only pointer pull (`strength = 5–8px`, spring `{ stiffness: 320, damping: 20, mass: 0.45 }`). Auto-disabled on touch/coarse pointers and `prefers-reduced-motion`. Never force globally. |
+| **`Magnetic`** *(Site-Wide Delegated + Opt-In Wrapper)* | Enabled by default via `MagneticProvider` (`localStorage`-persisted toggle + strength slider, `6px` default) using independent CSS `translate` so it never collides with component `transform`. Deferred 2 `rAF`s post-mount to guarantee zero SSR hydration mismatch; auto-disabled on touch/coarse pointers and `prefers-reduced-motion`. |
 | **`Dropdown`** | Custom menu (`role="listbox"` / `aria-expanded`), portal-positioned with viewport collision flip, rotating `ArrowDown01Icon`, active `Tick01Icon`, keyboard nav (`ArrowUp`/`ArrowDown`/`Enter`/`Escape`), and rounded bottom sheet on mobile (`< 640px`). |
-| **`RadioGroup`** | Both **Segmented Pill** and **Card** variants (`role="radiogroup"`, roving `ArrowLeft`/`ArrowRight`/`ArrowUp`/`ArrowDown` keyboard nav). |
+| **`RadioGroup`** | Both **Segmented Pill** and **Card** variants (`role="radiogroup"`, roving arrow-key nav). Card radio uses an `18px` ring whose `inset` border thickens smoothly inward (`1.5px → 5.5px` over `0.38s var(--ease-expo)`) into a solid accent ring leaving a clean center (no checkbox ticks, no glow halos). |
 | **`Checkbox` & `Checklist`** | Accessible `role="checkbox"` with animated Hugeicons `Tick01Icon`, primary/secondary labels, disabled state, and group progress counter (`tabular-nums`). |
 | **`Switch`** | Tactile pill toggle (`role="switch"`, `aria-checked`, GPU `translate3d` thumb). |
 | **`Slider`** | Pointer-captured track (`role="slider"`, `setPointerCapture`, step snapping, `tabular-nums` readout, Hugeicons `Refresh04Icon` reset, `data-no-transition` during active drag). |
 | **`NumberStepper`** | Stripped native spinners, Hugeicons `Remove01Icon` / `Add01Icon`, min/max bounds, `tabular-nums` input. |
-| **`PasswordInput`** | Stripped Edge reveal icon (`::-ms-reveal`), Hugeicons `ViewIcon` / `ViewOffSlashIcon` toggle, `16px` mobile font-size. |
+| **`PasswordInput`** | Custom `src/components/ui/PasswordInput.tsx`: stripped Edge reveal icon (`::-ms-reveal`), Hugeicons `ViewIcon` / `ViewOffSlashIcon` blur swap, left-to-right per-character blur-decode cipher wave on reveal & reverse right-to-left blur-lock on hide, shared `--pw-fs` (`1rem` mobile / `0.88rem` desktop) to avoid iOS `16px` size jump, `1px` border offset, and `1ch` fixed-width glyph cells for zero horizontal shift. |
 | **`Drawer` / Bottom Sheet** | Slide-over panel on desktop (`max-w-md`), rounded-top bottom sheet on mobile (`rounded-t-3xl pb-[max(0.75rem,env(safe-area-inset-bottom))]`), `--scrim` tint (zero nested blur), `html.scroll-locked`, `Escape` close. |
 | **`Modal`** | Centered dialog (`rounded-[28px]`), `--scrim` tint (zero nested blur), `html.scroll-locked`, focus restore, `Escape` close. |
 | **`Toast`, `Skeleton`, `Tooltip` & `Badge`** | Hoverable stacking solid-matte toast deck positioned **top-right below the navbar** (never covers bottom CTAs, mobile bottom sheets, or menu footers; `3`-card downward peek stack, single `1px solid var(--border)` hairline with zero inset/double borders, hover-to-expand & pause auto-dismiss, `×N` deduplication, floating `Clear all` / alert counter pill, optional timed Undo bar with `scaleX` countdown, **zero toast spam on instant visual toggles** like theme or accent), GPU diagonal `.skeleton-shimmer` (`translate3d(-100%) → translate3d(100%)`), zero native browser `title=""` tooltips — use a minimal solid-matte floating tooltip pill (only on icon-only / unlabeled controls, `top`/`bottom` auto-flip, viewport clamp, clean fade/scale), and semantic status badges. |
@@ -729,7 +722,7 @@ Do not override breakpoints in legacy config files. Use Tailwind v4's standard s
 | `2xl` | `>= 1536px` (`96rem`) | Wide / ultrawide monitors | Canvas stays centered; never stretch text measure beyond `max-w-[65ch]` |
 
 ### 2. Fluid Typography Scale (`clamp()` + Actual Font Stack)
-Paired with **`Google Sans`** (App UI default), **`LINE Seed Sans`** (Editorial/Agency display), **`Alexandria`** (soft geometric Arabic everywhere), and **`JetBrains Mono`** (tabular numbers & telemetry).
+Paired with **`Google Sans`** (App UI default — Latin + Arabic), **`LINE Seed Sans`** (Editorial/Agency display), and **`JetBrains Mono`** (tabular numbers & telemetry).
 
 Drop these fluid tokens directly into `src/app/globals.css`:
 
@@ -956,7 +949,7 @@ Verify every page before shipping using DevTools Device Mode at all four target 
 ```js
 document.documentElement.scrollWidth <= window.innerWidth
 ```
-Also toggle `dir="rtl"` / Arabic locale once per page to verify logical utilities (`ps-`, `pe-`, `ms-`, `me-`, `start-`, `end-`) mirror correctly and `Alexandria` renders with unbroken ligatures.
+Also toggle `dir="rtl"` / Arabic locale once per page to verify logical utilities (`ps-`, `pe-`, `ms-`, `me-`, `start-`, `end-`) mirror correctly and `Google Sans` renders with unbroken ligatures.
 
 ---
 
@@ -1112,7 +1105,7 @@ Execute this checklist in order whenever scaffolding a new repository from this 
 2. **Configure strict TypeScript** — enable `"strict": true`, `"isolatedModules": true`, and `"@/*": ["./src/*"]`.
 3. **Establish folder architecture** — use `src/` App Router layout for Next.js. Never create `pages/` or `middleware.ts`.
 4. **Wire Tailwind v4 CSS-first design tokens** — configure `@import "tailwindcss";`, `@custom-variant dark`, `@theme inline`, pure `#000000` dark / `#FFFFFF` light tokens (plus the official `Brand Crimson (#dc2626)` secondary theme via `data-accent="crimson"` on branded builds), single hairline borders, solid elevation tokens, universal tap-highlight removal, and mobile input/scrollbar hygiene in `src/app/globals.css`. No `tailwind.config.js`.
-5. **Load fonts properly** — configure `Google_Sans` (or local `LINE Seed Sans` for brand/editorial sites) + `Alexandria` (soft geometric Arabic, wired inside `--font-sans` and `input/textarea` inheritance) + `JetBrains_Mono` in `src/app/layout.tsx`.
+5. **Load fonts properly** — configure `Google_Sans` (`subsets: ["latin", "arabic"]`, wired into `--font-sans` and `input/textarea` inheritance), local `LINE Seed Sans` for brand/editorial sites, and `JetBrains_Mono` in `src/app/layout.tsx`.
 6. **Set up Hugeicons wrapper** — install latest `@hugeicons/react` and `@hugeicons/core-free-icons`, create `createHugeIcon` in `src/components/ui/Icons.tsx`.
 7. **Mount root providers** — wrap app in `<LazyMotion features={domAnimation} strict>` + `<MotionConfig reducedMotion="user">` + atomic `ThemeProvider` (+ `LenisProvider` for editorial/portfolio sites, + `LocaleProvider` with Arabic ligature protection if bilingual).
 8. **Wire data & cache singletons** — add `import "server-only";` to `src/lib/prisma.ts` (`PrismaNeon` HMR-safe singleton) and `prisma.config.ts`; add Upstash Redis cache-aside (`withCache`) and HMAC-hashed rate limiter with dev fallback.
@@ -1486,3 +1479,34 @@ React.useEffect(() => {
   min-height: 0;
 }
 ```
+
+---
+
+### 6. Editorial Layout Chrome, Spring Curtain Reveals & Non-Blocking View Transitions
+
+#### Bare Transparent Floating Header & Page-Push Top-Reveal Menu
+- **Transparent Header:** `.site-header` uses `background: transparent; border-bottom: none; pointer-events: none;` (with `pointer-events: auto` on `.site-header-left` / `.site-header-right`) so the middle stays click-through with zero solid bar slicing the top of the page. On mobile scroll (`< 768px`, `.is-scrolled:not(.is-menu-open)`), compact frosted pills float behind only `.brand` and `.header-menu-btn` (`justify-content: center; gap: 0;`).
+- **Page-Push Top-Reveal Menu:** The minimal borderless Google Sans navigation (`01`–`07`, sibling hover dim `opacity: 0.32`, `1.5px` accent underline) + single hairline utility bar sits behind `.page-curtain` on `var(--surface-1)` (`z-index: 2` behind `.page-curtain`'s `z-index: 4`).
+- **Unified Critically-Damped Spring Engine:** Drive `.page-curtain`, `.footer-reveal` (locked in step at `z-index: 3` while open so opening at the footer never flashes or exposes empty backdrop), `.section-menu-sheet`, and `.page-curtain-scrim` from **one** `requestAnimationFrame` spring integrator (`stiffness: 420`, `damping: 42`, `mass: 1`):
+  - Zero CSS `transition` on `transform` for spring-driven elements (eliminates CSS/JS fights and release pauses).
+  - Sync `.section-menu-overlay` visibility directly to the spring's `isVisible` frame (never use a hardcoded CSS `visibility` delay).
+  - **Touch vs. Desktop:** Touch devices get a 1:1 interruptible drag-up handle with hybrid closer-edge (`50%` midpoint) + fast-flick (`> 400px/s`) snap and `onLostPointerCapture` safety; desktop mouse (`html[data-input="mouse"]`) hides the drag pill and closes directly on click-outside.
+  - **Never `scaleX` or `scale` `.page-curtain`:** Keep `.page-curtain` at 1:1 scale during translation (zero page-wide re-rasterization lag and zero vertical drift when scrolled deep).
+
+#### Full-Bleed Curtain-Reveal Footer & Symmetrical `24px` Sheet Edges
+- `body`, `.section-menu-overlay`, and `.footer-reveal` share one continuous `var(--surface-1)` canvas underneath `.page-curtain` (`var(--background)`).
+- As `--footer-p` progresses `0 → 1`, `.page-curtain` smoothly rounds its bottom corners (`0px → 24px`) with a whisper-thin `1px solid var(--border)` seam matching the top-reveal rounded edge.
+
+#### Non-Blocking View Transitions & Interruptible Tabs
+- Always set `pointer-events: none` on `::view-transition`, `::view-transition-group(root)`, `::view-transition-image-pair(root)`, `::view-transition-old(root)`, and `::view-transition-new(root)` so rapid theme/accent clicks pass straight through active circular waves without waiting.
+- Call `skipTransition()` synchronously before launching the next `startViewTransition` (with a `try/catch` `flushSync` fallback).
+- Use `AnimatePresence mode="popLayout"` (never `mode="wait"`) for interactive tab panes and blur-glide label swaps so rapid clicks never queue.
+
+#### Hero Performance, Watermarks & React 19 Hygiene
+- **Zero Display-Headline Blur on Mount:** Use pure GPU masked slide-up (`transform: translate3d(0, 100%, 0)` → `0` inside `overflow: hidden`) instead of animating `filter: blur()` on giant display text during hydration.
+- **Locked-Width Inline Copy Chips:** Stack default and copied labels in `display: inline-grid` (`grid-area: 1 / 1`) so clicking inline copy chips never shifts surrounding text or reflows lines.
+- **Scoped Watermarks (`z-index: -1`):** Always pair `.section { position: relative; isolation: isolate; }` with `.glyph-watermark { z-index: -1; pointer-events: none; }` positioned top-right so watermarks stay strictly behind cards/code blocks on mobile and desktop; trigger hover spotlight/sheen strictly on exact bounding-box hit-tests over the symbol itself.
+- **React 19 Rules Verified in Production:**
+  - Never trigger side effects (e.g. `showToast`) inside a `setState((prev) => ...)` updater—compute `next` first and fire side effects outside the updater.
+  - Never call `setState` synchronously inside `useEffect` (`react-hooks/set-state-in-effect`); use DOM refs for ephemeral animation classes.
+  - Defer global `document` pointer listeners that mutate DOM attributes/classes (like `MagneticProvider`) by 2 `rAF`s post-mount so they never cause SSR hydration mismatches.

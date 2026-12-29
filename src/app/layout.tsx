@@ -1,25 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Alexandria, Google_Sans, Inter, JetBrains_Mono } from "next/font/google";
+import { Google_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { Providers } from "@/components/providers";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const googleSans = Google_Sans({
-  subsets: ["latin"],
+  subsets: ["latin", "arabic"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-google-sans",
   display: "block",
   preload: true,
   adjustFontFallback: false,
   fallback: ["system-ui", "Segoe UI", "Arial", "sans-serif"],
-});
-
-const alexandria = Alexandria({
-  subsets: ["arabic", "latin"],
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
-  variable: "--font-alexandria",
-  display: "swap",
 });
 
 const inter = Inter({
@@ -117,7 +110,7 @@ export default function RootLayout({
     <html
       lang="en"
       dir="ltr"
-      className={`dark ${googleSans.variable} ${alexandria.variable} ${inter.variable} ${jetbrainsMono.variable} ${lineSeed.variable}`}
+      className={`dark ${googleSans.variable} ${inter.variable} ${jetbrainsMono.variable} ${lineSeed.variable}`}
       data-accent="monochrome"
       suppressHydrationWarning
     >

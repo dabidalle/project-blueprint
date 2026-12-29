@@ -13,7 +13,7 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --font-sans: var(--font-google-sans), var(--font-alexandria), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-google-sans), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -92,9 +92,9 @@
   --radius-bento: 28px;
   --radius-full: 9999px;
 
-  /* Fonts: Smooth geometric Alexandria paired seamlessly with Google Sans */
-  --font-arabic: var(--font-alexandria), system-ui, -apple-system, sans-serif;
-  --font-sans: var(--font-google-sans), var(--font-alexandria), var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Fonts: Google Sans (Latin + Arabic) paired with Inter & JetBrains Mono */
+  --font-arabic: var(--font-google-sans), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-google-sans), var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --app-font-sans: var(--font-sans);
   --app-font-arabic: var(--font-arabic);
@@ -295,10 +295,10 @@ html.light[data-accent="titanium"] {
 
 /* Specimen Font Switcher Override */
 .specimen-area[data-specimen-font="google-sans"] {
-  font-family: var(--font-google-sans), var(--font-alexandria), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-google-sans), system-ui, -apple-system, sans-serif;
 }
 .specimen-area[data-specimen-font="line-seed"] {
-  font-family: var(--font-line-seed), var(--font-alexandria), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-line-seed), var(--font-google-sans), system-ui, -apple-system, sans-serif;
   font-feature-settings: normal;
 }
 .specimen-area[data-specimen-font="line-seed"] :not(.font-arabic) {
@@ -380,14 +380,10 @@ html.light[data-accent="titanium"] {
   color: var(--accent-foreground);
 }
 .specimen-area[data-specimen-font="inter"] {
-  font-family: var(--font-inter), var(--font-alexandria), system-ui, -apple-system, sans-serif;
-}
-.specimen-area[data-specimen-font="alexandria"] {
-  font-family: var(--font-alexandria), system-ui, -apple-system, sans-serif;
-  letter-spacing: 0;
+  font-family: var(--font-inter), var(--font-google-sans), system-ui, -apple-system, sans-serif;
 }
 .specimen-area[data-specimen-font="jetbrains-mono"] {
-  font-family: var(--font-jetbrains-mono), var(--font-alexandria), ui-monospace, SFMono-Regular, monospace;
+  font-family: var(--font-jetbrains-mono), var(--font-google-sans), ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -517,7 +513,7 @@ body {
   line-height: 1.55;
 }
 
-/* Ensure form controls inherit Google Sans + Alexandria everywhere */
+/* Ensure form controls inherit Google Sans everywhere */
 input,
 textarea,
 select,
@@ -599,7 +595,7 @@ button, a {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Critical Arabic cursive ligature protection + smooth geometric Alexandria everywhere */
+/* Critical Arabic cursive ligature protection + Google Sans everywhere */
 [dir="rtl"],
 [lang="ar"],
 .font-arabic,
@@ -623,7 +619,7 @@ button, a {
 
 [dir="auto"] {
   unicode-bidi: plaintext;
-  font-family: var(--font-google-sans), var(--font-alexandria), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-google-sans), system-ui, -apple-system, sans-serif;
   font-feature-settings: normal;
   font-variant-ligatures: contextual common-ligatures;
 }

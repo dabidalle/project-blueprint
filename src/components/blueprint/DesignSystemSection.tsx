@@ -52,7 +52,7 @@ const SWATCH_FILTER_OPTIONS: Array<{ id: SwatchFilter; label: string }> = [
   { id: "brand", label: "Brand" },
 ];
 
-type SpecimenFont = "google-sans" | "line-seed" | "alexandria" | "inter" | "jetbrains-mono";
+type SpecimenFont = "google-sans" | "line-seed" | "inter" | "jetbrains-mono";
 
 const FONT_OPTIONS: Array<{
   id: SpecimenFont;
@@ -66,7 +66,7 @@ const FONT_OPTIONS: Array<{
     label: "Google Sans",
     check: '700 24px "Google Sans"',
     weights: [400, 700],
-    hasArabic: false,
+    hasArabic: true,
   },
   {
     id: "line-seed",
@@ -74,13 +74,6 @@ const FONT_OPTIONS: Array<{
     check: '700 24px "LINE Seed Sans"',
     weights: [100, 400, 700, 800, 900],
     hasArabic: false,
-  },
-  {
-    id: "alexandria",
-    label: "Alexandria (Arabic)",
-    check: '700 24px "Alexandria"',
-    weights: [100, 400, 700, 800, 900],
-    hasArabic: true,
   },
   {
     id: "inter",
@@ -920,7 +913,7 @@ export function DesignSystemSection({
         <p className="section-desc">
           Every token below is live on this page. {isTouch ? "Tap" : "Click"} any swatch to copy its exact hex value,
           switch Dark/Light mode or brand accents in the controls menu, test smooth geometric{" "}
-          <code className="inline">Alexandria</code> Arabic rendering, and replay the GPU motion
+          <code className="inline">Google Sans</code> Arabic rendering, and replay the GPU motion
           tracks.
         </p>
       </div>
@@ -1220,8 +1213,8 @@ export function DesignSystemSection({
             Display headings use tight tracking (<code className="inline">-0.02em</code> to{" "}
             <code className="inline">-0.05em</code>, Latin only) with antialiased smoothing. Brand
             &amp; agency sites load local <code className="inline">LINE Seed Sans</code>; all
-            Arabic glyphs everywhere inherit soft geometric{" "}
-            <code className="inline">Alexandria</code>.
+            Arabic glyphs everywhere inherit{" "}
+            <code className="inline">Google Sans</code>.
           </p>
           {activeFont.hasArabic ? (
             <p
@@ -1244,14 +1237,14 @@ export function DesignSystemSection({
               <span>
                 <strong className="specimen-ar-unsupported-font">{activeFont.label}</strong> does
                 not include Arabic glyphs — Arabic falls back to{" "}
-                <code className="inline">Alexandria</code>.
+                <code className="inline">Google Sans</code>.
               </span>
               <button
                 type="button"
                 className="specimen-ar-switch-btn"
-                onClick={() => handleFontSwitch(FONT_OPTIONS.findIndex((f) => f.id === "alexandria"))}
+                onClick={() => handleFontSwitch(FONT_OPTIONS.findIndex((f) => f.id === "google-sans"))}
               >
-                Preview Alexandria
+                Preview Google Sans
               </button>
             </div>
           )}
@@ -1816,7 +1809,7 @@ export function DesignSystemSection({
       <h3 className="subsection-title">
         Live Bilingual EN / AR &amp; Geometric Arabic{" "}
         <span className="inline-nowrap">
-          (<code className="inline">Alexandria</code>)
+          (<code className="inline">Google Sans</code>)
         </span>
       </h3>
       <div className="rtl-box">
@@ -1830,7 +1823,7 @@ export function DesignSystemSection({
           }}
         >
           <span className="card-text">
-            Uses smooth, soft, geometric <code className="inline">Alexandria</code> everywhere with{" "}
+            Uses <code className="inline">Google Sans</code> (Latin + Arabic) everywhere with{" "}
             <code className="inline">letter-spacing: 0 !important</code>.
           </span>
           <button type="button" className="btn btn-accent btn-sm" onClick={handleToggleRtl}>
@@ -1852,7 +1845,7 @@ export function DesignSystemSection({
           </h4>
           <p className="card-text">
             {isArabic
-              ? "يضمن خط Alexandria مع تعيين letter-spacing إلى 0 بقاء الحروف العربية متصلة وناعمة في جميع العناصر وحقول الإدخال مع عزل خصائص Latin OpenType تماماً."
+              ? "يضمن خط Google Sans مع تعيين letter-spacing إلى 0 بقاء الحروف العربية متصلة وناعمة في جميع العناصر وحقول الإدخال مع عزل خصائص Latin OpenType تماماً."
               : "Logical properties (ms-*, me-*, ps-*, pe-*) mirror effortlessly between English LTR and Arabic RTL while keeping Latin OpenType features strictly isolated."}
           </p>
         </div>

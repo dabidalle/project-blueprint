@@ -215,7 +215,7 @@ export function HeroBlueprintCard({
                   </div>
                   <div className="hero-spec-row">
                     <dt>Typefaces</dt>
-                    <dd>Google Sans · LINE Seed · Alexandria</dd>
+                    <dd>Google Sans · LINE Seed · JetBrains Mono</dd>
                   </div>
                 </dl>
               </m.div>

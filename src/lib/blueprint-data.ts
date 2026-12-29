@@ -312,21 +312,14 @@ export const FONT_TABS: CodeTab[] = [
   {
     id: "font-google",
     label: "Google Fonts",
-    code: `import { Google_Sans, Alexandria, JetBrains_Mono } from "next/font/google";
+    code: `import { Google_Sans, JetBrains_Mono } from "next/font/google";
 
 const googleSans = Google_Sans({
-  subsets: ["latin"],
+  subsets: ["latin", "arabic"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-google-sans",
-  display: "swap",
+  display: "block",
   adjustFontFallback: false,
-});
-
-const alexandria = Alexandria({
-  subsets: ["arabic", "latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-alexandria",
-  display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -570,7 +563,7 @@ export const PREFLIGHT_ITEMS = [
   {
     id: 5,
     title: "5. Load fonts properly",
-    desc: "Configure Google_Sans (and local LINE Seed Sans) + Alexandria (inside --font-sans & input inheritance) + JetBrains_Mono in layout.tsx.",
+    desc: "Configure Google_Sans (latin + arabic, wired into --font-sans & input inheritance), local LINE Seed Sans, and JetBrains_Mono in layout.tsx.",
   },
   {
     id: 6,
