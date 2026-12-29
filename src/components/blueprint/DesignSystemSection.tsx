@@ -59,26 +59,42 @@ const FONT_OPTIONS: Array<{
   label: string;
   check: string;
   weights: readonly number[];
+  hasArabic: boolean;
 }> = [
-  { id: "google-sans", label: "Google Sans", check: '700 24px "Google Sans"', weights: [400, 700] },
+  {
+    id: "google-sans",
+    label: "Google Sans",
+    check: '700 24px "Google Sans"',
+    weights: [400, 700],
+    hasArabic: false,
+  },
   {
     id: "line-seed",
     label: "LINE Seed Sans",
     check: '700 24px "LINE Seed Sans"',
     weights: [100, 400, 700, 800, 900],
+    hasArabic: false,
   },
   {
     id: "alexandria",
     label: "Alexandria (Arabic)",
     check: '700 24px "Alexandria"',
     weights: [100, 400, 700, 800, 900],
+    hasArabic: true,
   },
-  { id: "inter", label: "Inter", check: '700 24px "Inter"', weights: [100, 400, 700, 800, 900] },
+  {
+    id: "inter",
+    label: "Inter",
+    check: '700 24px "Inter"',
+    weights: [100, 400, 700, 800, 900],
+    hasArabic: false,
+  },
   {
     id: "jetbrains-mono",
     label: "JetBrains Mono",
     check: '700 24px "JetBrains Mono"',
     weights: [100, 400, 700, 800],
+    hasArabic: false,
   },
 ];
 
@@ -1207,21 +1223,38 @@ export function DesignSystemSection({
             Arabic glyphs everywhere inherit soft geometric{" "}
             <code className="inline">Alexandria</code>.
           </p>
-          <p
-            className={cn(
-              "specimen-ar-line specimen-editable specimen-weight-blur",
-              weightMorphing && "is-weight-morph"
-            )}
-            contentEditable
-            suppressContentEditableWarning
-            spellCheck={false}
-            dir="rtl"
-            lang="ar"
-            aria-label="Editable Arabic specimen"
-            style={{ fontWeight, color: specimenColor ?? undefined }}
-          >
-            تصميم هندسي ناعم، متوازن، وخالٍ تماماً من التعقيد البصري.
-          </p>
+          {activeFont.hasArabic ? (
+            <p
+              className={cn(
+                "specimen-ar-line specimen-editable specimen-weight-blur",
+                weightMorphing && "is-weight-morph"
+              )}
+              contentEditable
+              suppressContentEditableWarning
+              spellCheck={false}
+              dir="rtl"
+              lang="ar"
+              aria-label="Editable Arabic specimen"
+              style={{ fontWeight, color: specimenColor ?? undefined }}
+            >
+              تصميم هندسي ناعم، متوازن، وخالٍ تماماً من التعقيد البصري.
+            </p>
+          ) : (
+            <div className="specimen-ar-unsupported" role="note">
+              <span>
+                <strong className="specimen-ar-unsupported-font">{activeFont.label}</strong> does
+                not include Arabic glyphs — Arabic falls back to{" "}
+                <code className="inline">Alexandria</code>.
+              </span>
+              <button
+                type="button"
+                className="specimen-ar-switch-btn"
+                onClick={() => handleFontSwitch(FONT_OPTIONS.findIndex((f) => f.id === "alexandria"))}
+              >
+                Preview Alexandria
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="telemetry-strip">
