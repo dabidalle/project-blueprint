@@ -88,9 +88,9 @@ export const COLOR_SWATCHES: ColorSwatchItem[] = [
   { name: "Warning", token: "--warning", hex: "#facc15", ink: "dark", category: "semantic" },
   { name: "Danger", token: "--danger", hex: "#ff3b5c", ink: "light", category: "semantic" },
   { name: "Brand Crimson", token: "--accent", hex: "#dc2626", ink: "light", category: "brand" },
-  { name: "Scarab Gold", token: "--accent", hex: "#d4af37", ink: "dark", category: "brand" },
-  { name: "Electric Lime", token: "--accent", hex: "#D0FF00", ink: "dark", category: "brand" },
-  { name: "Brand Cobalt", token: "--accent", hex: "#1748e8", ink: "light", category: "brand" },
+  { name: "Champagne Gold", token: "--accent", hex: "#c9a24b", ink: "dark", category: "brand" },
+  { name: "Royal Emerald", token: "--accent", hex: "#10b981", ink: "dark", category: "brand" },
+  { name: "Sapphire Cobalt", token: "--accent", hex: "#2563eb", ink: "light", category: "brand" },
 ];
 
 export const SECTION1_TABS: CodeTab[] = [

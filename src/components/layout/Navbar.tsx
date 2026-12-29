@@ -51,7 +51,7 @@ function AccentPicker({
     if (instant) ring.classList.add("is-instant");
     ring.style.width = `${btn.offsetWidth}px`;
     ring.style.height = `${btn.offsetHeight}px`;
-    ring.style.transform = `translate3d(${btn.offsetLeft}px, 0, 0)`;
+    ring.style.transform = `translate3d(${btn.offsetLeft}px, ${btn.offsetTop}px, 0)`;
     ring.style.opacity = "1";
     if (instant) {
       void ring.offsetWidth;

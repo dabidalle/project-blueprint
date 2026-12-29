@@ -7,7 +7,15 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { TooltipPortal } from "@/components/ui/TooltipPortal";
 
 export type ThemeMode = "dark" | "light";
-export type AccentKey = "monochrome" | "crimson" | "gold" | "lime" | "cobalt";
+export type AccentKey =
+  | "monochrome"
+  | "crimson"
+  | "gold"
+  | "emerald"
+  | "cobalt"
+  | "amethyst"
+  | "copper"
+  | "titanium";
 export type DeviceType = "phone" | "tablet" | "desktop";
 export type InputModality = "touch" | "mouse";
 
@@ -134,16 +142,28 @@ export const ACCENT_META: Record<
     isSecondary: true,
   },
   gold: {
-    label: "Scarab Gold",
-    swatch: "#d4af37",
+    label: "Champagne Gold",
+    swatch: "#c9a24b",
   },
-  lime: {
-    label: "Electric Lime",
-    swatch: "#d0ff00",
+  emerald: {
+    label: "Royal Emerald",
+    swatch: "#10b981",
   },
   cobalt: {
-    label: "Brand Cobalt",
-    swatch: "#1748e8",
+    label: "Sapphire Cobalt",
+    swatch: "#2563eb",
+  },
+  amethyst: {
+    label: "Imperial Plum",
+    swatch: "#9333ea",
+  },
+  copper: {
+    label: "Burnt Copper",
+    swatch: "#d97745",
+  },
+  titanium: {
+    label: "Natural Titanium",
+    swatch: "#94a3b8",
   },
 };
 
@@ -151,8 +171,11 @@ export const ACCENT_KEYS: AccentKey[] = [
   "monochrome",
   "crimson",
   "gold",
-  "lime",
+  "emerald",
   "cobalt",
+  "amethyst",
+  "copper",
+  "titanium",
 ];
 
 interface ThemeContextValue {
