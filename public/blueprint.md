@@ -1506,6 +1506,7 @@ React.useEffect(() => {
 - **Zero Display-Headline Blur on Mount:** Use pure GPU masked slide-up (`transform: translate3d(0, 100%, 0)` → `0` inside `overflow: hidden`) instead of animating `filter: blur()` on giant display text during hydration.
 - **Locked-Width Inline Copy Chips:** Stack default and copied labels in `display: inline-grid` (`grid-area: 1 / 1`) so clicking inline copy chips never shifts surrounding text or reflows lines.
 - **Scoped Watermarks (`z-index: -1`):** Always pair `.section { position: relative; isolation: isolate; }` with `.glyph-watermark { z-index: -1; pointer-events: none; }` positioned top-right so watermarks stay strictly behind cards/code blocks on mobile and desktop; trigger hover spotlight/sheen strictly on exact bounding-box hit-tests over the symbol itself.
+- **Rounded-Cap Dividers & Rules:** Standalone horizontal/vertical dividers, section rules, and accent underlines use `height: 1.5px–2px` (or `width: 1.5px`) with `border-radius: var(--radius-full)` (via `::before` / `::after` or divider bars) instead of sharp square `border-top` / `border-bottom` butt ends.
 - **React 19 Rules Verified in Production:**
   - Never trigger side effects (e.g. `showToast`) inside a `setState((prev) => ...)` updater—compute `next` first and fire side effects outside the updater.
   - Never call `setState` synchronously inside `useEffect` (`react-hooks/set-state-in-effect`); use DOM refs for ephemeral animation classes.
