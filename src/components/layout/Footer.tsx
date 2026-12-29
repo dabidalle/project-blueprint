@@ -8,6 +8,7 @@ import {
   SunIcon,
 } from "@/components/ui/Icons";
 import { ACCENT_META, useTheme } from "@/components/providers";
+import { SACRED_RELICS, triggerSacredArchitectEvent } from "@/components/blueprint/EasterEggs";
 import { MorphNumber } from "@/components/ui/MorphNumber";
 import { cn } from "@/lib/cn";
 
@@ -39,6 +40,21 @@ export function Footer({
   const year = new Date().getFullYear();
   const isDark = theme === "dark";
   const accentInfo = ACCENT_META[accent];
+  const [relicStep, setRelicStep] = React.useState(0);
+
+  const handleRelicClick = (idx: number) => {
+    if (idx === relicStep) {
+      const next = relicStep + 1;
+      if (next === SACRED_RELICS.length) {
+        setRelicStep(0);
+        triggerSacredArchitectEvent();
+      } else {
+        setRelicStep(next);
+      }
+    } else {
+      setRelicStep(idx === 0 ? 1 : 0);
+    }
+  };
 
   // Smooth scroll-linked reveal progress (--footer-p: 0 -> 1) as the curtain lifts
   React.useEffect(() => {
@@ -85,6 +101,7 @@ export function Footer({
   return (
     <footer ref={footerRef} className="footer-reveal">
       <div className="footer-reveal-inner">
+        <span className="glyph-watermark glyph-watermark-footer" aria-hidden="true">𓂀</span>
         {/* Top minimal bar: nav + compact controls */}
         <div className="footer-top container">
           <nav className="footer-nav" aria-label="Footer sections">
@@ -164,6 +181,21 @@ export function Footer({
             </div>
 
             <div className="footer-meta-right">
+              <div className="footer-relics" aria-label="Hidden relics">
+                {SACRED_RELICS.map((r, idx) => (
+                  <button
+                    key={r.glyph}
+                    type="button"
+                    className={cn("footer-relic-btn", idx < relicStep && "is-lit")}
+                    title={r.name}
+                    aria-label={r.name}
+                    onClick={() => handleRelicClick(idx)}
+                  >
+                    {r.glyph}
+                  </button>
+                ))}
+              </div>
+              <span className="footer-meta-sep" aria-hidden="true">·</span>
               <a
                 href="/blueprint.md"
                 target="_blank"

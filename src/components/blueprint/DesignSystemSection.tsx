@@ -894,6 +894,7 @@ export function DesignSystemSection({
 
   return (
     <section className="section reveal" id="section-4">
+      <span className="glyph-watermark" aria-hidden="true">𓂀</span>
       <div className="section-head">
         <span className="section-num">Section 04</span>
         <h2 className="section-title">UI/UX Design System &amp; Visual Identity</h2>

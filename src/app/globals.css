@@ -6096,3 +6096,115 @@ html[data-input="touch"] .ui-tooltip {
 @media (prefers-reduced-motion: reduce) {
   .btn, .btn-icon, .header-menu-btn { translate: none !important; }
 }
+
+/* ==========================================================================
+   Monumental Hieroglyph Watermarks (𓂀 𓋹 𓆣 𓆃) & Easter Eggs
+   ========================================================================== */
+.section {
+  position: relative;
+}
+
+.glyph-watermark {
+  position: absolute;
+  top: clamp(1.5rem, 4vw, 3.25rem);
+  inset-inline-end: clamp(0.5rem, 3vw, 2.5rem);
+  font-size: clamp(6.5rem, 16vw, 13.5rem);
+  line-height: 1;
+  color: var(--foreground);
+  opacity: 0.045;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  z-index: 0;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.15) 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.15) 100%);
+  transition:
+    opacity 0.6s var(--ease-expo),
+    color 0.6s var(--ease-expo),
+    transform 0.6s var(--ease-expo);
+}
+.light .glyph-watermark {
+  opacity: 0.055;
+}
+.glyph-watermark-footer {
+  top: 50%;
+  inset-inline-end: clamp(1rem, 5vw, 4rem);
+  font-size: clamp(8rem, 20vw, 16rem);
+  transform: translate3d(0, -50%, 0);
+  opacity: 0.04;
+}
+
+/* Sacred Architect Mode (unlocked via 4 footer relics, 5x logo tap, or typing "kemet"/"pharaoh") */
+html[data-sacred="true"] .glyph-watermark {
+  color: var(--accent);
+  opacity: 0.15;
+}
+html[data-sacred="true"] .glyph-watermark-footer {
+  opacity: 0.12;
+}
+
+/* Interactive secret relics tucked in footer meta */
+.footer-relics {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.footer-relic-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1;
+  opacity: 0.45;
+  cursor: pointer;
+  transition:
+    opacity 0.22s var(--ease-expo),
+    color 0.22s var(--ease-expo),
+    transform 0.22s var(--ease-expo);
+}
+.footer-relic-btn:hover {
+  opacity: 0.95;
+  color: var(--foreground);
+  transform: translate3d(0, -1px, 0);
+}
+.footer-relic-btn.is-lit,
+html[data-sacred="true"] .footer-relic-btn {
+  opacity: 1;
+  color: var(--accent);
+}
+
+/* Architectural Drafting Grid / X-Ray Easter Egg (Konami code or typing "grid"/"xray") */
+.xray-grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--accent) 18%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--accent) 18%, transparent) 1px, transparent 1px),
+    linear-gradient(to right, color-mix(in srgb, var(--accent) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--accent) 7%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px, 64px 64px, 8px 8px, 8px 8px;
+  transition: opacity 0.34s var(--ease-expo), visibility 0s linear 0.34s;
+}
+html[data-xray="true"] .xray-grid-overlay {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.34s var(--ease-expo), visibility 0s linear 0s;
+}
+html[data-xray="true"] .section,
+html[data-xray="true"] .primitive-card,
+html[data-xray="true"] .hero-manifest,
+html[data-xray="true"] .hero-metric-cell {
+  outline: 1px dashed color-mix(in srgb, var(--accent) 36%, transparent);
+  outline-offset: -1px;
+}

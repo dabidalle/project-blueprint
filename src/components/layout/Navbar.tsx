@@ -19,6 +19,7 @@ import {
   useTheme,
 } from "@/components/providers";
 import { NAV_SECTIONS } from "@/lib/blueprint-data";
+import { triggerSacredArchitectEvent } from "@/components/blueprint/EasterEggs";
 import { cn } from "@/lib/cn";
 
 export interface NavbarProps {
@@ -80,6 +81,7 @@ export function Navbar({
   const { isDesktop, canHover } = useDevice();
   const [scrolled, setScrolled] = React.useState(false);
   const [launchingTop, setLaunchingTop] = React.useState(false);
+  const logoTapRef = React.useRef<{ count: number; lastTs: number }>({ count: 0, lastTs: 0 });
 
   const progressRef = React.useRef<HTMLDivElement>(null);
   const sheetRef = React.useRef<HTMLDivElement>(null);
@@ -469,6 +471,15 @@ export function Navbar({
               draggable={false}
               onClick={(e) => {
                 e.preventDefault();
+                const now = performance.now();
+                const tap = logoTapRef.current;
+                tap.count = now - tap.lastTs < 1400 ? tap.count + 1 : 1;
+                tap.lastTs = now;
+                if (tap.count >= 5) {
+                  tap.count = 0;
+                  triggerSacredArchitectEvent();
+                  return;
+                }
                 onNavigate("top", { fromCurtain: menuOpen });
               }}
             >
