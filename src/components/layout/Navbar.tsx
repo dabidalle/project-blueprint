@@ -144,6 +144,7 @@ export function Navbar({
     releaseVel: number;
     moved: boolean;
     curtainEl: HTMLElement | null;
+    footerEl: HTMLElement | null;
     sheetEl: HTMLElement | null;
     scrimEl: HTMLDivElement | null;
   }>({
@@ -162,6 +163,7 @@ export function Navbar({
     releaseVel: 0,
     moved: false,
     curtainEl: null,
+    footerEl: null,
     sheetEl: null,
     scrimEl: null,
   });
@@ -179,18 +181,25 @@ export function Navbar({
   const renderSpringFrame = React.useCallback((y: number, pushH: number, isArmed?: boolean) => {
     const s = springRef.current;
     const curtainEl = s.curtainEl ?? document.querySelector<HTMLElement>(".page-curtain");
+    const footerEl = s.footerEl ?? document.querySelector<HTMLElement>(".footer-reveal");
     const sheetEl = s.sheetEl ?? sheetRef.current;
     const scrimEl = s.scrimEl ?? scrimRef.current;
     s.curtainEl = curtainEl;
+    s.footerEl = footerEl;
     s.sheetEl = sheetEl;
     s.scrimEl = scrimEl;
 
     const progress = pushH > 0 ? Math.min(1, Math.max(0, y / pushH)) : 0;
     const isVisible = y > 0.5 || s.dragging;
+    const yTransform = isVisible ? `translate3d(0, ${y.toFixed(2)}px, 0)` : "";
 
     if (curtainEl) {
       curtainEl.classList.toggle("is-menu-active", isVisible);
-      curtainEl.style.setProperty("transform", isVisible ? `translate3d(0, ${y.toFixed(2)}px, 0)` : "");
+      curtainEl.style.setProperty("transform", yTransform);
+    }
+    if (footerEl) {
+      footerEl.classList.toggle("is-menu-active", isVisible);
+      footerEl.style.setProperty("transform", yTransform);
     }
     if (sheetEl) {
       const lift = (1 - progress) * -16;
@@ -352,6 +361,7 @@ export function Navbar({
     s.releaseVel = 0;
     s.moved = false;
     s.curtainEl = document.querySelector<HTMLElement>(".page-curtain");
+    s.footerEl = document.querySelector<HTMLElement>(".footer-reveal");
     s.sheetEl = sheetRef.current;
     s.scrimEl = e.currentTarget;
 
