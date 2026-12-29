@@ -528,17 +528,32 @@ function MagneticProvider({ children }: { children: React.ReactNode }) {
       current = null;
     };
 
-    document.addEventListener("pointermove", onMove, { passive: true });
-    document.documentElement.addEventListener("pointerleave", onLeave);
-    window.addEventListener("blur", onLeave);
-    window.addEventListener("scroll", onLeave, { passive: true });
+    let attached = false;
+    const attachListeners = () => {
+      attached = true;
+      document.addEventListener("pointermove", onMove, { passive: true });
+      document.documentElement.addEventListener("pointerleave", onLeave);
+      window.addEventListener("blur", onLeave);
+      window.addEventListener("scroll", onLeave, { passive: true });
+    };
+
+    // Wait until after hydration settles so pointermove never mutates unhydrated SSR nodes
+    let initRaf2 = 0;
+    const initRaf1 = requestAnimationFrame(() => {
+      initRaf2 = requestAnimationFrame(attachListeners);
+    });
+
     return () => {
+      cancelAnimationFrame(initRaf1);
+      if (initRaf2) cancelAnimationFrame(initRaf2);
       if (raf) cancelAnimationFrame(raf);
       release(current);
-      document.removeEventListener("pointermove", onMove);
-      document.documentElement.removeEventListener("pointerleave", onLeave);
-      window.removeEventListener("blur", onLeave);
-      window.removeEventListener("scroll", onLeave);
+      if (attached) {
+        document.removeEventListener("pointermove", onMove);
+        document.documentElement.removeEventListener("pointerleave", onLeave);
+        window.removeEventListener("blur", onLeave);
+        window.removeEventListener("scroll", onLeave);
+      }
     };
   }, [enabled, strength, isTouch]);
 
