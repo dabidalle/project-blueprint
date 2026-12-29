@@ -1335,7 +1335,7 @@ export function DesignSystemSection({
                   <span className="card-radio-top">
                     <strong className="card-radio-title">{opt.title}</strong>
                     <span className="card-radio-check" aria-hidden="true">
-                      <TickIcon className="hi-xs card-radio-tick" />
+                      <span className="card-radio-dot" />
                     </span>
                   </span>
                   <span className="card-radio-desc">{opt.desc}</span>
