@@ -180,8 +180,10 @@ export function ColorPicker({
     copyTimerRef.current = setTimeout(() => setCopied(false), 1600);
   };
 
+  const isDragging = draggingSv || draggingHue;
+
   return (
-    <div ref={rootRef} className="cp-root">
+    <div ref={rootRef} className={cn("cp-root", isDragging && "is-dragging")}>
       <button
         ref={triggerRef}
         type="button"

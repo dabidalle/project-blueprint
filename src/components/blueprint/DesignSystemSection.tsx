@@ -616,6 +616,27 @@ export function DesignSystemSection({
     };
   }, [ddOpen]);
 
+  const renderSwatchHex = (hex: string) => {
+    const chars = Array.from(hex);
+    const mid = (chars.length - 1) / 2;
+    return (
+      <span className="swatch-hex-track" aria-hidden="true">
+        <span className="swatch-hex-wrap">
+          <span className="swatch-hex">
+            {chars.map((ch, idx) => (
+              <span
+                key={`${idx}-${ch}`}
+                className="swatch-hex-char"
+                style={{ "--ci": idx - mid } as React.CSSProperties}
+              >
+                {ch}
+              </span>
+            ))}
+          </span>
+        </span>
+      </span>
+    );
+  };
   const handleCopySwatch = async (hex: string) => {
     try {
       await navigator.clipboard.writeText(hex);
@@ -859,9 +880,7 @@ export function DesignSystemSection({
             <span className="swatch-name">{sw.name}</span>
             <span className="swatch-var">{sw.token}</span>
           </span>
-          <span className="swatch-hex-wrap">
-            <span className="swatch-hex">{sw.hex}</span>
-          </span>
+          {renderSwatchHex(sw.hex)}
           <span className="swatch-copied-overlay" aria-hidden={!isCopied}>
             <TickIcon className="hi-sm" />
             <span>Copied</span>
@@ -968,9 +987,7 @@ export function DesignSystemSection({
                                 <span className="swatch-name">{sw.name}</span>
                                 <span className="swatch-var">{sw.token}</span>
                               </span>
-                              <span className="swatch-hex-wrap">
-                                <span className="swatch-hex">{sw.hex}</span>
-                              </span>
+                              {renderSwatchHex(sw.hex)}
                               <span
                                 className="swatch-copied-overlay"
                                 aria-hidden={copiedSwatch !== sw.hex}

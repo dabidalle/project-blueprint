@@ -1,4 +1,4 @@
-# PROJECT_BLUEPRINT.md
+# blueprint.md
 
 > **Canonical Engineering, Architecture & UI/UX Specification**
 > Synthesized from active repositories in `C:\Dev` (prioritizing latest standards).

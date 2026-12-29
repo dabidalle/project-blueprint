@@ -1,6 +1,6 @@
 # Blueprint.md (`project-blueprint`)
 
-Canonical Next.js App Router engineering standard, high-contrast minimalist design system, and interactive UI component playground built directly from [`PROJECT_BLUEPRINT.md`](./PROJECT_BLUEPRINT.md).
+Canonical Next.js App Router engineering standard, high-contrast minimalist design system, and interactive UI component playground built directly from [`blueprint.md`](./blueprint.md).
 
 ## Stack
 
@@ -26,6 +26,6 @@ pnpm lint       # ESLint check
 pnpm build      # Production build (Vercel-ready)
 ```
 
-## Using `PROJECT_BLUEPRINT.md`
+## Using `blueprint.md`
 
-Drop [`PROJECT_BLUEPRINT.md`](./PROJECT_BLUEPRINT.md) into the root of any new repository—or copy/download it directly from the deployed site at `/PROJECT_BLUEPRINT.md`.
+Drop [`blueprint.md`](./blueprint.md) into the root of any new repository—or copy/download it directly from the deployed site at `/blueprint.md`.

@@ -114,8 +114,8 @@ export function Footer({
               <span>{isDark ? "Light" : "Dark"}</span>
             </button>
             <a
-              href="/PROJECT_BLUEPRINT.md"
-              download="PROJECT_BLUEPRINT.md"
+              href="/blueprint.md"
+              download="blueprint.md"
               className="btn btn-sm"
             >
               <DownloadIcon className="hi-sm" />
@@ -165,12 +165,12 @@ export function Footer({
 
             <div className="footer-meta-right">
               <a
-                href="/PROJECT_BLUEPRINT.md"
+                href="/blueprint.md"
                 target="_blank"
                 rel="noreferrer"
                 className="footer-source-link"
               >
-                /PROJECT_BLUEPRINT.md
+                /blueprint.md
               </a>
               <span className="footer-meta-sep" aria-hidden="true">·</span>
               <span>© {year}</span>

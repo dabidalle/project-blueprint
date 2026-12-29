@@ -141,7 +141,7 @@ export function HeroBlueprintCard({
             type="button"
             className={cn("btn btn-sm", copiedKey === "raw-md" && "btn-copied")}
             onClick={() =>
-              onCopy("raw-md", rawBlueprintMd, "Copied full PROJECT_BLUEPRINT.md")
+              onCopy("raw-md", rawBlueprintMd, "Copied full blueprint.md")
             }
           >
             {copiedKey === "raw-md" ? (
@@ -157,10 +157,10 @@ export function HeroBlueprintCard({
             )}
           </button>
           <a
-            href="/PROJECT_BLUEPRINT.md"
-            download="PROJECT_BLUEPRINT.md"
+            href="/blueprint.md"
+            download="blueprint.md"
             className="btn btn-icon"
-            aria-label="Download PROJECT_BLUEPRINT.md"
+            aria-label="Download blueprint.md"
             data-tooltip={canHover ? "Download .md" : undefined}
           >
             <DownloadIcon className="hi-sm" />
@@ -193,7 +193,7 @@ export function HeroBlueprintCard({
                   <div className="hero-spec-row">
                     <dt>File</dt>
                     <dd className="font-mono tabular-nums">
-                      PROJECT_BLUEPRINT.md · <MorphNumber value={mdLines} /> lines
+                      blueprint.md · <MorphNumber value={mdLines} /> lines
                     </dd>
                   </div>
                   <div className="hero-spec-row">
@@ -233,7 +233,7 @@ export function HeroBlueprintCard({
               >
                 <p className="hero-qs-note">
                   Scaffold a fresh repo, drop{" "}
-                  <code className="inline">PROJECT_BLUEPRINT.md</code> into the root, and let your
+                  <code className="inline">blueprint.md</code> into the root, and let your
                   coding agent enforce every rule verbatim.
                 </p>
                 <div className="hero-qs-cmd">
@@ -260,8 +260,8 @@ export function HeroBlueprintCard({
                     )}
                   </button>
                   <a
-                    href="/PROJECT_BLUEPRINT.md"
-                    download="PROJECT_BLUEPRINT.md"
+                    href="/blueprint.md"
+                    download="blueprint.md"
                     className="btn btn-sm"
                   >
                     <DownloadIcon className="hi-sm" />

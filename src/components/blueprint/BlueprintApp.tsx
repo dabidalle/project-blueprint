@@ -651,13 +651,14 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
                   type="button"
                   className={cn("hero-inline-copy", copiedKey === "raw-md" && "is-copied")}
                   onClick={() =>
-                    handleCopyText("raw-md", rawBlueprintMd, "Copied full PROJECT_BLUEPRINT.md")
+                    handleCopyText("raw-md", rawBlueprintMd, "Copied full blueprint.md")
                   }
-                  title="Copy full PROJECT_BLUEPRINT.md"
+                  title="Copy full blueprint.md"
                 >
-                  <span className="hero-inline-copy-default">PROJECT_BLUEPRINT.md</span>
+                  <span className="hero-inline-copy-default">blueprint.md</span>
                   <span className="hero-inline-copy-copied" aria-hidden={copiedKey !== "raw-md"}>
-                    Copied .md
+                    <TickIcon className="hi-xs" />
+                    Copied
                   </span>
                 </button>{" "}
                 — Next.js App Router, Tailwind v4, real browser telemetry, zero boilerplate.
@@ -824,7 +825,7 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
             <span className="section-num">Section 01</span>
             <h2 className="section-title">Identity &amp; Engineering Mindset</h2>
             <p className="section-desc">
-              Drop <code className="inline code-wrap">PROJECT_BLUEPRINT.md</code> into any new
+              Drop <code className="inline code-wrap">blueprint.md</code> into any new
               repository so coding agents follow these exact conventions verbatim—zero
               re-explanation required.
             </p>
@@ -1276,7 +1277,7 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
             <p className="section-desc">
               Interactive checklist persisted in <code className="inline">localStorage</code>.
               Execute these steps in order whenever scaffolding a new repository from{" "}
-              <code className="inline code-wrap">PROJECT_BLUEPRINT.md</code>.
+              <code className="inline code-wrap">blueprint.md</code>.
             </p>
           </div>
 
