@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/Icons";
 import { CodePanel } from "@/components/ui/CodePanel";
 import { Collapsible } from "@/components/ui/Collapsible";
+import { ColorPicker } from "@/components/ui/ColorPicker";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { MorphNumber } from "@/components/ui/MorphNumber";
 import { useDevice } from "@/components/providers";
@@ -53,13 +54,47 @@ const SWATCH_FILTER_OPTIONS: Array<{ id: SwatchFilter; label: string }> = [
 
 type SpecimenFont = "google-sans" | "line-seed" | "alexandria" | "inter" | "jetbrains-mono";
 
-const FONT_OPTIONS: Array<{ id: SpecimenFont; label: string; check: string }> = [
-  { id: "google-sans", label: "Google Sans", check: '700 24px "Google Sans"' },
-  { id: "line-seed", label: "LINE Seed Sans", check: '700 24px "LINE Seed Sans"' },
-  { id: "alexandria", label: "Alexandria (Arabic)", check: '700 24px "Alexandria"' },
-  { id: "inter", label: "Inter", check: '700 24px "Inter"' },
-  { id: "jetbrains-mono", label: "JetBrains Mono", check: '700 24px "JetBrains Mono"' },
+const FONT_OPTIONS: Array<{
+  id: SpecimenFont;
+  label: string;
+  check: string;
+  weights: readonly number[];
+}> = [
+  { id: "google-sans", label: "Google Sans", check: '700 24px "Google Sans"', weights: [400, 700] },
+  {
+    id: "line-seed",
+    label: "LINE Seed Sans",
+    check: '700 24px "LINE Seed Sans"',
+    weights: [100, 400, 700, 800, 900],
+  },
+  {
+    id: "alexandria",
+    label: "Alexandria (Arabic)",
+    check: '700 24px "Alexandria"',
+    weights: [100, 400, 700, 800, 900],
+  },
+  { id: "inter", label: "Inter", check: '700 24px "Inter"', weights: [100, 400, 700, 800, 900] },
+  {
+    id: "jetbrains-mono",
+    label: "JetBrains Mono",
+    check: '700 24px "JetBrains Mono"',
+    weights: [100, 400, 700, 800],
+  },
 ];
+
+function nearestSupportedWeight(target: number, supported: readonly number[]): number {
+  if (supported.includes(target)) return target;
+  let best = supported[0];
+  let bestDiff = Math.abs(target - best);
+  for (const w of supported) {
+    const diff = Math.abs(target - w);
+    if (diff < bestDiff) {
+      best = w;
+      bestDiff = diff;
+    }
+  }
+  return best;
+}
 
 const WEIGHT_OPTIONS = [
   { weight: 100, label: "100 Thin" },
@@ -188,7 +223,7 @@ export function DesignSystemSection({
   onOpenDrawer,
 }: DesignSystemSectionProps) {
   const { showToast } = useToast();
-  const { device, isTouch } = useDevice();
+  const { device, isTouch, canHover } = useDevice();
 
   // Color swatch filter, expand & copy state
   const [swatchFilter, setSwatchFilter] = React.useState<SwatchFilter>("all");
@@ -212,6 +247,7 @@ export function DesignSystemSection({
   const [weightMorphing, setWeightMorphing] = React.useState(false);
   const [fontSize, setFontSize] = React.useState(38);
   const [tracking, setTracking] = React.useState(-3);
+  const [specimenColor, setSpecimenColor] = React.useState<string | null>(null);
   const [displayHasArabic, setDisplayHasArabic] = React.useState(false);
   const [fontLoaded, setFontLoaded] = React.useState(true);
   const [resetSpinning, setResetSpinning] = React.useState(false);
@@ -594,27 +630,42 @@ export function DesignSystemSection({
 
   const handleFontSwitch = (nextIdx: number) => {
     if (nextIdx === selectedFontIdx) return;
+    const nextFont = FONT_OPTIONS[nextIdx];
+    const nextWeight = nearestSupportedWeight(
+      pillStateRef.current.selectedWeight,
+      nextFont.weights
+    );
+    const weightChanged = nextWeight !== pillStateRef.current.selectedWeight;
+
     setSelectedFontIdx(nextIdx);
     syncFontPill(nextIdx, false);
+    if (weightChanged) {
+      setSelectedWeight(nextWeight);
+      syncWeightPill(nextWeight, false);
+    }
+
     if (fontSwitchTimerRef.current) clearTimeout(fontSwitchTimerRef.current);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       setActiveFontIdx(nextIdx);
-      requestAnimationFrame(() => syncWeightPill(pillStateRef.current.selectedWeight, true));
+      if (weightChanged) setFontWeight(nextWeight);
+      requestAnimationFrame(() => syncWeightPill(nextWeight, true));
       return;
     }
     setFontBlurDir("next");
     fontSwitchTimerRef.current = setTimeout(() => {
       setActiveFontIdx(nextIdx);
+      if (weightChanged) setFontWeight(nextWeight);
       requestAnimationFrame(() => {
         setFontBlurDir(null);
-        syncWeightPill(pillStateRef.current.selectedWeight, true);
+        syncWeightPill(nextWeight, !weightChanged);
       });
     }, 125);
   };
 
   const handleWeightSwitch = (w: number) => {
-    if (w === selectedWeight) return;
+    const supported = FONT_OPTIONS[selectedFontIdx].weights;
+    if (!supported.includes(w) || w === selectedWeight) return;
     setSelectedWeight(w);
     syncWeightPill(w, false);
     if (weightSwitchTimerRef.current) clearTimeout(weightSwitchTimerRef.current);
@@ -638,6 +689,7 @@ export function DesignSystemSection({
     setFontWeight(700);
     setFontSize(38);
     setTracking(-3);
+    setSpecimenColor(null);
   };
 
   const handleTriggerDemoToast = () => {
@@ -1021,6 +1073,7 @@ export function DesignSystemSection({
             }}
             style={{
               fontWeight,
+              color: specimenColor ?? undefined,
               fontSize: `clamp(1.25rem, ${fontSize}px, ${fontSize}px)`,
               letterSpacing: displayHasArabic ? "0" : `${(tracking / 100).toFixed(2)}em`,
               fontFeatureSettings: displayHasArabic ? "normal" : undefined,
@@ -1049,41 +1102,66 @@ export function DesignSystemSection({
             dir="rtl"
             lang="ar"
             aria-label="Editable Arabic specimen"
-            style={{ fontWeight }}
+            style={{ fontWeight, color: specimenColor ?? undefined }}
           >
             تصميم هندسي ناعم، متوازن، وخالٍ تماماً من التعقيد البصري.
           </p>
         </div>
 
         <div className="type-playground" aria-label="Interactive typography playground">
-          <div
-            ref={weightStripRef}
-            className="weight-strip"
-            role="radiogroup"
-            aria-label="Select specimen font weight"
-          >
-            <span ref={weightPillRef} className="sliding-pill" aria-hidden="true" />
-            {WEIGHT_OPTIONS.map((w) => {
-              const nameOnly = w.label.replace(/^\d+\s+/, "");
-              return (
-                <button
-                  key={w.weight}
-                  ref={(el) => {
-                    weightBtnRefs.current[w.weight] = el;
-                  }}
-                  type="button"
-                  role="radio"
-                  aria-label={w.label}
-                  aria-checked={selectedWeight === w.weight}
-                  className={cn("weight-btn", selectedWeight === w.weight && "is-active")}
-                  style={{ fontWeight: w.weight }}
-                  onClick={() => handleWeightSwitch(w.weight)}
-                >
-                  <span className="weight-num">{w.weight}</span>
-                  <span className="weight-name">{nameOnly}</span>
-                </button>
-              );
-            })}
+          <div className="type-playground-head">
+            <div
+              ref={weightStripRef}
+              className="weight-strip"
+              role="radiogroup"
+              aria-label="Select specimen font weight"
+            >
+              <span ref={weightPillRef} className="sliding-pill" aria-hidden="true" />
+              {WEIGHT_OPTIONS.map((w) => {
+                const nameOnly = w.label.replace(/^\d+\s+/, "");
+                const selectedFontObj = FONT_OPTIONS[selectedFontIdx];
+                const isSupported = selectedFontObj.weights.includes(w.weight);
+                return (
+                  <button
+                    key={w.weight}
+                    ref={(el) => {
+                      weightBtnRefs.current[w.weight] = el;
+                    }}
+                    type="button"
+                    role="radio"
+                    disabled={!isSupported}
+                    aria-disabled={!isSupported}
+                    aria-label={
+                      isSupported
+                        ? w.label
+                        : `${w.label} (not available in ${selectedFontObj.label})`
+                    }
+                    aria-checked={selectedWeight === w.weight}
+                    data-tooltip={
+                      !isTouch && !isSupported
+                        ? `Not available in ${selectedFontObj.label}`
+                        : undefined
+                    }
+                    className={cn(
+                      "weight-btn",
+                      selectedWeight === w.weight && "is-active",
+                      !isSupported && "is-unavailable"
+                    )}
+                    style={{ fontWeight: w.weight }}
+                    onClick={() => handleWeightSwitch(w.weight)}
+                  >
+                    <span className="weight-num">{w.weight}</span>
+                    <span className="weight-name">{nameOnly}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <ColorPicker
+              value={specimenColor}
+              onChange={setSpecimenColor}
+              ariaLabel="Pick specimen text color"
+            />
           </div>
           <div className="type-controls">
             <div className="type-control-item">
