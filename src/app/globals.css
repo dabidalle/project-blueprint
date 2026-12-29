@@ -760,10 +760,10 @@ button, a {
 }
 .nav-brand:hover { opacity: 0.86; }
 .brand-wordmark {
-  font-family: var(--font-line-seed), var(--app-font-sans);
-  font-weight: 800;
-  font-size: 1.02rem;
-  letter-spacing: -0.04em;
+  font-family: var(--font-google-sans), var(--app-font-sans);
+  font-weight: 700;
+  font-size: 1.04rem;
+  letter-spacing: -0.03em;
   line-height: 1;
   display: inline-flex;
   align-items: baseline;
@@ -3059,7 +3059,7 @@ code.code-root {
 }
 .ft-toggle-all {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
 }
 .ft-meta-open {
   display: none;

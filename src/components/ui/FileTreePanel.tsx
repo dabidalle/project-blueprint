@@ -3,7 +3,6 @@
 import * as React from "react";
 import { AnimatePresence, m } from "framer-motion";
 import {
-  AddIcon,
   ArrowRightIcon,
   CopyIcon,
   DatabaseGlyph,
@@ -11,7 +10,6 @@ import {
   FileGlyph,
   FolderIcon,
   FolderOpenGlyph,
-  RemoveIcon,
   TickIcon,
 } from "@/components/ui/Icons";
 import { MorphNumber } from "@/components/ui/MorphNumber";
@@ -405,18 +403,16 @@ export function FileTreePanel({
               </span>
               <button
                 type="button"
-                className={cn("btn btn-sm ft-toggle-all", allExpanded && "is-expanded")}
+                className="btn btn-sm btn-ghost ft-toggle-all"
                 onClick={handleToggleAll}
                 aria-label={allExpanded ? "Collapse all folders" : "Expand all folders"}
               >
                 <span className="ft-swap-stage">
                   <span className={cn("ft-swap-item", allExpanded && "is-hidden")}>
-                    <AddIcon className="hi-xs" />
-                    <span>Expand all</span>
+                    Expand all
                   </span>
                   <span className={cn("ft-swap-item", !allExpanded && "is-hidden")}>
-                    <RemoveIcon className="hi-xs" />
-                    <span>Collapse all</span>
+                    Collapse all
                   </span>
                 </span>
               </button>
