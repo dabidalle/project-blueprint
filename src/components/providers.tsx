@@ -183,6 +183,8 @@ interface ThemeContextValue {
   accent: AccentKey;
   bgHex: string;
   fgHex: string;
+  sacredUnlocked: boolean;
+  unlockSacred: () => void;
   toggleTheme: (event?: React.MouseEvent<HTMLElement>) => void;
   setAccent: (next: AccentKey, event?: React.MouseEvent<HTMLElement>) => void;
 }
@@ -212,6 +214,8 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
   const { isPhone, isTouch } = useDevice();
   const [theme, setTheme] = React.useState<ThemeMode>("dark");
   const [accent, setAccentState] = React.useState<AccentKey>("monochrome");
+  const [sacredUnlocked, setSacredUnlocked] = React.useState(false);
+  const sacredUnlockedRef = React.useRef(false);
   const [tokens, setTokens] = React.useState<{ bg: string; fg: string }>({
     bg: "#000000",
     fg: "#FAFAFA",
@@ -221,9 +225,22 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
     const raf = requestAnimationFrame(() => {
       const root = document.documentElement;
       const initialTheme: ThemeMode = root.classList.contains("light") ? "light" : "dark";
+      let unlocked = false;
+      try {
+        unlocked = localStorage.getItem("bp-sacred-unlocked") === "1";
+      } catch {
+        // Ignore storage errors
+      }
+      sacredUnlockedRef.current = unlocked;
+      setSacredUnlocked(unlocked);
       const attrAccent = root.getAttribute("data-accent") as AccentKey | null;
-      const initialAccent: AccentKey =
+      const validAccent: AccentKey =
         attrAccent && ACCENT_KEYS.includes(attrAccent) ? attrAccent : "monochrome";
+      const initialAccent: AccentKey =
+        validAccent === "gold" && !unlocked ? "monochrome" : validAccent;
+      if (validAccent === "gold" && !unlocked) {
+        root.setAttribute("data-accent", "monochrome");
+      }
       setTheme(initialTheme);
       setAccentState(initialAccent);
       const nextTokens = readComputedTokens();
@@ -379,8 +396,9 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
     [runAppearanceTransition]
   );
 
-  const setAccent = React.useCallback(
-    (next: AccentKey, event?: React.MouseEvent<HTMLElement>) => {
+  const applyAccent = React.useCallback(
+    (next: AccentKey, event?: React.MouseEvent<HTMLElement>, force = false) => {
+      if (next === "gold" && !force && !sacredUnlockedRef.current) return;
       const root = document.documentElement;
       const current = (root.getAttribute("data-accent") as AccentKey | null) || "monochrome";
       if (current === next) return;
@@ -403,16 +421,36 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
     [runAppearanceTransition]
   );
 
+  const setAccent = React.useCallback(
+    (next: AccentKey, event?: React.MouseEvent<HTMLElement>) => {
+      applyAccent(next, event, false);
+    },
+    [applyAccent]
+  );
+
+  const unlockSacred = React.useCallback(() => {
+    sacredUnlockedRef.current = true;
+    setSacredUnlocked(true);
+    try {
+      localStorage.setItem("bp-sacred-unlocked", "1");
+    } catch {
+      // Ignore storage errors
+    }
+    applyAccent("gold", undefined, true);
+  }, [applyAccent]);
+
   const value = React.useMemo<ThemeContextValue>(
     () => ({
       theme,
       accent,
       bgHex: tokens.bg,
       fgHex: tokens.fg,
+      sacredUnlocked,
+      unlockSacred,
       toggleTheme,
       setAccent,
     }),
-    [theme, accent, tokens.bg, tokens.fg, toggleTheme, setAccent]
+    [theme, accent, tokens.bg, tokens.fg, sacredUnlocked, unlockSacred, toggleTheme, setAccent]
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

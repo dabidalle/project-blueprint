@@ -6,6 +6,7 @@ import {
   ArrowUpIcon,
   CancelIcon,
   LayersIcon,
+  LockIcon,
   MenuIcon,
   MoonIcon,
   SunIcon,
@@ -20,6 +21,7 @@ import {
 } from "@/components/providers";
 import { NAV_SECTIONS } from "@/lib/blueprint-data";
 import { triggerSacredArchitectEvent } from "@/components/blueprint/EasterEggs";
+import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/lib/cn";
 
 export interface NavbarProps {
@@ -36,31 +38,55 @@ function AccentPicker({
   accent,
   onSelect,
   canHover,
+  sacredUnlocked,
+  onLockedClick,
 }: {
   accent: AccentKey;
   onSelect: (next: AccentKey, event?: React.MouseEvent<HTMLElement>) => void;
   canHover: boolean;
+  sacredUnlocked: boolean;
+  onLockedClick: (el: HTMLButtonElement) => void;
 }) {
   return (
     <div className="accent-picker" role="group" aria-label="Brand accent color">
       {ACCENT_KEYS.map((key) => {
         const meta = ACCENT_META[key];
-        const isActive = accent === key;
+        const isLocked = key === "gold" && !sacredUnlocked;
+        const isActive = accent === key && !isLocked;
         return (
           <button
             key={key}
             type="button"
-            className={cn("accent-chip", isActive && "is-active")}
+            className={cn("accent-chip", isActive && "is-active", isLocked && "is-locked")}
             data-set-accent={key}
-            data-tooltip={canHover ? meta.label : undefined}
+            data-tooltip={
+              canHover
+                ? isLocked
+                  ? "Locked · Align the 4 relics (𓂀 𓋹 𓆣 𓆃)"
+                  : meta.label
+                : undefined
+            }
             data-tooltip-swatch={canHover ? meta.swatch : undefined}
-            aria-label={`${meta.label} accent`}
+            aria-label={isLocked ? "Champagne Gold (Locked — align the 4 relics)" : `${meta.label} accent`}
             aria-pressed={isActive}
-            onClick={(e) => onSelect(key, e)}
+            aria-disabled={isLocked || undefined}
+            onClick={(e) => {
+              if (isLocked) {
+                onLockedClick(e.currentTarget);
+                return;
+              }
+              onSelect(key, e);
+            }}
           >
-            <span className="accent-chip-check" aria-hidden="true">
-              <TickIcon className="hi-xs" />
-            </span>
+            {isLocked ? (
+              <span className="accent-chip-lock" aria-hidden="true">
+                <LockIcon className="hi-xs" />
+              </span>
+            ) : (
+              <span className="accent-chip-check" aria-hidden="true">
+                <TickIcon className="hi-xs" />
+              </span>
+            )}
           </button>
         );
       })}
@@ -77,8 +103,21 @@ export function Navbar({
   chosenSection,
   isCurtainNavigating,
 }: NavbarProps) {
-  const { theme, accent, toggleTheme, setAccent } = useTheme();
+  const { theme, accent, sacredUnlocked, toggleTheme, setAccent } = useTheme();
   const { isDesktop, canHover } = useDevice();
+  const { showToast } = useToast();
+
+  const handleLockedGold = React.useCallback(
+    (el: HTMLButtonElement) => {
+      el.classList.remove("is-locked-shake");
+      void el.offsetWidth;
+      el.classList.add("is-locked-shake");
+      showToast("Champagne Gold is locked — align the 4 footer relics (𓂀 𓋹 𓆣 𓆃)", "default", {
+        key: "locked-gold",
+      });
+    },
+    [showToast]
+  );
   const [scrolled, setScrolled] = React.useState(false);
   const [launchingTop, setLaunchingTop] = React.useState(false);
   const logoTapRef = React.useRef<{ count: number; lastTs: number }>({ count: 0, lastTs: 0 });
@@ -563,6 +602,8 @@ export function Navbar({
                   accent={accent}
                   onSelect={setAccent}
                   canHover={canHover}
+                  sacredUnlocked={sacredUnlocked}
+                  onLockedClick={handleLockedGold}
                 />
                 <span className="section-menu-accent-name-stage">
                   <AnimatePresence mode="popLayout" initial={false}>

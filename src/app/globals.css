@@ -6163,3 +6163,33 @@ html[data-xray="true"] .hero-metric-cell {
   outline: 1px dashed color-mix(in srgb, var(--accent) 36%, transparent);
   outline-offset: -1px;
 }
+
+/* Locked Secret Accent Chip (Champagne Gold — unlock via 4 relics / 5x logo tap / "kemet") */
+.accent-chip.is-locked {
+  filter: saturate(0.55) brightness(0.84);
+  cursor: not-allowed;
+}
+.accent-chip.is-locked:hover {
+  filter: saturate(0.82) brightness(0.94);
+}
+.accent-chip-lock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #09090b;
+  opacity: 0.78;
+  pointer-events: none;
+}
+.accent-chip-lock .hi {
+  width: 11px;
+  height: 11px;
+}
+@keyframes locked-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  22% { transform: translate3d(-2.5px, 0, 0); }
+  48% { transform: translate3d(2.5px, 0, 0); }
+  74% { transform: translate3d(-1.5px, 0, 0); }
+}
+.accent-chip.is-locked-shake .accent-chip-lock {
+  animation: locked-shake 0.34s var(--ease-expo);
+}

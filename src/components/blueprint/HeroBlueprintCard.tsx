@@ -5,6 +5,7 @@ import { AnimatePresence, m } from "framer-motion";
 import {
   CopyIcon,
   DownloadIcon,
+  LockIcon,
   MoonIcon,
   SunIcon,
   TickIcon,
@@ -15,6 +16,7 @@ import {
   useDevice,
   useTheme,
 } from "@/components/providers";
+import { useToast } from "@/components/ui/Toast";
 import { MorphNumber } from "@/components/ui/MorphNumber";
 import { cn } from "@/lib/cn";
 
@@ -40,8 +42,9 @@ export function HeroBlueprintCard({
   copiedKey,
   onCopy,
 }: HeroBlueprintCardProps) {
-  const { theme, accent, toggleTheme, setAccent } = useTheme();
+  const { theme, accent, sacredUnlocked, toggleTheme, setAccent } = useTheme();
   const { canHover } = useDevice();
+  const { showToast } = useToast();
 
   const [activeTab, setActiveTab] = React.useState<HeroTabId>("spec");
   const [dir, setDir] = React.useState<1 | -1>(1);
@@ -327,22 +330,58 @@ export function HeroBlueprintCard({
                   <div className="accent-picker" role="group" aria-label="Brand accent color">
                     {ACCENT_KEYS.map((key) => {
                       const meta = ACCENT_META[key];
-                      const isActive = accent === key;
+                      const isLocked = key === "gold" && !sacredUnlocked;
+                      const isActive = accent === key && !isLocked;
                       return (
                         <button
                           key={key}
                           type="button"
-                          className={cn("accent-chip", isActive && "is-active")}
+                          className={cn(
+                            "accent-chip",
+                            isActive && "is-active",
+                            isLocked && "is-locked"
+                          )}
                           data-set-accent={key}
-                          data-tooltip={canHover ? meta.label : undefined}
+                          data-tooltip={
+                            canHover
+                              ? isLocked
+                                ? "Locked · Align the 4 relics (𓂀 𓋹 𓆣 𓆃)"
+                                : meta.label
+                              : undefined
+                          }
                           data-tooltip-swatch={canHover ? meta.swatch : undefined}
-                          aria-label={`${meta.label} accent`}
+                          aria-label={
+                            isLocked
+                              ? "Champagne Gold (Locked — align the 4 relics)"
+                              : `${meta.label} accent`
+                          }
                           aria-pressed={isActive}
-                          onClick={(e) => setAccent(key, e)}
+                          aria-disabled={isLocked || undefined}
+                          onClick={(e) => {
+                            if (isLocked) {
+                              const btn = e.currentTarget;
+                              btn.classList.remove("is-locked-shake");
+                              void btn.offsetWidth;
+                              btn.classList.add("is-locked-shake");
+                              showToast(
+                                "Champagne Gold is locked — align the 4 footer relics (𓂀 𓋹 𓆣 𓆃)",
+                                "default",
+                                { key: "locked-gold" }
+                              );
+                              return;
+                            }
+                            setAccent(key, e);
+                          }}
                         >
-                          <span className="accent-chip-check" aria-hidden="true">
-                            <TickIcon className="hi-xs" />
-                          </span>
+                          {isLocked ? (
+                            <span className="accent-chip-lock" aria-hidden="true">
+                              <LockIcon className="hi-xs" />
+                            </span>
+                          ) : (
+                            <span className="accent-chip-check" aria-hidden="true">
+                              <TickIcon className="hi-xs" />
+                            </span>
+                          )}
                         </button>
                       );
                     })}

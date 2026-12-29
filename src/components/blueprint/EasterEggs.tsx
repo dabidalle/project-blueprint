@@ -37,7 +37,7 @@ export function triggerXrayEvent() {
 }
 
 export function EasterEggs() {
-  const { setAccent } = useTheme();
+  const { unlockSacred } = useTheme();
   const { showToast } = useToast();
 
   const toggleSacred = React.useCallback(() => {
@@ -45,15 +45,17 @@ export function EasterEggs() {
     const isAlready = root.getAttribute("data-sacred") === "true";
     if (isAlready) {
       root.removeAttribute("data-sacred");
-      showToast("Sacred Architect mode off", "default", { key: "easter-sacred" });
+      showToast("Sacred Architect aura off (Champagne Gold stays unlocked)", "default", {
+        key: "easter-sacred",
+      });
       return;
     }
     root.setAttribute("data-sacred", "true");
-    setAccent("gold");
-    showToast("𓂀 𓋹 𓆣 𓆃  Sacred Architect unlocked — Champagne Gold", "success", {
+    unlockSacred();
+    showToast("𓂀 𓋹 𓆣 𓆃  Sacred Architect unlocked — Champagne Gold is yours", "success", {
       key: "easter-sacred",
     });
-  }, [setAccent, showToast]);
+  }, [unlockSacred, showToast]);
 
   const toggleXray = React.useCallback(() => {
     const root = document.documentElement;
