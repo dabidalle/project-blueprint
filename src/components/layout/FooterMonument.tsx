@@ -65,15 +65,16 @@ export function FooterMonument({ onBackToTop }: FooterMonumentProps) {
 
   React.useEffect(() => {
     if (!interactive) return;
+    const eng = engineRef.current;
     const onResize = () => {
-      engineRef.current.dirty = true;
+      eng.dirty = true;
     };
     window.addEventListener("resize", onResize, { passive: true });
     return () => {
       window.removeEventListener("resize", onResize);
-      if (engineRef.current.rafId) {
-        cancelAnimationFrame(engineRef.current.rafId);
-        engineRef.current.rafId = 0;
+      if (eng.rafId) {
+        cancelAnimationFrame(eng.rafId);
+        eng.rafId = 0;
       }
     };
   }, [interactive]);
