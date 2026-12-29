@@ -63,6 +63,10 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
   const [fgDecoding, setFgDecoding] = React.useState(false);
   const [bgReplay, setBgReplay] = React.useState(0);
   const [fgReplay, setFgReplay] = React.useState(0);
+  const [bgFlooding, setBgFlooding] = React.useState(false);
+  const [fgFlooding, setFgFlooding] = React.useState(false);
+  const bgFloodTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const fgFloodTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const [overflowMsg, setOverflowMsg] = React.useState<{
     text: string;
     ok: boolean | null;
@@ -629,24 +633,34 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
             </div>
             <button
               type="button"
-              className="hero-metric-cell hero-metric-token"
+              className={cn(
+                "hero-metric-cell hero-metric-token hero-metric-token-bg",
+                bgFlooding && "is-flooding"
+              )}
               aria-label={`Copy Canvas Token ${bgHex}`}
               onClick={() => {
                 setBgReplay((n) => n + 1);
+                if (bgFloodTimerRef.current) clearTimeout(bgFloodTimerRef.current);
+                setBgFlooding(true);
+                bgFloodTimerRef.current = setTimeout(() => setBgFlooding(false), 620);
                 handleCopyText("hero-bg", bgHex, `Copied ${bgHex}`);
               }}
             >
+              {bgReplay > 0 && (
+                <span
+                  key={bgReplay}
+                  className="hero-metric-flood hero-metric-flood-bg"
+                  aria-hidden="true"
+                />
+              )}
               <div className="hero-metric-value">
                 <span
                   className={cn(
                     "hero-metric-swatch hero-metric-swatch-bg",
-                    bgDecoding && "is-decoding",
-                    copiedKey === "hero-bg" && "is-copied"
+                    bgDecoding && "is-decoding"
                   )}
                   aria-hidden="true"
-                >
-                  <span className="hero-metric-swatch-core" />
-                </span>
+                />
                 <MorphHex
                   value={bgHex}
                   replayKey={bgReplay}
@@ -664,24 +678,34 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
             </button>
             <button
               type="button"
-              className="hero-metric-cell hero-metric-token"
+              className={cn(
+                "hero-metric-cell hero-metric-token hero-metric-token-fg",
+                fgFlooding && "is-flooding"
+              )}
               aria-label={`Copy Ink Token ${fgHex}`}
               onClick={() => {
                 setFgReplay((n) => n + 1);
+                if (fgFloodTimerRef.current) clearTimeout(fgFloodTimerRef.current);
+                setFgFlooding(true);
+                fgFloodTimerRef.current = setTimeout(() => setFgFlooding(false), 620);
                 handleCopyText("hero-fg", fgHex, `Copied ${fgHex}`);
               }}
             >
+              {fgReplay > 0 && (
+                <span
+                  key={fgReplay}
+                  className="hero-metric-flood hero-metric-flood-fg"
+                  aria-hidden="true"
+                />
+              )}
               <div className="hero-metric-value">
                 <span
                   className={cn(
                     "hero-metric-swatch hero-metric-swatch-fg",
-                    fgDecoding && "is-decoding",
-                    copiedKey === "hero-fg" && "is-copied"
+                    fgDecoding && "is-decoding"
                   )}
                   aria-hidden="true"
-                >
-                  <span className="hero-metric-swatch-core" />
-                </span>
+                />
                 <MorphHex
                   value={fgHex}
                   replayKey={fgReplay}

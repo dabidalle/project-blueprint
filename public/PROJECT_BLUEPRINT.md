@@ -16,7 +16,7 @@
 - **Zero unnecessary bloat.** Do not install heavy UI suites, redundant state libraries, or wrapper frameworks when lean Tailwind v4 + native Web APIs + small bespoke primitives suffice.
 - **GPU-composited 60/120fps motion.** Animate only `transform` (`translate3d`, `scale`, `rotate`), `opacity`, and View Transition `clip-path`. Respect `prefers-reduced-motion` everywhere.
 - **Production-ready from commit 1.** Ship baseline security headers, same-origin CSRF checks, rate limiting, structured error shapes, full OpenGraph/SEO metadata, and `.env.example` during initial scaffolding.
-- **High-contrast minimalist visual craft.** Borderless tonal surface hierarchy, pure `#000000` dark-mode-first surfaces with `#FFFFFF` light-mode parity, razor-sharp typography, and crisp solid matte surfaces (zero glassmorphism).
+- **High-contrast minimalist visual craft.** Borderless tonal surface hierarchy, pure `#000000` dark-mode-first surfaces with `#FFFFFF` light-mode parity, razor-sharp typography, and crisp solid matte surfaces.
 
 ### Package Manager & Latest-Version Policy
 - **Strictly `pnpm` (latest stable).** Never use `npm` or `yarn`. Commit `pnpm-lock.yaml` (and `pnpm-workspace.yaml` for monorepos / Next.js workspaces).
@@ -259,7 +259,7 @@ Put this directly in `src/app/globals.css` (Tailwind v4 CSS-first — no `tailwi
   --danger: #ff3b5c;
   --danger-soft: rgba(255, 59, 92, 0.14);
 
-  /* Solid matte elevation & hover borders (zero glassmorphism) */
+  /* Solid matte elevation & hover borders */
   --border-hover: #2e2e34;
   --elevation-shadow:
     0 12px 32px -8px rgba(0, 0, 0, 0.58),
@@ -1223,8 +1223,8 @@ Mathematical centering (`align-items: center`, equal padding, identical nested r
 - Drive progress bars and slider fills via `width: 100%; transform-origin: left center; transform: scaleX(ratio)` (mirrored to `right center` under `[dir="rtl"]`).
 - Drive accordions/collapsibles via interruptible CSS Grid (`grid-template-rows: 0fr → 1fr`) paired with compositor-only inner `opacity` + `translate3d`.
 
-#### Solid Matte Surfaces (Zero Glassmorphism)
-- **Strict Zero-Glass Policy:** Never use `backdrop-filter`, `-webkit-backdrop-filter`, translucent glass layers, or `inset 0 1px 0` specular highlight lines. Every floating chrome element (sticky header, full-screen menu, toast deck, tooltips, modals, drawers) uses crisp opaque matte surfaces (`var(--background)`, `var(--surface-1)`, `var(--surface-2)`).
+#### Solid Matte Surfaces
+- **Opaque Matte Chrome:** Every floating chrome element (sticky header, full-screen menu, toast deck, tooltips, modals, drawers) uses crisp opaque matte surfaces (`var(--background)`, `var(--surface-1)`, `var(--surface-2)`). Never use `backdrop-filter`, `-webkit-backdrop-filter`, translucent overlay layers, or `inset 0 1px 0` top-edge highlight lines.
 - **Single Hairline Borders:** Pair solid surfaces with a **single** `1px solid var(--border)` border and subtle `--elevation-shadow` drop shadow — never stack `border` + `inset` highlight/ring shadows that cause double-border artifacts.
 - **No Giant Blur Divs:** Strictly ban giant `blur-3xl` or large `filter: blur(...)` ambient background divs. Keep layouts flat, clean, and sharp.
 
@@ -1241,7 +1241,7 @@ Mathematical centering (`align-items: center`, equal padding, identical nested r
 | Anti-Pattern | Why It Breaks Low-End Mobile / Native UX | Required Replacement |
 | :--- | :--- | :--- |
 | Giant `blur-3xl` / `filter: blur(40px)` background divs | Forces continuous full-screen offscreen GPU raster passes; overheats older phones | Pure CSS `radial-gradient()` ambient light layers |
-| `backdrop-filter` / translucent glass layers / `inset 0 1px 0` specular double borders | Visual clutter, double-border edge artifacts, and unnecessary GPU fill-rate cost | Opaque matte `--surface-1` / `--surface-2`, single `1px solid var(--border)`, and clean `--elevation-shadow` |
+| `backdrop-filter` / translucent overlays / `inset 0 1px 0` double borders | Visual clutter, double-border edge artifacts, and unnecessary GPU fill-rate cost | Opaque matte `--surface-1` / `--surface-2`, single `1px solid var(--border)`, and clean `--elevation-shadow` |
 | Nested blur overlays or blurred modal scrims | Double-pass compositing artifacts and severe frame drops | Solid opaque panels + tint-only `--scrim` modal backdrops |
 | Per-frame `filter: blur(...)` on `<main>`, sections, modals, or cards | Re-rasterizes multi-megapixel GPU textures every animation frame | Strictly `transform` (`translate3d`, `scale`) + `opacity` |
 | Static `will-change: transform` on dozens of idle elements | Allocates unnecessary GPU VRAM textures; triggers iOS/Android tab reloads | Omit on idle elements; promote only active continuous scrub layers |
@@ -1272,7 +1272,7 @@ Mathematical centering (`align-items: center`, equal padding, identical nested r
     0 3px 10px -2px rgba(11, 13, 18, 0.06);
 }
 
-/* Single-border solid matte card (zero glass, zero inset double border) */
+/* Single-border solid matte card (no inset double border) */
 .toast-card {
   background-color: var(--surface-1);
   border: 1px solid var(--border);
