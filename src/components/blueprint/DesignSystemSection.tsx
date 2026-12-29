@@ -12,8 +12,6 @@ import {
   CopyIcon,
   DashboardIcon,
   DrawerIcon,
-  EyeIcon,
-  EyeOffIcon,
   InfoIcon,
   LayersIcon,
   LockIcon,
