@@ -635,12 +635,6 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
         <header className="hero">
           <div className="hero-grid">
             <div className="hero-primary">
-              <div className="hero-kicker hero-stagger hero-d1">
-                <span className="hero-kicker-bar" aria-hidden="true" />
-                <span>Engineering Spec</span>
-                <span className="hero-kicker-sep" aria-hidden="true">/</span>
-                <span>Next.js 16 · Tailwind v4</span>
-              </div>
               <h1 className="hero-title">
                 <span className="hero-line-mask">
                   <span className="hero-line-reveal">
@@ -657,13 +651,16 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
                 Live engineering standard and UI system powered by{" "}
                 <button
                   type="button"
-                  className="hero-inline-copy"
+                  className={cn("hero-inline-copy", copiedKey === "raw-md" && "is-copied")}
                   onClick={() =>
                     handleCopyText("raw-md", rawBlueprintMd, "Copied full PROJECT_BLUEPRINT.md")
                   }
                   title="Copy full PROJECT_BLUEPRINT.md"
                 >
-                  {copiedKey === "raw-md" ? "Copied .md" : "PROJECT_BLUEPRINT.md"}
+                  <span className="hero-inline-copy-default">PROJECT_BLUEPRINT.md</span>
+                  <span className="hero-inline-copy-copied" aria-hidden={copiedKey !== "raw-md"}>
+                    Copied .md
+                  </span>
                 </button>{" "}
                 — Next.js App Router, Tailwind v4, real browser telemetry, zero boilerplate.
               </p>

@@ -1766,32 +1766,6 @@ button, a {
   min-width: 0;
 }
 
-.hero-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.hero-kicker-bar {
-  display: inline-block;
-  width: 18px;
-  height: 2px;
-  border-radius: 999px;
-  background-color: var(--accent);
-  flex-shrink: 0;
-  transition: background-color 0.24s var(--ease-expo);
-}
-
-.hero-kicker-sep {
-  opacity: 0.45;
-}
-
 .hero-title {
   margin: 0;
   margin-inline-start: -0.035em;
@@ -1808,9 +1782,8 @@ button, a {
 }
 
 .hero-inline-copy {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  display: inline-grid;
+  place-items: center;
   padding: 0.12rem 0.48rem;
   border-radius: 6px;
   border: 1px solid var(--border);
@@ -1827,9 +1800,36 @@ button, a {
     background-color 0.2s var(--ease-expo),
     color 0.2s var(--ease-expo);
 }
-.hero-inline-copy:hover {
+.hero-inline-copy:hover,
+.hero-inline-copy.is-copied {
   border-color: var(--accent);
   background-color: var(--surface-2);
+}
+.hero-inline-copy-default,
+.hero-inline-copy-copied {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  transition:
+    opacity 0.2s var(--ease-expo),
+    filter 0.2s var(--ease-expo),
+    transform 0.2s var(--ease-expo);
+}
+.hero-inline-copy-copied {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.94);
+  color: var(--accent);
+  pointer-events: none;
+}
+.hero-inline-copy.is-copied .hero-inline-copy-default {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.94);
+}
+.hero-inline-copy.is-copied .hero-inline-copy-copied {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
 }
 
 .hero-jump-strip {
