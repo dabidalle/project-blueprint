@@ -83,6 +83,7 @@ export function Navbar({
 
   const progressRef = React.useRef<HTMLDivElement>(null);
   const innerRef = React.useRef<HTMLDivElement>(null);
+  const dragCleanupTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const dragRef = React.useRef<{
     pointerId: number;
     startY: number;
@@ -100,6 +101,10 @@ export function Navbar({
 
   const handleScrimPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!menuOpen || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if (dragCleanupTimerRef.current) {
+      clearTimeout(dragCleanupTimerRef.current);
+      dragCleanupTimerRef.current = null;
+    }
     const rawPush = parseFloat(
       getComputedStyle(document.documentElement).getPropertyValue("--menu-push-h")
     );
@@ -123,7 +128,11 @@ export function Navbar({
       scrimEl,
     };
 
-    scrimEl.setPointerCapture(e.pointerId);
+    try {
+      scrimEl.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic pointer capture errors
+    }
     curtainEl?.classList.add("is-menu-dragging");
     sheetEl?.classList.add("is-menu-dragging");
     scrimEl.classList.add("is-dragging");
@@ -136,8 +145,7 @@ export function Navbar({
     const now = performance.now();
     const dt = Math.max(1, now - drag.lastTime);
     const instVel = (e.clientY - drag.lastY) / dt;
-    // Exponential smoothing for silky velocity detection
-    drag.velocity = drag.velocity * 0.65 + instVel * 0.35;
+    drag.velocity = drag.velocity * 0.6 + instVel * 0.4;
     drag.lastY = e.clientY;
     drag.lastTime = now;
 
@@ -148,7 +156,7 @@ export function Navbar({
     const dy =
       rawDy < 0
         ? Math.max(-drag.pushH, rawDy)
-        : (38 * rawDy) / (rawDy + 120);
+        : (32 * rawDy) / (rawDy + 120);
     drag.lastDy = dy;
 
     if (!drag.rafId) {
@@ -158,7 +166,7 @@ export function Navbar({
         d.rafId = 0;
         const nextY = Math.max(0, d.pushH + d.lastDy);
         const progress = Math.min(1, Math.max(0, nextY / d.pushH));
-        const threshold = Math.min(68, d.pushH * 0.2);
+        const threshold = Math.min(64, d.pushH * 0.18);
         const armed = d.lastDy <= -threshold;
 
         if (d.curtainEl) {
@@ -169,10 +177,9 @@ export function Navbar({
           d.scrimEl.classList.toggle("is-armed", armed);
         }
         if (d.sheetEl) {
-          const lift = (1 - progress) * -20;
-          const scale = 0.965 + progress * 0.035;
-          d.sheetEl.style.transform = `translate3d(0, ${lift.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
-          d.sheetEl.style.opacity = `${(0.2 + progress * 0.8).toFixed(3)}`;
+          const lift = (1 - progress) * -16;
+          d.sheetEl.style.transform = `translate3d(0, ${lift.toFixed(1)}px, 0)`;
+          d.sheetEl.style.opacity = `${(0.25 + progress * 0.75).toFixed(3)}`;
         }
       });
     }
@@ -184,22 +191,24 @@ export function Navbar({
     dragRef.current = null;
     if (drag.rafId) cancelAnimationFrame(drag.rafId);
     try {
-      e.currentTarget.releasePointerCapture(e.pointerId);
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
     } catch {
       // Ignore if already released
     }
 
     const { curtainEl, sheetEl, scrimEl, lastDy, pushH, moved, velocity } = drag;
-    const threshold = Math.min(68, pushH * 0.2);
-    const shouldClose = !cancelled && (!moved || lastDy <= -threshold || velocity < -0.32);
+    const threshold = Math.min(64, pushH * 0.18);
+    const shouldClose = !cancelled && (!moved || lastDy <= -threshold || velocity < -0.28);
 
-    // Re-enable smooth CSS transitions FIRST so release interpolates from the exact finger position
+    // Re-enable smooth CSS transitions & flush style so browser interpolates from exact release Y
     curtainEl?.classList.remove("is-menu-dragging");
     sheetEl?.classList.remove("is-menu-dragging");
     scrimEl?.classList.remove("is-dragging", "is-armed");
+    if (curtainEl) void curtainEl.offsetHeight;
 
     if (shouldClose) {
-      // Glide straight from current release position to closed (zero snapback!)
       if (curtainEl) curtainEl.style.transform = "translate3d(0, 0, 0)";
       if (scrimEl) {
         scrimEl.style.transform = `translate3d(0, ${(-pushH).toFixed(1)}px, 0)`;
@@ -210,7 +219,8 @@ export function Navbar({
         sheetEl.style.opacity = "";
       }
       setMenuOpen(false);
-      setTimeout(() => {
+      dragCleanupTimerRef.current = setTimeout(() => {
+        dragCleanupTimerRef.current = null;
         if (curtainEl) curtainEl.style.transform = "";
         if (scrimEl) {
           scrimEl.style.transform = "";
@@ -218,7 +228,6 @@ export function Navbar({
         }
       }, 540);
     } else {
-      // Spring smoothly back to resting open state
       if (curtainEl) curtainEl.style.transform = "";
       if (scrimEl) scrimEl.style.transform = "";
       if (sheetEl) {
@@ -477,6 +486,7 @@ export function Navbar({
         onPointerMove={handleScrimPointerMove}
         onPointerUp={(e) => finishScrimDrag(e, false)}
         onPointerCancel={(e) => finishScrimDrag(e, true)}
+        onLostPointerCapture={(e) => finishScrimDrag(e, false)}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();

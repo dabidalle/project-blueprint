@@ -4611,16 +4611,17 @@ code.code-root {
   background-color: var(--background);
   border-bottom: 1px solid var(--border);
   box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.22);
-  transition: transform 0.52s var(--ease-expo);
+  transition: transform 0.48s var(--ease-expo);
 }
 .page-curtain.is-menu-open,
 .page-curtain.is-menu-closing {
-  clip-path: inset(var(--menu-clip-top, 0px) 0 0 0 round 24px 24px 0 0);
+  /* Hardware rectangular scissor clip (zero software rounded-mask re-rasterization during drag) */
+  clip-path: inset(var(--menu-clip-top, 0px) 0 0 0);
   will-change: transform;
 }
 .page-curtain.is-menu-open {
   transform: translate3d(0, var(--menu-push-h, 520px), 0);
-  box-shadow: 0 -20px 56px -16px rgba(0, 0, 0, 0.45);
+  box-shadow: none;
 }
 .page-curtain.is-menu-closing {
   transform: translate3d(0, 0, 0);
