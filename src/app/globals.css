@@ -1395,13 +1395,14 @@ button, a {
 .section-menu-actions {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
 }
 @media (min-width: 640px) {
   .section-menu-actions {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 1.15rem;
   }
 }
 
@@ -1409,32 +1410,56 @@ button, a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  min-height: 40px;
-  padding: 0 0.72rem;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border);
-  background: var(--background);
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
   color: var(--text-secondary);
   font-size: 0.78rem;
   font-weight: 500;
+  line-height: 1;
   cursor: pointer;
   transition:
-    color 0.2s var(--ease-expo),
-    background-color 0.2s var(--ease-expo),
-    border-color 0.2s var(--ease-expo);
+    color 0.22s var(--ease-expo),
+    opacity 0.22s var(--ease-expo);
 }
 @media (min-width: 640px) {
   .section-menu-util-btn {
-    min-height: 36px;
-    border-color: transparent;
-    background: transparent;
+    min-height: 32px;
   }
 }
-.section-menu-util-btn:hover {
+.section-menu-util-btn > .hi,
+.section-menu-util-btn .section-menu-theme-stage {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  transition:
+    transform 0.28s var(--ease-expo),
+    color 0.22s var(--ease-expo);
+}
+.section-menu-util-btn:hover,
+.section-menu-util-btn:focus-visible {
   color: var(--foreground);
-  background-color: var(--background);
-  border-color: var(--border);
+  background: transparent;
+  border-color: transparent;
+}
+.section-menu-util-btn:hover .section-menu-theme-stage {
+  transform: rotate(-14deg) scale(1.06);
+}
+.section-menu-util-btn:not(.btn-top):hover > .hi {
+  transform: translate3d(0, -1.5px, 0);
+}
+.section-menu-util-btn.btn-top:hover > .hi {
+  transform: translate3d(0, -2.5px, 0);
+}
+.section-menu-util-btn:active > .hi,
+.section-menu-util-btn:active .section-menu-theme-stage {
+  transform: scale(0.9);
 }
 
 .section-menu-theme-stage {
@@ -1442,8 +1467,8 @@ button, a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   overflow: hidden;
   flex-shrink: 0;
 }
