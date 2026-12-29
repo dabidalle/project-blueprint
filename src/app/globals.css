@@ -1893,7 +1893,6 @@ button, a {
 .hero-line-reveal {
   display: block;
   opacity: 0;
-  will-change: transform, opacity, filter;
   animation: hero-line-in 0.72s var(--ease-expo) forwards;
   animation-delay: 40ms;
 }
@@ -3441,6 +3440,7 @@ code.code-root {
   border-radius: 0;
   background-color: var(--swatch-bg);
   overflow: hidden;
+  contain: layout style paint;
   text-align: start;
   box-shadow: none;
 }
@@ -3478,9 +3478,8 @@ code.code-root {
   min-width: 0;
   pointer-events: none;
   transition:
-    opacity 0.34s var(--ease-expo),
-    transform 0.38s var(--ease-expo),
-    filter 0.28s var(--ease-expo);
+    opacity 0.3s var(--ease-expo),
+    transform 0.36s var(--ease-expo);
 }
 .swatch-btn:hover .swatch-top,
 .swatch-btn:focus-visible .swatch-top {
@@ -3505,28 +3504,32 @@ code.code-root {
   text-overflow: ellipsis;
 }
 
+/* 100% GPU compositor-only hover center + character spread (zero left/bottom/letter-spacing layout thrash) */
+.swatch-hex-track {
+  position: absolute;
+  inset: 0.9rem 1rem;
+  pointer-events: none;
+}
 .swatch-hex-wrap {
   position: absolute;
-  left: 1rem;
-  bottom: 0.9rem;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
   transform: translate3d(0, 0, 0);
   pointer-events: none;
   transition:
-    left 0.42s var(--ease-expo),
-    bottom 0.42s var(--ease-expo),
-    transform 0.42s var(--ease-expo),
-    opacity 0.24s var(--ease-expo),
-    filter 0.24s var(--ease-expo);
+    transform 0.4s var(--ease-expo),
+    opacity 0.22s var(--ease-expo);
 }
 .swatch-btn:hover .swatch-hex-wrap,
 .swatch-btn:focus-visible .swatch-hex-wrap {
-  left: 50%;
-  bottom: 50%;
-  transform: translate3d(-50%, 50%, 0);
+  transform: translate3d(50%, -50%, 0);
 }
 
 .swatch-hex {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 0.78rem;
@@ -3535,19 +3538,27 @@ code.code-root {
   color: var(--swatch-ink);
   white-space: nowrap;
   transform-origin: center center;
-  transform: scale(1);
-  transition:
-    transform 0.42s var(--ease-expo),
-    letter-spacing 0.42s var(--ease-expo);
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform 0.4s var(--ease-expo);
 }
 .swatch-btn:hover .swatch-hex,
 .swatch-btn:focus-visible .swatch-hex {
-  transform: scale(1.26);
-  letter-spacing: 0.22em;
+  transform: translate3d(-50%, 50%, 0) scale(1.24);
 }
 .swatch-btn:active .swatch-hex {
-  transform: scale(1.14);
-  letter-spacing: 0.14em;
+  transform: translate3d(-50%, 50%, 0) scale(1.14);
+}
+.swatch-hex-char {
+  display: inline-block;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.4s var(--ease-expo);
+}
+.swatch-btn:hover .swatch-hex-char,
+.swatch-btn:focus-visible .swatch-hex-char {
+  transform: translate3d(calc(var(--ci) * 0.16em), 0, 0);
+}
+.swatch-btn:active .swatch-hex-char {
+  transform: translate3d(calc(var(--ci) * 0.09em), 0, 0);
 }
 
 .swatch-copied-overlay {
@@ -3880,7 +3891,10 @@ code.code-root {
   cursor: text;
   user-select: text;
   -webkit-user-select: text;
-  transition: box-shadow 0.18s var(--ease-expo), background-color 0.18s var(--ease-expo);
+  transition:
+    color 0.34s var(--ease-expo),
+    box-shadow 0.18s var(--ease-expo),
+    background-color 0.18s var(--ease-expo);
 }
 .specimen-editable:hover {
   box-shadow: 0 0 0 6px var(--surface-2);
@@ -3906,6 +3920,10 @@ code.code-root {
   line-height: 1.18;
   margin: 0 0 0.7rem;
   overflow-wrap: break-word;
+  transition:
+    color 0.34s var(--ease-expo),
+    box-shadow 0.18s var(--ease-expo),
+    background-color 0.18s var(--ease-expo);
 }
 .specimen-ar-line {
   margin: 0.65rem 0 0;
@@ -3914,6 +3932,10 @@ code.code-root {
   line-height: 1.75;
   color: var(--foreground);
   overflow-wrap: break-word;
+  transition:
+    color 0.34s var(--ease-expo),
+    box-shadow 0.18s var(--ease-expo),
+    background-color 0.18s var(--ease-expo);
 }
 .type-playground {
   margin-bottom: 1.15rem;
@@ -3983,7 +4005,7 @@ code.code-root {
   height: 100%;
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.22);
-  transition: background-color 0.2s var(--ease-expo);
+  transition: background-color 0.32s var(--ease-expo);
 }
 .cp-trigger-core.is-auto,
 .cp-hex-dot.is-auto,
@@ -4049,6 +4071,7 @@ code.code-root {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  transition: background-color 0.32s var(--ease-expo);
 }
 
 .cp-hue-rail {
@@ -4087,13 +4110,25 @@ code.code-root {
     0 0 0 2px #ffffff,
     0 2px 6px rgba(0, 0, 0, 0.45);
   pointer-events: none;
-  transition: transform 0.16s var(--ease-expo);
+  transition:
+    left 0.34s var(--ease-expo),
+    top 0.34s var(--ease-expo),
+    background-color 0.32s var(--ease-expo),
+    transform 0.16s var(--ease-expo);
 }
 .cp-hue-thumb {
   top: 50%;
 }
 .cp-thumb.is-dragging {
   transform: translate(-50%, -50%) scale(1.18);
+}
+.cp-root.is-dragging .cp-sv-field,
+.cp-root.is-dragging .cp-trigger-core,
+.cp-root.is-dragging .cp-hex-dot {
+  transition: none;
+}
+.cp-root.is-dragging .cp-thumb {
+  transition: transform 0.16s var(--ease-expo);
 }
 
 .cp-hex-row {
@@ -4123,6 +4158,7 @@ code.code-root {
   border-radius: 4px;
   flex-shrink: 0;
   box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.24);
+  transition: background-color 0.32s var(--ease-expo);
 }
 .cp-hex-input {
   width: 100%;
@@ -5883,7 +5919,7 @@ html[data-input="touch"] .ui-tooltip {
   .skeleton-shimmer::after { animation: none; }
   .magnetic-wrap { transform: none !important; transition: none !important; }
   .collapsible-grid, .collapsible-body { transition: none !important; }
-  .card-radio-pill, .card-radio-check, .card-radio-tick, .strike-draw { transition: none !important; filter: none !important; }
+  .card-radio-pill, .card-radio-check, .card-radio-tick, .strike-draw, .swatch-hex-char { transition: none !important; filter: none !important; }
 }
 
 /* Optimistic UI Demo Card (full-width balanced bottom row in primitives-grid) */

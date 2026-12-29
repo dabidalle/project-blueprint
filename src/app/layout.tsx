@@ -6,11 +6,13 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const googleSans = Google_Sans({
-  subsets: ["latin", "arabic"],
+  subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-google-sans",
   display: "swap",
-  adjustFontFallback: false,
+  preload: true,
+  adjustFontFallback: true,
+  fallback: ["system-ui", "Segoe UI", "Arial", "sans-serif"],
 });
 
 const alexandria = Alexandria({
