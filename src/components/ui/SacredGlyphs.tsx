@@ -20,7 +20,7 @@ const GLYPH_SRC: Record<SacredGlyphId, string> = {
   ankh: "/glyphs/ankh.png",
   scarab: "/glyphs/scarab.png",
   maat: "/glyphs/maat.png",
-  djed: "/glyphs/djed.png",
+  djed: "/glyphs/obelisk.svg",
   lotus: "/glyphs/lotus.png",
   "winged-sun": "/glyphs/winged-sun.png",
 };
