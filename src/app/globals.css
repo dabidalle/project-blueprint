@@ -6379,34 +6379,60 @@ html[data-sacred="true"] .glyph-watermark {
 }
 
 /* ==========================================================================
-   Footer Monumental Wordmark — Desktop Pixel-Lens Hover
+   Footer Monumental Wordmark — Vercel GeistPixelGrid Cursor Lens (Desktop)
    ========================================================================== */
 .footer-monument-stage {
   position: relative;
-  display: inline-block;
+  display: inline-grid;
+  place-items: center;
   max-width: 100%;
 }
 
-.footer-monument.is-pixel-active {
+.footer-monument-stage > .footer-monument {
+  grid-area: 1 / 1;
+}
+
+.footer-monument-stage.is-pixel-hover > .footer-monument:not(.footer-monument-pixel) {
   mask-image: radial-gradient(
     circle at var(--px, -999px) var(--py, -999px),
     transparent 0px,
-    transparent 52px,
-    rgba(0, 0, 0, 0.35) 76px,
-    #000 104px
+    transparent 64px,
+    #000 108px
   );
   -webkit-mask-image: radial-gradient(
     circle at var(--px, -999px) var(--py, -999px),
     transparent 0px,
-    transparent 52px,
-    rgba(0, 0, 0, 0.35) 76px,
-    #000 104px
+    transparent 64px,
+    #000 108px
   );
 }
 
-.footer-pixel-canvas {
-  position: absolute;
-  inset: 0;
+.footer-monument-pixel {
+  font-family: var(--font-geist-pixel-grid), var(--font-mono);
+  font-weight: 400;
+  letter-spacing: -0.02em;
   pointer-events: none;
-  z-index: 2;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0;
+  mask-image: radial-gradient(
+    circle at var(--px, -999px) var(--py, -999px),
+    #000 0px,
+    #000 68px,
+    transparent 112px
+  );
+  -webkit-mask-image: radial-gradient(
+    circle at var(--px, -999px) var(--py, -999px),
+    #000 0px,
+    #000 68px,
+    transparent 112px
+  );
+  transition: opacity 0.24s var(--ease-expo);
+}
+.footer-monument-pixel .footer-monument-ext {
+  font-family: var(--font-geist-pixel-grid), var(--font-mono);
+  font-weight: 400;
+}
+.footer-monument-stage.is-pixel-hover > .footer-monument-pixel {
+  opacity: 1;
 }
