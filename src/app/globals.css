@@ -677,8 +677,8 @@ button, a {
   border-bottom-color: var(--border);
 }
 .site-header.is-menu-open {
-  background-color: var(--background);
-  border-bottom-color: var(--border-subtle);
+  background-color: var(--surface-1);
+  border-bottom-color: transparent;
 }
 
 .site-header-inner {
@@ -972,12 +972,12 @@ button, a {
   background-color: var(--accent-soft);
 }
 .header-menu-btn.is-open .header-menu-circle {
-  background-color: var(--surface-2);
-  border-color: var(--border);
+  background-color: transparent;
+  border-color: transparent;
 }
 .header-menu-btn.is-open:hover .header-menu-circle {
-  background-color: var(--surface-3);
-  border-color: var(--border-hover);
+  background-color: var(--accent-soft);
+  border-color: transparent;
   transform: rotate(90deg) scale(1.04);
 }
 
@@ -1027,19 +1027,8 @@ button, a {
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
   opacity: 0;
-  transform: translate3d(0, -18px, 0) scale(0.985);
-  transform-origin: top center;
+  transform: translate3d(0, -16px, 0);
   will-change: transform, opacity;
-  transition:
-    transform 0.56s var(--ease-expo),
-    opacity 0.36s var(--ease-expo);
-}
-.section-menu-overlay.is-open .section-menu-sheet {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-}
-.section-menu-sheet.is-menu-dragging {
-  transition: none !important;
 }
 
 .section-menu-inner {
@@ -1066,7 +1055,7 @@ button, a {
   }
 }
 
-/* Click-to-dismiss hit layer + crisp rounded seam border over the pushed-down page */
+/* Spring-coupled drag handle & tap-to-dismiss seam over the pushed-down page */
 .page-curtain-scrim {
   position: fixed;
   top: var(--menu-push-h, 520px);
@@ -1083,15 +1072,11 @@ button, a {
   visibility: hidden;
   pointer-events: none;
   cursor: grab;
-  transition:
-    opacity 0.28s var(--ease-expo),
-    transform 0.44s var(--ease-expo),
-    border-color 0.22s var(--ease-expo),
-    visibility 0s linear 0.28s;
+  will-change: transform, opacity;
+  transition: visibility 0s linear 0.42s;
 }
 .page-curtain-scrim.is-dragging {
   cursor: grabbing;
-  transition: none !important;
 }
 .page-curtain-scrim.is-dragging::before {
   width: 48px;
@@ -1116,21 +1101,17 @@ button, a {
   background-color: var(--border-hover);
   transform: translateX(-50%);
   transition:
-    width 0.24s var(--ease-expo),
-    background-color 0.22s var(--ease-expo);
+    width 0.22s var(--ease-expo),
+    background-color 0.2s var(--ease-expo);
 }
 .page-curtain-scrim:hover::before {
   width: 48px;
   background-color: var(--accent);
 }
 .page-curtain-scrim.is-open {
-  opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transition:
-    opacity 0.34s var(--ease-expo) 140ms,
-    border-color 0.22s var(--ease-expo),
-    visibility 0s linear 0s;
+  transition: visibility 0s linear 0s;
 }
 
 .section-menu-topbar {
@@ -4611,23 +4592,12 @@ code.code-root {
   background-color: var(--background);
   border-bottom: 1px solid var(--border);
   box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.22);
-  transition: transform 0.48s var(--ease-expo);
 }
-.page-curtain.is-menu-open,
-.page-curtain.is-menu-closing {
-  /* Hardware rectangular scissor clip (zero software rounded-mask re-rasterization during drag) */
-  clip-path: inset(var(--menu-clip-top, 0px) 0 0 0);
-  will-change: transform;
-}
-.page-curtain.is-menu-open {
-  transform: translate3d(0, var(--menu-push-h, 520px), 0);
+.page-curtain.is-menu-active {
+  /* Hardware rectangular scissor clip — spring loop drives transform directly at 144fps */
+  clip-path: inset(var(--menu-clip-top, 0px) 0 0 0 round 24px 24px 0 0);
   box-shadow: none;
-}
-.page-curtain.is-menu-closing {
-  transform: translate3d(0, 0, 0);
-}
-.page-curtain.is-menu-dragging {
-  transition: none !important;
+  will-change: transform;
 }
 @media (prefers-reduced-motion: reduce) {
   .page-curtain,
