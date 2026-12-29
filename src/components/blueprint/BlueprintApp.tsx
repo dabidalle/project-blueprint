@@ -572,21 +572,19 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
   };
 
   const toggleCheck = (id: number) => {
-    setChecks((prev) => {
-      const next = { ...prev, [id]: !prev[id] };
-      try {
-        localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore
-      }
-      const done = Object.values(next).filter(Boolean).length;
-      if (done === PREFLIGHT_ITEMS.length) {
-        showToast(`All ${PREFLIGHT_ITEMS.length} pre-flight checks complete!`, "success", {
-          key: "checklist-complete",
-        });
-      }
-      return next;
-    });
+    const next = { ...checks, [id]: !checks[id] };
+    setChecks(next);
+    try {
+      localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore
+    }
+    const done = Object.values(next).filter(Boolean).length;
+    if (done === PREFLIGHT_ITEMS.length && next[id]) {
+      showToast(`All ${PREFLIGHT_ITEMS.length} pre-flight checks complete!`, "success", {
+        key: "checklist-complete",
+      });
+    }
   };
 
   const resetChecklist = () => {
