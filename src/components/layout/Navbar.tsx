@@ -198,7 +198,7 @@ export function Navbar({
       sheetEl.style.setProperty("opacity", progress.toFixed(3));
     }
     if (scrimEl) {
-      scrimEl.style.setProperty("transform", `translate3d(0, ${(y - pushH).toFixed(2)}px, 0)`);
+      scrimEl.style.setProperty("transform", `translate3d(0, ${y.toFixed(2)}px, 0)`);
       scrimEl.style.setProperty("opacity", progress.toFixed(3));
       if (isArmed !== undefined) {
         scrimEl.classList.toggle("is-armed", isArmed);
@@ -286,10 +286,8 @@ export function Navbar({
     document.documentElement.style.setProperty("--menu-push-h", `${pushH}px`);
 
     if (menuOpen) {
-      if (!document.documentElement.style.getPropertyValue("--menu-clip-top")) {
-        const sy = Math.round(window.scrollY || window.pageYOffset || 0);
-        document.documentElement.style.setProperty("--menu-clip-top", `${sy}px`);
-      }
+      const sy = Math.round(window.scrollY || window.pageYOffset || 0);
+      document.documentElement.style.setProperty("--menu-clip-top", `${sy}px`);
       if (!s.dragging && s.target !== pushH) {
         runSpringTo(pushH, s.v);
       }
