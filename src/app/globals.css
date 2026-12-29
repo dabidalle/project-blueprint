@@ -1549,7 +1549,7 @@ button, a {
   padding: 0;
   border: none;
   border-radius: 0;
-  background-color: var(--chip-bg);
+  background: var(--chip-bg);
   color: var(--chip-ink);
   display: inline-flex;
   align-items: center;

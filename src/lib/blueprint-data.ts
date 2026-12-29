@@ -90,7 +90,7 @@ export const COLOR_SWATCHES: ColorSwatchItem[] = [
   { name: "Danger", token: "--danger", hex: "#ff3b5c", ink: "light", category: "semantic" },
   { name: "Alabaster Light", token: "--surface-cream", hex: "#faf9f6", ink: "dark", category: "brand" },
   { name: "Brand Crimson", token: "--accent", hex: "#dc2626", ink: "light", category: "brand" },
-  { name: "Champagne Gold", token: "--accent", hex: "#d4af37", ink: "dark", category: "brand" },
+  { name: "Champagne Gold", token: "--accent", hex: "#e6b84c", ink: "dark", category: "brand" },
   { name: "Royal Emerald", token: "--accent", hex: "#10b981", ink: "dark", category: "brand" },
   { name: "Sapphire Cobalt", token: "--accent", hex: "#2563eb", ink: "light", category: "brand" },
   { name: "Imperial Plum", token: "--accent", hex: "#9333ea", ink: "light", category: "brand" },

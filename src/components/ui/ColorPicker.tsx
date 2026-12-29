@@ -21,7 +21,7 @@ interface HsvColor {
 const LUXURY_PRESETS: Array<{ label: string; hex: string | null }> = [
   { label: "Auto (Theme Ink)", hex: null },
   { label: "Brand Crimson", hex: "#DC2626" },
-  { label: "Champagne Gold", hex: "#D4AF37" },
+  { label: "Champagne Gold", hex: "#E6B84C" },
   { label: "Royal Emerald", hex: "#10B981" },
   { label: "Sapphire Cobalt", hex: "#2563EB" },
   { label: "Imperial Plum", hex: "#9333EA" },
