@@ -199,15 +199,15 @@ html.light[data-accent="crimson"] {
 }
 
 html[data-accent="gold"] {
-  --accent: #d4af37;
+  --accent: #e6b84c;
   --accent-foreground: #09090b;
-  --accent-soft: rgba(212, 175, 55, 0.16);
+  --accent-soft: rgba(230, 184, 76, 0.16);
 }
 html.light[data-accent="gold"] {
-  --accent: #b88a1e;
+  --accent: #b57d14;
   --accent-foreground: #ffffff;
-  --accent-soft: rgba(184, 138, 30, 0.14);
-  --accent-ink: #8c650e;
+  --accent-soft: rgba(181, 125, 20, 0.14);
+  --accent-ink: #8a5e0a;
 }
 
 html[data-accent="emerald"] {
@@ -1603,7 +1603,7 @@ button, a {
   --chip-ink: #ffffff;
 }
 .accent-chip[data-set-accent="gold"] {
-  --chip-bg: #d4af37;
+  --chip-bg: linear-gradient(135deg, #f7de8b 0%, #d9a438 48%, #a67418 100%);
   --chip-ink: #09090b;
 }
 .accent-chip[data-set-accent="emerald"] {
