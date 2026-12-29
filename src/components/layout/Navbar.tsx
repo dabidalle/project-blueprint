@@ -86,10 +86,16 @@ export function Navbar({
   const dragRef = React.useRef<{
     pointerId: number;
     startY: number;
-    startTime: number;
+    lastY: number;
+    lastTime: number;
+    velocity: number;
     pushH: number;
     lastDy: number;
     moved: boolean;
+    rafId: number;
+    curtainEl: HTMLElement | null;
+    sheetEl: HTMLElement | null;
+    scrimEl: HTMLDivElement | null;
   } | null>(null);
 
   const handleScrimPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -98,66 +104,127 @@ export function Navbar({
       getComputedStyle(document.documentElement).getPropertyValue("--menu-push-h")
     );
     const pushH = Number.isFinite(rawPush) && rawPush > 0 ? rawPush : 420;
+    const curtainEl = document.querySelector<HTMLElement>(".page-curtain");
+    const sheetEl = innerRef.current?.parentElement ?? null;
+    const scrimEl = e.currentTarget;
+
     dragRef.current = {
       pointerId: e.pointerId,
       startY: e.clientY,
-      startTime: performance.now(),
+      lastY: e.clientY,
+      lastTime: performance.now(),
+      velocity: 0,
       pushH,
       lastDy: 0,
       moved: false,
+      rafId: 0,
+      curtainEl,
+      sheetEl,
+      scrimEl,
     };
-    e.currentTarget.setPointerCapture(e.pointerId);
-    const curtain = document.querySelector<HTMLElement>(".page-curtain");
-    curtain?.classList.add("is-menu-dragging");
-    e.currentTarget.classList.add("is-dragging");
+
+    scrimEl.setPointerCapture(e.pointerId);
+    curtainEl?.classList.add("is-menu-dragging");
+    sheetEl?.classList.add("is-menu-dragging");
+    scrimEl.classList.add("is-dragging");
   };
 
   const handleScrimPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
+
+    const now = performance.now();
+    const dt = Math.max(1, now - drag.lastTime);
+    const instVel = (e.clientY - drag.lastY) / dt;
+    // Exponential smoothing for silky velocity detection
+    drag.velocity = drag.velocity * 0.65 + instVel * 0.35;
+    drag.lastY = e.clientY;
+    drag.lastTime = now;
+
     const rawDy = e.clientY - drag.startY;
-    if (Math.abs(rawDy) > 6) drag.moved = true;
-    // Free 1:1 upward pull, gentle rubber-band resistance downward
+    if (Math.abs(rawDy) > 5) drag.moved = true;
+
+    // 1:1 upward pull, soft asymptotic rubber-band downward
     const dy =
       rawDy < 0
         ? Math.max(-drag.pushH, rawDy)
-        : Math.min(36, rawDy * 0.22);
+        : (38 * rawDy) / (rawDy + 120);
     drag.lastDy = dy;
-    const nextY = Math.max(0, drag.pushH + dy);
-    const curtain = document.querySelector<HTMLElement>(".page-curtain");
-    if (curtain) {
-      curtain.style.transform = `translate3d(0, ${nextY.toFixed(1)}px, 0)`;
+
+    if (!drag.rafId) {
+      drag.rafId = requestAnimationFrame(() => {
+        const d = dragRef.current;
+        if (!d) return;
+        d.rafId = 0;
+        const nextY = Math.max(0, d.pushH + d.lastDy);
+        const progress = Math.min(1, Math.max(0, nextY / d.pushH));
+        const threshold = Math.min(68, d.pushH * 0.2);
+        const armed = d.lastDy <= -threshold;
+
+        if (d.curtainEl) {
+          d.curtainEl.style.transform = `translate3d(0, ${nextY.toFixed(1)}px, 0)`;
+        }
+        if (d.scrimEl) {
+          d.scrimEl.style.transform = `translate3d(0, ${d.lastDy.toFixed(1)}px, 0)`;
+          d.scrimEl.classList.toggle("is-armed", armed);
+        }
+        if (d.sheetEl) {
+          const lift = (1 - progress) * -20;
+          const scale = 0.965 + progress * 0.035;
+          d.sheetEl.style.transform = `translate3d(0, ${lift.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+          d.sheetEl.style.opacity = `${(0.2 + progress * 0.8).toFixed(3)}`;
+        }
+      });
     }
-    e.currentTarget.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0)`;
   };
 
   const finishScrimDrag = (e: React.PointerEvent<HTMLDivElement>, cancelled: boolean) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
     dragRef.current = null;
+    if (drag.rafId) cancelAnimationFrame(drag.rafId);
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {
       // Ignore if already released
     }
 
-    const curtain = document.querySelector<HTMLElement>(".page-curtain");
-    curtain?.classList.remove("is-menu-dragging");
-    e.currentTarget.classList.remove("is-dragging");
-    if (curtain) curtain.style.transform = "";
-    e.currentTarget.style.transform = "";
+    const { curtainEl, sheetEl, scrimEl, lastDy, pushH, moved, velocity } = drag;
+    const threshold = Math.min(68, pushH * 0.2);
+    const shouldClose = !cancelled && (!moved || lastDy <= -threshold || velocity < -0.32);
 
-    if (cancelled) return;
-
-    const elapsed = Math.max(1, performance.now() - drag.startTime);
-    const velocity = drag.lastDy / elapsed; // negative = flicking up
-    const shouldClose =
-      !drag.moved ||
-      drag.lastDy <= -Math.min(72, drag.pushH * 0.22) ||
-      velocity < -0.35;
+    // Re-enable smooth CSS transitions FIRST so release interpolates from the exact finger position
+    curtainEl?.classList.remove("is-menu-dragging");
+    sheetEl?.classList.remove("is-menu-dragging");
+    scrimEl?.classList.remove("is-dragging", "is-armed");
 
     if (shouldClose) {
+      // Glide straight from current release position to closed (zero snapback!)
+      if (curtainEl) curtainEl.style.transform = "translate3d(0, 0, 0)";
+      if (scrimEl) {
+        scrimEl.style.transform = `translate3d(0, ${(-pushH).toFixed(1)}px, 0)`;
+        scrimEl.style.opacity = "0";
+      }
+      if (sheetEl) {
+        sheetEl.style.transform = "";
+        sheetEl.style.opacity = "";
+      }
       setMenuOpen(false);
+      setTimeout(() => {
+        if (curtainEl) curtainEl.style.transform = "";
+        if (scrimEl) {
+          scrimEl.style.transform = "";
+          scrimEl.style.opacity = "";
+        }
+      }, 540);
+    } else {
+      // Spring smoothly back to resting open state
+      if (curtainEl) curtainEl.style.transform = "";
+      if (scrimEl) scrimEl.style.transform = "";
+      if (sheetEl) {
+        sheetEl.style.transform = "";
+        sheetEl.style.opacity = "";
+      }
     }
   };
 

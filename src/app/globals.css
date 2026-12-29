@@ -1038,6 +1038,9 @@ button, a {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
 }
+.section-menu-sheet.is-menu-dragging {
+  transition: none !important;
+}
 
 .section-menu-inner {
   max-width: 80rem;
@@ -1091,7 +1094,11 @@ button, a {
   transition: none !important;
 }
 .page-curtain-scrim.is-dragging::before {
-  width: 52px;
+  width: 48px;
+  background-color: var(--foreground);
+}
+.page-curtain-scrim.is-armed::before {
+  width: 60px;
   background-color: var(--accent);
 }
 .light .page-curtain-scrim {
