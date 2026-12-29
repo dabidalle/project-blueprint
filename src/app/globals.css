@@ -1066,10 +1066,8 @@ button, a {
   z-index: 85;
   background-color: transparent;
   border-top: 1px solid var(--border);
-  border-inline: 1px solid var(--border-subtle);
   border-radius: 24px 24px 0 0;
   box-shadow: 0 -12px 36px -18px rgba(0, 0, 0, 0.42);
-  transform-origin: top center;
   touch-action: none;
   opacity: 0;
   visibility: hidden;
@@ -4596,15 +4594,9 @@ code.code-root {
   border-bottom: 1px solid var(--border);
   border-radius: 0 0 calc(var(--footer-p, 0) * 24px) calc(var(--footer-p, 0) * 24px);
   box-shadow: 0 14px 34px -20px rgba(9, 9, 11, 0.1);
-  transform-origin: center top;
-}
-.page-curtain.is-footer-revealing:not(.is-menu-active) {
-  transform: scaleX(calc(1 - var(--footer-p, 0) * 0.024));
-  border-inline: 1px solid var(--border-subtle);
-  will-change: transform;
 }
 .page-curtain.is-menu-active {
-  /* Hardware rectangular scissor clip — spring loop drives transform directly at 144fps */
+  /* Pure translation — zero scaleX re-rasterization */
   clip-path: inset(var(--menu-clip-top, 0px) 0 0 0 round 24px 24px 0 0);
   box-shadow: none;
   will-change: transform;
