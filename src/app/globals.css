@@ -6098,7 +6098,6 @@ html[data-input="touch"] .ui-tooltip {
    ========================================================================== */
 .section {
   position: relative;
-  overflow-x: clip;
 }
 
 .sacred-glyph-mask {
