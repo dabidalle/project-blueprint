@@ -3556,10 +3556,15 @@ code.code-root {
     opacity 0.3s var(--ease-expo),
     transform 0.36s var(--ease-expo);
 }
-.swatch-btn:hover .swatch-top,
 .swatch-btn:focus-visible .swatch-top {
   opacity: 0.22;
   transform: translate3d(0, -4px, 0);
+}
+@media (hover: hover) and (pointer: fine) {
+  .swatch-btn:hover .swatch-top {
+    opacity: 0.22;
+    transform: translate3d(0, -4px, 0);
+  }
 }
 .swatch-name {
   font-size: 0.74rem;
@@ -3597,7 +3602,6 @@ code.code-root {
     transform 0.4s var(--ease-expo),
     opacity 0.22s var(--ease-expo);
 }
-.swatch-btn:hover .swatch-hex-wrap,
 .swatch-btn:focus-visible .swatch-hex-wrap {
   transform: translate3d(50%, -50%, 0);
 }
@@ -3616,24 +3620,34 @@ code.code-root {
   transform: translate3d(0, 0, 0) scale(1);
   transition: transform 0.4s var(--ease-expo);
 }
-.swatch-btn:hover .swatch-hex,
 .swatch-btn:focus-visible .swatch-hex {
   transform: translate3d(-50%, 50%, 0) scale(1.24);
-}
-.swatch-btn:active .swatch-hex {
-  transform: translate3d(-50%, 50%, 0) scale(1.14);
 }
 .swatch-hex-char {
   display: inline-block;
   transform: translate3d(0, 0, 0);
   transition: transform 0.4s var(--ease-expo);
 }
-.swatch-btn:hover .swatch-hex-char,
 .swatch-btn:focus-visible .swatch-hex-char {
   transform: translate3d(calc(var(--ci) * 0.16em), 0, 0);
 }
-.swatch-btn:active .swatch-hex-char {
-  transform: translate3d(calc(var(--ci) * 0.09em), 0, 0);
+
+@media (hover: hover) and (pointer: fine) {
+  .swatch-btn:hover .swatch-hex-wrap {
+    transform: translate3d(50%, -50%, 0);
+  }
+  .swatch-btn:hover .swatch-hex {
+    transform: translate3d(-50%, 50%, 0) scale(1.24);
+  }
+  .swatch-btn:active .swatch-hex {
+    transform: translate3d(-50%, 50%, 0) scale(1.14);
+  }
+  .swatch-btn:hover .swatch-hex-char {
+    transform: translate3d(calc(var(--ci) * 0.16em), 0, 0);
+  }
+  .swatch-btn:active .swatch-hex-char {
+    transform: translate3d(calc(var(--ci) * 0.09em), 0, 0);
+  }
 }
 
 .swatch-copied-overlay {
