@@ -1,5 +1,3 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { ImageResponse } from "next/og";
 
 export const alt = "Blueprint.md — One blueprint. Every new repository.";
@@ -9,12 +7,46 @@ export const size = {
 };
 export const contentType = "image/png";
 
+const TTF_USER_AGENT =
+  "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10_6_8; de-at) AppleWebKit/533.21.1 (KHTML, like Gecko) Version/5.0.5 Safari/533.21.1";
+
+async function loadGoogleFont(family: string, weight: number, text: string): Promise<ArrayBuffer> {
+  const params = new URLSearchParams({
+    family: `${family}:wght@${weight}`,
+    text,
+  });
+  const cssRes = await fetch(`https://fonts.googleapis.com/css2?${params.toString()}`, {
+    headers: { "User-Agent": TTF_USER_AGENT },
+  });
+  if (!cssRes.ok) {
+    throw new Error(`Failed to fetch Google Font CSS for ${family} ${weight}`);
+  }
+  const css = await cssRes.text();
+  const match = css.match(/src:\s*url\(([^)]+)\)\s*format\('(?:truetype|opentype)'\)/);
+  if (!match?.[1]) {
+    throw new Error(`Could not resolve font file URL for ${family} ${weight}`);
+  }
+  const fontRes = await fetch(match[1]);
+  if (!fontRes.ok) {
+    throw new Error(`Failed to fetch font binary for ${family} ${weight}`);
+  }
+  return fontRes.arrayBuffer();
+}
+
 export default async function OpenGraphImage() {
-  const fontsDir = path.join(process.cwd(), "public", "fonts");
-  const [lineSeedHeavy, jetbrainsMono] = await Promise.all([
-    readFile(path.join(fontsDir, "LINESeedSans_W_He.ttf")),
-    readFile(path.join(fontsDir, "JetBrainsMono-SemiBold.ttf")),
-  ]);
+  const brandTitle = "Blueprint";
+  const brandExt = ".md";
+  const lineOne = "One blueprint.";
+  const lineTwo = "Every new repository.";
+  const subtitle = "Architecture, tokens, typography, and UI primitives for every new build.";
+
+  const [interBold, interMedium, interRegular, jetbrainsMonoMedium] =
+    await Promise.all([
+      loadGoogleFont("Inter", 700, `${brandTitle}${lineOne}`),
+      loadGoogleFont("Inter", 500, lineTwo),
+      loadGoogleFont("Inter", 400, subtitle),
+      loadGoogleFont("JetBrains Mono", 500, brandExt),
+    ]);
 
   return new ImageResponse(
     (
@@ -23,128 +55,103 @@ export default async function OpenGraphImage() {
           width: "100%",
           height: "100%",
           display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
           backgroundColor: "#000000",
-          backgroundImage:
-            "radial-gradient(ellipse 72% 52% at 50% 0%, rgba(255, 255, 255, 0.055), transparent 72%)",
-          padding: "40px",
-          fontFamily: "LINE Seed Sans",
+          backgroundImage: [
+            "radial-gradient(ellipse 72% 58% at 18% 12%, rgba(255, 255, 255, 0.085), transparent 68%)",
+            "radial-gradient(ellipse 52% 48% at 88% 90%, rgba(255, 255, 255, 0.04), transparent 65%)",
+          ].join(", "),
+          padding: "76px 88px 80px",
+          fontFamily: "Inter",
         }}
       >
+        {/* Wordmark */}
         <div
           style={{
-            width: "100%",
-            height: "100%",
             display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            borderRadius: "24px",
-            border: "1px solid #1a1a1e",
-            padding: "58px 68px",
+            alignItems: "baseline",
+            gap: "2px",
           }}
         >
-          {/* Wordmark */}
-          <div
+          <span
             style={{
-              display: "flex",
-              alignItems: "baseline",
-              gap: "2px",
+              fontFamily: "Inter",
+              fontWeight: 700,
+              fontSize: "34px",
+              letterSpacing: "-0.03em",
+              color: "#fafafa",
             }}
           >
-            <span
-              style={{
-                fontFamily: "LINE Seed Sans",
-                fontWeight: 900,
-                fontSize: "30px",
-                letterSpacing: "-0.04em",
-                color: "#fafafa",
-              }}
-            >
-              Blueprint
-            </span>
-            <span
-              style={{
-                fontFamily: "JetBrains Mono",
-                fontWeight: 600,
-                fontSize: "21px",
-                letterSpacing: "-0.02em",
-                color: "#8e8e93",
-              }}
-            >
-              .md
-            </span>
-          </div>
+            {brandTitle}
+          </span>
+          <span
+            style={{
+              fontFamily: "JetBrains Mono",
+              fontWeight: 500,
+              fontSize: "23px",
+              letterSpacing: "-0.02em",
+              color: "#71717a",
+            }}
+          >
+            {brandExt}
+          </span>
+        </div>
 
-          {/* Focal Statement */}
-          <div
+        {/* Focal Headline */}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px",
+            marginLeft: "-4px",
+          }}
+        >
+          <span
             style={{
-              display: "flex",
-              flexDirection: "column",
-              marginLeft: "-4px",
+              fontFamily: "Inter",
+              fontWeight: 700,
+              fontSize: "88px",
+              lineHeight: 1.02,
+              letterSpacing: "-0.045em",
+              color: "#ffffff",
             }}
           >
-            <span
-              style={{
-                fontFamily: "LINE Seed Sans",
-                fontWeight: 900,
-                fontSize: "84px",
-                lineHeight: 0.98,
-                letterSpacing: "-0.048em",
-                color: "#fafafa",
-              }}
-            >
-              One blueprint.
-            </span>
-            <span
-              style={{
-                fontFamily: "LINE Seed Sans",
-                fontWeight: 900,
-                fontSize: "84px",
-                lineHeight: 1.02,
-                letterSpacing: "-0.048em",
-                color: "#71717a",
-              }}
-            >
-              Every new repository.
-            </span>
-          </div>
+            {lineOne}
+          </span>
+          <span
+            style={{
+              fontFamily: "Inter",
+              fontWeight: 500,
+              fontSize: "88px",
+              lineHeight: 1.04,
+              letterSpacing: "-0.042em",
+              color: "#71717a",
+            }}
+          >
+            {lineTwo}
+          </span>
+        </div>
 
-          {/* Minimal Monochrome Swatch Signature */}
-          <div
+        {/* Clean Descriptor */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+          }}
+        >
+          <span
             style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-              paddingTop: "24px",
-              borderTop: "1px solid #18181b",
+              fontFamily: "Inter",
+              fontWeight: 400,
+              fontSize: "25px",
+              lineHeight: 1.35,
+              letterSpacing: "-0.015em",
+              color: "#8e8e93",
             }}
           >
-            {["#000000", "#141414", "#71717a", "#fafafa"].map((hex) => (
-              <div
-                key={hex}
-                style={{
-                  width: "22px",
-                  height: "22px",
-                  borderRadius: "6px",
-                  padding: "3px",
-                  border: "1px solid #27272a",
-                  backgroundColor: "#0a0a0a",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <div
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    borderRadius: "3px",
-                    backgroundColor: hex,
-                    border: hex === "#000000" ? "1px solid #27272a" : "none",
-                  }}
-                />
-              </div>
-            ))}
-          </div>
+            {subtitle}
+          </span>
         </div>
       </div>
     ),
@@ -152,15 +159,27 @@ export default async function OpenGraphImage() {
       ...size,
       fonts: [
         {
-          name: "LINE Seed Sans",
-          data: lineSeedHeavy,
-          weight: 900,
+          name: "Inter",
+          data: interBold,
+          weight: 700,
+          style: "normal",
+        },
+        {
+          name: "Inter",
+          data: interMedium,
+          weight: 500,
+          style: "normal",
+        },
+        {
+          name: "Inter",
+          data: interRegular,
+          weight: 400,
           style: "normal",
         },
         {
           name: "JetBrains Mono",
-          data: jetbrainsMono,
-          weight: 600,
+          data: jetbrainsMonoMedium,
+          weight: 500,
           style: "normal",
         },
       ],
