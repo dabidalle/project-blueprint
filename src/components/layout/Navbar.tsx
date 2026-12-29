@@ -83,6 +83,83 @@ export function Navbar({
 
   const progressRef = React.useRef<HTMLDivElement>(null);
   const innerRef = React.useRef<HTMLDivElement>(null);
+  const dragRef = React.useRef<{
+    pointerId: number;
+    startY: number;
+    startTime: number;
+    pushH: number;
+    lastDy: number;
+    moved: boolean;
+  } | null>(null);
+
+  const handleScrimPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!menuOpen || (e.pointerType === "mouse" && e.button !== 0)) return;
+    const rawPush = parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue("--menu-push-h")
+    );
+    const pushH = Number.isFinite(rawPush) && rawPush > 0 ? rawPush : 420;
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startY: e.clientY,
+      startTime: performance.now(),
+      pushH,
+      lastDy: 0,
+      moved: false,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const curtain = document.querySelector<HTMLElement>(".page-curtain");
+    curtain?.classList.add("is-menu-dragging");
+    e.currentTarget.classList.add("is-dragging");
+  };
+
+  const handleScrimPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const rawDy = e.clientY - drag.startY;
+    if (Math.abs(rawDy) > 6) drag.moved = true;
+    // Free 1:1 upward pull, gentle rubber-band resistance downward
+    const dy =
+      rawDy < 0
+        ? Math.max(-drag.pushH, rawDy)
+        : Math.min(36, rawDy * 0.22);
+    drag.lastDy = dy;
+    const nextY = Math.max(0, drag.pushH + dy);
+    const curtain = document.querySelector<HTMLElement>(".page-curtain");
+    if (curtain) {
+      curtain.style.transform = `translate3d(0, ${nextY.toFixed(1)}px, 0)`;
+    }
+    e.currentTarget.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0)`;
+  };
+
+  const finishScrimDrag = (e: React.PointerEvent<HTMLDivElement>, cancelled: boolean) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    dragRef.current = null;
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignore if already released
+    }
+
+    const curtain = document.querySelector<HTMLElement>(".page-curtain");
+    curtain?.classList.remove("is-menu-dragging");
+    e.currentTarget.classList.remove("is-dragging");
+    if (curtain) curtain.style.transform = "";
+    e.currentTarget.style.transform = "";
+
+    if (cancelled) return;
+
+    const elapsed = Math.max(1, performance.now() - drag.startTime);
+    const velocity = drag.lastDy / elapsed; // negative = flicking up
+    const shouldClose =
+      !drag.moved ||
+      drag.lastDy <= -Math.min(72, drag.pushH * 0.22) ||
+      velocity < -0.35;
+
+    if (shouldClose) {
+      setMenuOpen(false);
+    }
+  };
 
   // Measure real revealed menu height so .page-curtain drops by the exact amount
   React.useEffect(() => {
@@ -323,11 +400,22 @@ export function Navbar({
         </div>
       </div>
 
-      {/* Click-to-dismiss scrim over the pushed-down website page */}
+      {/* Interactive drag-up handle & tap-to-dismiss layer over the pushed-down website page */}
       <div
         className={cn("page-curtain-scrim", menuOpen && "is-open")}
-        aria-hidden="true"
-        onClick={() => setMenuOpen(false)}
+        role="button"
+        tabIndex={menuOpen ? 0 : -1}
+        aria-label="Drag up or tap to close menu"
+        onPointerDown={handleScrimPointerDown}
+        onPointerMove={handleScrimPointerMove}
+        onPointerUp={(e) => finishScrimDrag(e, false)}
+        onPointerCancel={(e) => finishScrimDrag(e, true)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setMenuOpen(false);
+          }
+        }}
       />
     </>
   );
