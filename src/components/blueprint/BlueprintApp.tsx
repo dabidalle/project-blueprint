@@ -925,9 +925,6 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
 
         {/* Section 02 — Core Tech Stack */}
         <section className="section reveal section-contain" id="section-2">
-          <span className="glyph-watermark" aria-hidden="true">
-            <SacredGlyph id="djed" />
-          </span>
           <div className="section-head">
             <span className="section-num">Section 02</span>
             <h2 className="section-title">Core Tech Stack &amp; When to Use What</h2>
