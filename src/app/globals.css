@@ -435,8 +435,8 @@ html.is-kinetic-scroll {
 
 @keyframes hero-arrive {
   0% {
-    opacity: 0.72;
-    transform: translate3d(0, 8px, 0);
+    opacity: 0.78;
+    transform: translate3d(0, 12px, 0);
   }
   100% {
     opacity: 1;
@@ -444,7 +444,23 @@ html.is-kinetic-scroll {
   }
 }
 .hero.is-arrived {
-  animation: hero-arrive 0.32s var(--ease-expo) both;
+  animation: hero-arrive 0.44s var(--ease-expo) both;
+}
+
+/* Smooth GPU-composited two-stage Back-to-Top lift & land */
+main.is-top-ascending {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 0.18s cubic-bezier(0.4, 0, 1, 1),
+    transform 0.18s cubic-bezier(0.4, 0, 1, 1);
+}
+main.is-top-landing {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.42s var(--ease-expo),
+    transform 0.46s var(--ease-expo);
 }
 
 input,
@@ -2838,7 +2854,8 @@ code.code-root {
   background-color: var(--surface-2);
 }
 
-.ft-dir-row:not(.is-leaf) {
+.ft-dir-row:not(.is-leaf),
+.ft-file-row {
   cursor: pointer;
 }
 .ft-dir-row .ft-name {
@@ -2848,9 +2865,13 @@ code.code-root {
 .ft-file-row .ft-name {
   font-weight: 400;
   color: var(--text-secondary);
+  transition: color 0.16s var(--ease-expo);
 }
 .ft-row:hover .ft-name {
   color: var(--foreground);
+}
+.ft-file-row.is-copied .ft-name {
+  color: var(--success);
 }
 
 .ft-main {
@@ -2864,7 +2885,7 @@ code.code-root {
 .ft-chevron {
   color: var(--muted);
   flex-shrink: 0;
-  transition: transform 0.2s var(--ease-expo), color 0.16s ease;
+  transition: transform 0.24s var(--ease-expo), color 0.16s ease;
 }
 .ft-chevron.is-open {
   transform: rotate(90deg);
@@ -2876,6 +2897,79 @@ code.code-root {
   width: 12px;
   height: 12px;
   flex-shrink: 0;
+}
+
+/* Blurry icon morph stage (Folder closed <-> open, File copy <-> tick) */
+.ft-icon-stage,
+.ft-file-copy-hint {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.ft-icon-layer {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    opacity 0.22s var(--ease-expo),
+    filter 0.22s var(--ease-expo),
+    transform 0.24s var(--ease-expo);
+}
+.ft-icon-stage .ft-icon-closed,
+.ft-file-copy-hint .ft-icon-closed {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+.ft-icon-stage .ft-icon-opened,
+.ft-file-copy-hint .ft-icon-opened {
+  opacity: 0;
+  filter: blur(3px);
+  transform: scale(0.76);
+  pointer-events: none;
+}
+.ft-icon-stage.is-open .ft-icon-closed,
+.ft-file-copy-hint.is-copied .ft-icon-closed {
+  opacity: 0;
+  filter: blur(3px);
+  transform: scale(0.76);
+  pointer-events: none;
+}
+.ft-icon-stage.is-open .ft-icon-opened,
+.ft-file-copy-hint.is-copied .ft-icon-opened {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+
+.ft-file-copy-hint {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  opacity: 0;
+  filter: blur(3px);
+  transform: translate3d(-3px, 0, 0) scale(0.86);
+  transition:
+    opacity 0.2s var(--ease-expo),
+    filter 0.2s var(--ease-expo),
+    transform 0.22s var(--ease-expo),
+    color 0.18s var(--ease-expo);
+}
+.ft-file-row:hover .ft-file-copy-hint,
+.ft-file-row:focus-visible .ft-file-copy-hint {
+  opacity: 0.78;
+  filter: blur(0);
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.ft-file-row.is-copied .ft-file-copy-hint {
+  opacity: 1;
+  filter: blur(0);
+  transform: translate3d(0, 0, 0) scale(1);
+  color: var(--success);
 }
 
 .ft-icon {
@@ -2905,6 +2999,19 @@ code.code-root {
   border-radius: var(--radius-full);
   padding: 0.05rem 0.4rem;
   line-height: 1.4;
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+  transition:
+    opacity 0.2s var(--ease-expo),
+    filter 0.2s var(--ease-expo),
+    transform 0.22s var(--ease-expo);
+}
+.ft-count.is-hidden {
+  opacity: 0;
+  filter: blur(3px);
+  transform: scale(0.84);
+  pointer-events: none;
 }
 
 .ft-comment {
@@ -2923,9 +3030,57 @@ code.code-root {
   }
 }
 
+/* Header locked-width blurry swap stage (zero layout shift between Expand/Collapse & Copy/Copied) */
+.ft-swap-stage {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
+}
+.ft-swap-item {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+  transition:
+    opacity 0.22s var(--ease-expo),
+    filter 0.22s var(--ease-expo),
+    transform 0.24s var(--ease-expo);
+}
+.ft-swap-item.is-hidden {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.92);
+  pointer-events: none;
+}
 .ft-toggle-all {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
+}
+.ft-meta-open {
+  display: none;
+}
+@media (min-width: 640px) {
+  .ft-meta-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.08rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-icon-layer,
+  .ft-file-copy-hint,
+  .ft-count,
+  .ft-swap-item,
+  .ft-chevron {
+    transition: none !important;
+    filter: none !important;
+  }
 }
 
 /* Color Token Studio — True Edge-to-Edge Zero-Gap Wall + Center-Stretch Hex */

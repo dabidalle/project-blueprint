@@ -3,6 +3,7 @@
 import * as React from "react";
 import { AnimatePresence, m } from "framer-motion";
 import {
+  AddIcon,
   ArrowRightIcon,
   CopyIcon,
   DatabaseGlyph,
@@ -10,8 +11,10 @@ import {
   FileGlyph,
   FolderIcon,
   FolderOpenGlyph,
+  RemoveIcon,
   TickIcon,
 } from "@/components/ui/Icons";
+import { MorphNumber } from "@/components/ui/MorphNumber";
 import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/lib/cn";
 
@@ -104,6 +107,35 @@ function collectExpandableIds(node: FileTreeNode, out: string[] = []): string[] 
   return out;
 }
 
+function collectTopLevelExpandableIds(root: FileTreeNode): string[] {
+  return root.children
+    .filter((child) => child.kind === "dir" && child.children.length > 0)
+    .map((child) => child.id);
+}
+
+function getRelativePath(rootName: string, nodeId: string): string {
+  return nodeId.startsWith(rootName) ? nodeId.slice(rootName.length) : nodeId;
+}
+
+async function copyTextToClipboard(text: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+    } catch {
+      // Ignore clipboard errors
+    }
+    document.body.removeChild(ta);
+  }
+}
+
 function renderFileIcon(name: string) {
   if (name === "schema.prisma" || name.endsWith(".prisma")) {
     return <DatabaseGlyph className="hi-sm ft-icon ft-icon-db" />;
@@ -119,11 +151,27 @@ function renderFileIcon(name: string) {
 
 interface TreeBranchProps {
   nodes: FileTreeNode[];
+  rootName: string;
+  depth: number;
+  isBulkTransition: boolean;
   openDirs: Record<string, boolean>;
+  copiedPath: string | null;
   onToggleDir: (id: string) => void;
+  onCopyFilePath: (path: string) => void;
 }
 
-function TreeBranch({ nodes, openDirs, onToggleDir }: TreeBranchProps) {
+function TreeBranch({
+  nodes,
+  rootName,
+  depth,
+  isBulkTransition,
+  openDirs,
+  copiedPath,
+  onToggleDir,
+  onCopyFilePath,
+}: TreeBranchProps) {
+  const cascadeDelay = isBulkTransition ? Math.min(depth - 1, 3) * 0.04 : 0;
+
   return (
     <div className="ft-children" role="group">
       {nodes.map((node) => {
@@ -156,21 +204,27 @@ function TreeBranch({ nodes, openDirs, onToggleDir }: TreeBranchProps) {
             >
               <button
                 type="button"
-                className="ft-row ft-dir-row"
+                className={cn("ft-row ft-dir-row", isOpen && "is-open")}
                 aria-expanded={isOpen}
                 onClick={() => onToggleDir(node.id)}
               >
                 <span className="ft-main">
                   <ArrowRightIcon className={cn("hi-xs ft-chevron", isOpen && "is-open")} />
-                  {isOpen ? (
-                    <FolderOpenGlyph className="hi-sm ft-icon ft-icon-dir is-open" />
-                  ) : (
-                    <FolderIcon className="hi-sm ft-icon ft-icon-dir" />
-                  )}
+                  <span className={cn("ft-icon-stage", isOpen && "is-open")} aria-hidden="true">
+                    <span className="ft-icon-layer ft-icon-closed">
+                      <FolderIcon className="hi-sm ft-icon ft-icon-dir" />
+                    </span>
+                    <span className="ft-icon-layer ft-icon-opened">
+                      <FolderOpenGlyph className="hi-sm ft-icon ft-icon-dir is-open" />
+                    </span>
+                  </span>
                   <span className="ft-name">{node.name}</span>
-                  {!isOpen && (
-                    <span className="ft-count tabular-nums">{node.children.length}</span>
-                  )}
+                  <span
+                    className={cn("ft-count tabular-nums", isOpen && "is-hidden")}
+                    aria-hidden={isOpen}
+                  >
+                    {node.children.length}
+                  </span>
                 </span>
                 {node.comment && <span className="ft-comment">{node.comment}</span>}
               </button>
@@ -179,16 +233,42 @@ function TreeBranch({ nodes, openDirs, onToggleDir }: TreeBranchProps) {
                 {isOpen && (
                   <m.div
                     key={`${node.id}-children`}
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.24, ease: TREE_EASE }}
+                    initial={{ height: 0, opacity: 0, y: -4, filter: "blur(4px)" }}
+                    animate={{
+                      height: "auto",
+                      opacity: 1,
+                      y: 0,
+                      filter: "blur(0px)",
+                      transition: {
+                        height: { duration: 0.34, delay: cascadeDelay, ease: TREE_EASE },
+                        opacity: { duration: 0.24, delay: cascadeDelay + 0.03, ease: TREE_EASE },
+                        y: { duration: 0.28, delay: cascadeDelay, ease: TREE_EASE },
+                        filter: { duration: 0.26, delay: cascadeDelay + 0.02, ease: TREE_EASE },
+                      },
+                    }}
+                    exit={{
+                      height: 0,
+                      opacity: 0,
+                      y: -4,
+                      filter: "blur(4px)",
+                      transition: {
+                        height: { duration: 0.28, ease: TREE_EASE },
+                        opacity: { duration: 0.16, ease: TREE_EASE },
+                        y: { duration: 0.2, ease: TREE_EASE },
+                        filter: { duration: 0.18, ease: TREE_EASE },
+                      },
+                    }}
                     style={{ overflow: "hidden" }}
                   >
                     <TreeBranch
                       nodes={node.children}
+                      rootName={rootName}
+                      depth={depth + 1}
+                      isBulkTransition={isBulkTransition}
                       openDirs={openDirs}
+                      copiedPath={copiedPath}
                       onToggleDir={onToggleDir}
+                      onCopyFilePath={onCopyFilePath}
                     />
                   </m.div>
                 )}
@@ -197,16 +277,35 @@ function TreeBranch({ nodes, openDirs, onToggleDir }: TreeBranchProps) {
           );
         }
 
+        const relPath = getRelativePath(rootName, node.id);
+        const isFileCopied = copiedPath === relPath;
+
         return (
           <div key={node.id} className="ft-node" role="treeitem" aria-selected={false}>
-            <div className="ft-row ft-file-row">
+            <button
+              type="button"
+              className={cn("ft-row ft-file-row", isFileCopied && "is-copied")}
+              onClick={() => onCopyFilePath(relPath)}
+              title={`Copy path: ${relPath}`}
+            >
               <span className="ft-main">
                 <span className="ft-chevron-spacer" aria-hidden="true" />
                 {renderFileIcon(node.name)}
                 <span className="ft-name">{node.name}</span>
+                <span
+                  className={cn("ft-file-copy-hint", isFileCopied && "is-copied")}
+                  aria-hidden="true"
+                >
+                  <span className="ft-icon-layer ft-icon-closed">
+                    <CopyIcon className="hi-xs" />
+                  </span>
+                  <span className="ft-icon-layer ft-icon-opened">
+                    <TickIcon className="hi-xs" />
+                  </span>
+                </span>
               </span>
               {node.comment && <span className="ft-comment">{node.comment}</span>}
-            </div>
+            </button>
           </div>
         );
       })}
@@ -224,28 +323,39 @@ export function FileTreePanel({
   const root = React.useMemo(() => parseFolderTree(rawTree), [rawTree]);
   const expandableIds = React.useMemo(() => collectExpandableIds(root), [root]);
 
+  // Compact initial state: top-level folders open, nested folders collapsed
   const [openDirs, setOpenDirs] = React.useState<Record<string, boolean>>(() => {
+    const parsed = parseFolderTree(rawTree);
+    const topLevel = new Set(collectTopLevelExpandableIds(parsed));
     const initial: Record<string, boolean> = {};
-    for (const id of collectExpandableIds(parseFolderTree(rawTree))) {
-      initial[id] = true;
+    for (const id of collectExpandableIds(parsed)) {
+      initial[id] = topLevel.has(id);
     }
     return initial;
   });
 
+  const [isBulkTransition, setIsBulkTransition] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
-  const [morphing, setMorphing] = React.useState(false);
+  const [copiedPath, setCopiedPath] = React.useState<string | null>(null);
   const copyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const fileCopyTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   React.useEffect(() => {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      if (fileCopyTimerRef.current) clearTimeout(fileCopyTimerRef.current);
     };
   }, []);
 
-  const allExpanded =
-    expandableIds.length > 0 && expandableIds.every((id) => Boolean(openDirs[id]));
+  const openCount = React.useMemo(
+    () => expandableIds.reduce((count, id) => count + (openDirs[id] ? 1 : 0), 0),
+    [expandableIds, openDirs]
+  );
+
+  const allExpanded = expandableIds.length > 0 && openCount === expandableIds.length;
 
   const handleToggleDir = React.useCallback((id: string) => {
+    setIsBulkTransition(false);
     setOpenDirs((prev) => ({ ...prev, [id]: !prev[id] }));
   }, []);
 
@@ -255,41 +365,30 @@ export function FileTreePanel({
     for (const id of expandableIds) {
       next[id] = nextState;
     }
+    setIsBulkTransition(true);
     setOpenDirs(next);
   };
 
+  const handleCopyFilePath = React.useCallback(
+    async (path: string) => {
+      await copyTextToClipboard(path);
+      if (fileCopyTimerRef.current) clearTimeout(fileCopyTimerRef.current);
+      setCopiedPath(path);
+      showToast(`Copied ${path}`, "success", { key: "clipboard-copy" });
+      fileCopyTimerRef.current = setTimeout(() => {
+        setCopiedPath(null);
+      }, 1500);
+    },
+    [showToast]
+  );
+
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(rawTree);
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = rawTree;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-      } catch {
-        // Ignore clipboard errors
-      }
-      document.body.removeChild(ta);
-    }
-
+    await copyTextToClipboard(rawTree);
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-    setMorphing(true);
-    setTimeout(() => {
-      setCopied(true);
-      setMorphing(false);
-    }, 90);
+    setCopied(true);
     showToast("Copied folder tree", "success", { key: "clipboard-copy" });
-
     copyTimerRef.current = setTimeout(() => {
-      setMorphing(true);
-      setTimeout(() => {
-        setCopied(false);
-        setMorphing(false);
-      }, 90);
+      setCopied(false);
     }, 1800);
   };
 
@@ -299,22 +398,44 @@ export function FileTreePanel({
         <span className="code-title-label">{title}</span>
         <div className="code-header-right">
           {expandableIds.length > 0 && (
-            <button
-              type="button"
-              className="btn btn-sm btn-ghost ft-toggle-all"
-              onClick={handleToggleAll}
-            >
-              {allExpanded ? "Collapse all" : "Expand all"}
-            </button>
+            <>
+              <span className="code-meta-count tabular-nums ft-meta-open">
+                <MorphNumber value={openCount} numericValue={openCount} />/{expandableIds.length}{" "}
+                open
+              </span>
+              <button
+                type="button"
+                className={cn("btn btn-sm ft-toggle-all", allExpanded && "is-expanded")}
+                onClick={handleToggleAll}
+                aria-label={allExpanded ? "Collapse all folders" : "Expand all folders"}
+              >
+                <span className="ft-swap-stage">
+                  <span className={cn("ft-swap-item", allExpanded && "is-hidden")}>
+                    <AddIcon className="hi-xs" />
+                    <span>Expand all</span>
+                  </span>
+                  <span className={cn("ft-swap-item", !allExpanded && "is-hidden")}>
+                    <RemoveIcon className="hi-xs" />
+                    <span>Collapse all</span>
+                  </span>
+                </span>
+              </button>
+            </>
           )}
           <button
             type="button"
-            className={cn("btn btn-sm copy-active-btn", copied && "btn-copied")}
+            className={cn("btn btn-sm copy-active-btn ft-copy-btn", copied && "btn-copied")}
             onClick={handleCopy}
           >
-            <span className={cn("inline-flex items-center gap-1.5", morphing && "is-blur-morph")}>
-              {copied ? <TickIcon className="hi-sm" /> : <CopyIcon className="hi-sm" />}
-              <span>{copied ? "Copied" : copyLabel}</span>
+            <span className="ft-swap-stage">
+              <span className={cn("ft-swap-item", copied && "is-hidden")}>
+                <CopyIcon className="hi-sm" />
+                <span>{copyLabel}</span>
+              </span>
+              <span className={cn("ft-swap-item", !copied && "is-hidden")}>
+                <TickIcon className="hi-sm" />
+                <span>Copied</span>
+              </span>
             </span>
           </button>
         </div>
@@ -328,8 +449,13 @@ export function FileTreePanel({
         </div>
         <TreeBranch
           nodes={root.children}
+          rootName={root.name}
+          depth={1}
+          isBulkTransition={isBulkTransition}
           openDirs={openDirs}
+          copiedPath={copiedPath}
           onToggleDir={handleToggleDir}
+          onCopyFilePath={handleCopyFilePath}
         />
       </div>
     </div>
