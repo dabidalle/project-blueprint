@@ -9,6 +9,7 @@ import {
   MenuIcon,
   MoonIcon,
   SunIcon,
+  TickIcon,
 } from "@/components/ui/Icons";
 import {
   ACCENT_KEYS,
@@ -33,68 +34,33 @@ export interface NavbarProps {
 function AccentPicker({
   accent,
   onSelect,
-  isOpen,
   canHover,
 }: {
   accent: AccentKey;
   onSelect: (next: AccentKey, event?: React.MouseEvent<HTMLElement>) => void;
-  isOpen: boolean;
   canHover: boolean;
 }) {
-  const ringRef = React.useRef<HTMLSpanElement>(null);
-  const btnRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
-
-  const moveRing = React.useCallback((key: AccentKey, instant: boolean) => {
-    const ring = ringRef.current;
-    const btn = btnRefs.current[key];
-    if (!ring || !btn || btn.offsetWidth <= 0 || btn.offsetHeight <= 0) return;
-    if (instant) ring.classList.add("is-instant");
-    ring.style.width = `${btn.offsetWidth}px`;
-    ring.style.height = `${btn.offsetHeight}px`;
-    ring.style.transform = `translate3d(${btn.offsetLeft}px, ${btn.offsetTop}px, 0)`;
-    ring.style.opacity = "1";
-    if (instant) {
-      void ring.offsetWidth;
-      ring.classList.remove("is-instant");
-    }
-  }, []);
-
-  React.useEffect(() => {
-    moveRing(accent, false);
-  }, [accent, moveRing]);
-
-  React.useEffect(() => {
-    if (!isOpen) return;
-    const frame = requestAnimationFrame(() => moveRing(accent, true));
-    const onResize = () => moveRing(accent, true);
-    window.addEventListener("resize", onResize);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", onResize);
-    };
-  }, [accent, isOpen, moveRing]);
-
   return (
     <div className="accent-picker" role="group" aria-label="Brand accent color">
-      <span ref={ringRef} className="accent-active-ring" aria-hidden="true" />
       {ACCENT_KEYS.map((key) => {
         const meta = ACCENT_META[key];
         const isActive = accent === key;
         return (
           <button
             key={key}
-            ref={(el) => {
-              btnRefs.current[key] = el;
-            }}
             type="button"
-            className={cn("accent-dot", isActive && "is-active")}
+            className={cn("accent-chip", isActive && "is-active")}
             data-set-accent={key}
             data-tooltip={canHover ? meta.label : undefined}
             data-tooltip-swatch={canHover ? meta.swatch : undefined}
             aria-label={`${meta.label} accent`}
             aria-pressed={isActive}
             onClick={(e) => onSelect(key, e)}
-          />
+          >
+            <span className="accent-chip-check" aria-hidden="true">
+              <TickIcon className="hi-xs" />
+            </span>
+          </button>
         );
       })}
     </div>
@@ -309,7 +275,6 @@ export function Navbar({
                   <AccentPicker
                     accent={accent}
                     onSelect={setAccent}
-                    isOpen={menuOpen}
                     canHover={canHover}
                   />
                 </div>
