@@ -70,11 +70,27 @@ const WEIGHT_OPTIONS = [
 ];
 
 const DROPDOWN_OPTIONS = [
-  "Next.js App Router",
-  "Neon Postgres + Prisma",
-  "Upstash Redis + Ratelimit",
-  "Vercel Edge + Blob",
-];
+  {
+    label: "Next.js App Router",
+    tag: "RSC · Turbopack",
+    detail: "Server-first routing, streaming layouts & zero client bloat",
+  },
+  {
+    label: "Neon Postgres + Prisma",
+    tag: "Serverless SQL",
+    detail: "Branchable Postgres with typed migrations & pooled adapter",
+  },
+  {
+    label: "Upstash Redis + Ratelimit",
+    tag: "HTTP · Edge",
+    detail: "Sub-millisecond sliding-window rate limits & ephemeral cache",
+  },
+  {
+    label: "Vercel Edge + Blob",
+    tag: "Global CDN",
+    detail: "Immutable asset delivery with signed streaming uploads",
+  },
+] as const;
 
 const DENSITY_OPTIONS = ["Compact", "Comfortable", "Spacious"] as const;
 const ORM_OPTIONS = [
@@ -178,7 +194,12 @@ export function DesignSystemSection({
   const [swatchFilter, setSwatchFilter] = React.useState<SwatchFilter>("all");
   const [swatchesExpanded, setSwatchesExpanded] = React.useState(false);
   const [copiedSwatch, setCopiedSwatch] = React.useState<string | null>(null);
+  // Smooth height glide ONLY during filter switches; stays "auto" so CSS Grid expand/collapse runs natively at 60fps
+  const [stageHeight, setStageHeight] = React.useState<number | "auto">("auto");
+  const filterHeightTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const swatchTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const swatchMeasureRef = React.useRef<HTMLDivElement>(null);
+  const swatchToolbarRef = React.useRef<HTMLDivElement>(null);
   const swatchPillRef = React.useRef<HTMLSpanElement>(null);
   const swatchFilterBtnRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -228,13 +249,20 @@ export function DesignSystemSection({
 
   // Primitives playground state
   const [ddOpen, setDdOpen] = React.useState(false);
-  const [ddSelected, setDdSelected] = React.useState(DROPDOWN_OPTIONS[0]);
+  const [ddSelected, setDdSelected] = React.useState<(typeof DROPDOWN_OPTIONS)[number]["label"]>(
+    DROPDOWN_OPTIONS[0].label
+  );
   const ddRef = React.useRef<HTMLDivElement>(null);
+  const activeDropdownMeta =
+    DROPDOWN_OPTIONS.find((o) => o.label === ddSelected) ?? DROPDOWN_OPTIONS[0];
 
   const [density, setDensity] = React.useState<(typeof DENSITY_OPTIONS)[number]>("Comfortable");
   const [orm, setOrm] = React.useState<(typeof ORM_OPTIONS)[number]["id"]>("Prisma");
   const segPillRef = React.useRef<HTMLSpanElement>(null);
   const segBtnRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
+  const cardRadioGroupRef = React.useRef<HTMLDivElement>(null);
+  const cardRadioPillRef = React.useRef<HTMLSpanElement>(null);
+  const cardRadioBtnRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
 
   const [miniChecks, setMiniChecks] = React.useState([true, true, false]);
   const [magneticEnabled, setMagneticEnabled] = React.useState(true);
@@ -289,6 +317,21 @@ export function DesignSystemSection({
     }
   }, []);
 
+  const syncCardRadioPill = React.useCallback((idx: number, instant: boolean) => {
+    const pill = cardRadioPillRef.current;
+    const btn = cardRadioBtnRefs.current[idx];
+    if (!pill || !btn || btn.offsetWidth <= 0) return;
+    if (instant) pill.classList.add("is-instant");
+    pill.style.width = `${btn.offsetWidth}px`;
+    pill.style.height = `${btn.offsetHeight}px`;
+    pill.style.transform = `translate3d(${btn.offsetLeft}px, ${btn.offsetTop}px, 0)`;
+    pill.style.opacity = "1";
+    if (instant) {
+      void pill.offsetWidth;
+      pill.classList.remove("is-instant");
+    }
+  }, []);
+
   const syncWeightPill = React.useCallback((weight: number, instant: boolean) => {
     const pill = weightPillRef.current;
     const btn = weightBtnRefs.current[weight];
@@ -325,9 +368,10 @@ export function DesignSystemSection({
     selectedWeight,
     swatchFilter,
     density,
+    orm,
   });
   React.useEffect(() => {
-    pillStateRef.current = { selectedFontIdx, selectedWeight, swatchFilter, density };
+    pillStateRef.current = { selectedFontIdx, selectedWeight, swatchFilter, density, orm };
   });
 
   React.useEffect(() => {
@@ -340,6 +384,10 @@ export function DesignSystemSection({
         true
       );
       syncSegPill(DENSITY_OPTIONS.indexOf(s.density), true);
+      syncCardRadioPill(
+        ORM_OPTIONS.findIndex((o) => o.id === s.orm),
+        true
+      );
     };
 
     const onResize = () => {
@@ -359,23 +407,32 @@ export function DesignSystemSection({
       document.fonts.ready.then(syncAllInstant);
     }
 
-    // Observe the weight strip AND every button so inner font/text changes always re-lock the pill
+    // Observe the weight strip, card radio group, and buttons so layout/font changes always re-lock pills
     let ro: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== "undefined" && weightStripRef.current) {
+    if (typeof ResizeObserver !== "undefined") {
       ro = new ResizeObserver(() => {
         syncWeightPill(pillStateRef.current.selectedWeight, true);
+        syncCardRadioPill(
+          ORM_OPTIONS.findIndex((o) => o.id === pillStateRef.current.orm),
+          true
+        );
       });
-      ro.observe(weightStripRef.current);
-      Object.values(weightBtnRefs.current).forEach((el) => {
-        if (el) ro?.observe(el);
-      });
+      if (weightStripRef.current) {
+        ro.observe(weightStripRef.current);
+        Object.values(weightBtnRefs.current).forEach((el) => {
+          if (el) ro?.observe(el);
+        });
+      }
+      if (cardRadioGroupRef.current) {
+        ro.observe(cardRadioGroupRef.current);
+      }
     }
 
     return () => {
       window.removeEventListener("resize", onResize);
       ro?.disconnect();
     };
-  }, [syncFontPill, syncWeightPill, syncSwatchPill, syncSegPill]);
+  }, [syncFontPill, syncWeightPill, syncSwatchPill, syncSegPill, syncCardRadioPill]);
 
   // Re-lock active weight pill synchronously whenever specimen font commits
   React.useLayoutEffect(() => {
@@ -664,8 +721,11 @@ export function DesignSystemSection({
   );
 
   const canExpandSwatches = swatchFilter === "all" && filteredSwatches.length > 10;
-  const visibleSwatches = React.useMemo(() => {
-    if (!canExpandSwatches || swatchesExpanded) return filteredSwatches;
+
+  const { primarySwatches, extraSwatches } = React.useMemo(() => {
+    if (!canExpandSwatches) {
+      return { primarySwatches: filteredSwatches, extraSwatches: [] as typeof filteredSwatches };
+    }
     const previewNames = new Set([
       "Dark Canvas",
       "Dark Surface 2",
@@ -678,8 +738,86 @@ export function DesignSystemSection({
       "Sapphire Cobalt",
       "Imperial Plum",
     ]);
-    return filteredSwatches.filter((sw) => previewNames.has(sw.name));
-  }, [canExpandSwatches, swatchesExpanded, filteredSwatches]);
+    return {
+      primarySwatches: filteredSwatches.filter((sw) => previewNames.has(sw.name)),
+      extraSwatches: filteredSwatches.filter((sw) => !previewNames.has(sw.name)),
+    };
+  }, [canExpandSwatches, filteredSwatches]);
+
+  const handleSelectSwatchFilter = (next: SwatchFilter, idx: number) => {
+    if (next === swatchFilter) return;
+    if (filterHeightTimerRef.current) clearTimeout(filterHeightTimerRef.current);
+    const currentH = swatchMeasureRef.current?.getBoundingClientRect().height;
+    if (currentH && currentH > 0) {
+      setStageHeight(Math.round(currentH));
+    }
+    setSwatchFilter(next);
+    setSwatchesExpanded(false);
+    syncSwatchPill(idx, false);
+  };
+
+  const handleFilterPaneMount = React.useCallback((node: HTMLDivElement | null) => {
+    if (!node) return;
+    requestAnimationFrame(() => {
+      const nextH = node.getBoundingClientRect().height;
+      if (nextH > 0) {
+        setStageHeight((prev) => (prev === "auto" ? "auto" : Math.round(nextH)));
+        if (filterHeightTimerRef.current) clearTimeout(filterHeightTimerRef.current);
+        filterHeightTimerRef.current = setTimeout(() => {
+          setStageHeight("auto");
+        }, 460);
+      }
+    });
+  }, []);
+
+  const handleToggleSwatchesExpand = () => {
+    const next = !swatchesExpanded;
+    setSwatchesExpanded(next);
+    if (!next && swatchToolbarRef.current) {
+      const rect = swatchToolbarRef.current.getBoundingClientRect();
+      if (rect.top < 72) {
+        window.scrollTo({
+          top: Math.max(0, window.scrollY + rect.top - 84),
+          behavior: "smooth",
+        });
+      }
+    }
+  };
+
+  const renderSwatchTile = (sw: (typeof COLOR_SWATCHES)[number], idx: number, stagger = true) => {
+    const isCopied = copiedSwatch === sw.hex;
+    return (
+      <m.button
+        key={sw.name}
+        type="button"
+        initial={stagger ? { opacity: 0, filter: "blur(6px)", y: 8 } : false}
+        animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+        transition={{
+          duration: 0.34,
+          delay: stagger ? Math.min(idx * 0.022, 0.24) : 0,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        className={cn("swatch-btn", isCopied && "is-copied")}
+        data-ink={sw.ink}
+        style={{ "--swatch-bg": sw.hex } as React.CSSProperties}
+        onClick={() => handleCopySwatch(sw.hex)}
+      >
+        <span className="swatch-inner">
+          <span className="swatch-top">
+            <span className="swatch-name">{sw.name}</span>
+            <span className="swatch-var">{sw.token}</span>
+          </span>
+          <span className="swatch-hex-wrap">
+            <span className="swatch-hex">{sw.hex}</span>
+          </span>
+          <span className="swatch-copied-overlay" aria-hidden={!isCopied}>
+            <TickIcon className="hi-sm" />
+            <span>Copied</span>
+          </span>
+        </span>
+      </m.button>
+    );
+  };
 
   return (
     <section className="section reveal" id="section-4">
@@ -694,7 +832,7 @@ export function DesignSystemSection({
         </p>
       </div>
 
-      <div className="swatch-toolbar">
+      <div ref={swatchToolbarRef} className="swatch-toolbar">
         <div className="swatch-heading-wrap">
           <h3 className="subsection-title" style={{ margin: 0 }}>
             Interactive Color Tokens
@@ -715,11 +853,7 @@ export function DesignSystemSection({
               role="tab"
               aria-selected={swatchFilter === opt.id}
               className={cn("tab-btn", swatchFilter === opt.id && "is-active")}
-              onClick={() => {
-                setSwatchFilter(opt.id);
-                setSwatchesExpanded(false);
-                syncSwatchPill(idx, false);
-              }}
+              onClick={() => handleSelectSwatchFilter(opt.id, idx)}
             >
               {opt.label}
             </button>
@@ -729,55 +863,79 @@ export function DesignSystemSection({
 
       <div className="swatch-stage">
         <m.div
-          layout
-          transition={{ layout: { duration: 0.46, ease: [0.22, 1, 0.36, 1] } }}
-          className="swatch-grid"
-          data-count={visibleSwatches.length}
+          className="swatch-height-shell"
+          animate={{ height: stageHeight }}
+          transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
         >
-          <AnimatePresence mode="popLayout" initial={false}>
-            {visibleSwatches.map((sw) => {
-              const isCopied = copiedSwatch === sw.hex;
-              return (
-                <m.button
-                  key={sw.name}
-                  layout
-                  type="button"
-                  initial={{ opacity: 0, filter: "blur(8px)", scale: 0.96 }}
-                  animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
-                  exit={{
-                    opacity: 0,
-                    filter: "blur(8px)",
-                    scale: 0.96,
-                    transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
-                  }}
-                  transition={{
-                    layout: { duration: 0.46, ease: [0.22, 1, 0.36, 1] },
-                    opacity: { duration: 0.32, ease: [0.22, 1, 0.36, 1] },
-                    filter: { duration: 0.32, ease: [0.22, 1, 0.36, 1] },
-                    scale: { duration: 0.32, ease: [0.22, 1, 0.36, 1] },
-                  }}
-                  className={cn("swatch-btn", isCopied && "is-copied")}
-                  data-ink={sw.ink}
-                  style={{ "--swatch-bg": sw.hex } as React.CSSProperties}
-                  onClick={() => handleCopySwatch(sw.hex)}
-                >
-                  <m.span layout="position" className="swatch-inner">
-                    <span className="swatch-top">
-                      <span className="swatch-name">{sw.name}</span>
-                      <span className="swatch-var">{sw.token}</span>
-                    </span>
-                    <span className="swatch-hex-wrap">
-                      <span className="swatch-hex">{sw.hex}</span>
-                    </span>
-                    <span className="swatch-copied-overlay" aria-hidden={!isCopied}>
-                      <TickIcon className="hi-sm" />
-                      <span>Copied</span>
-                    </span>
-                  </m.span>
-                </m.button>
-              );
-            })}
-          </AnimatePresence>
+          <div ref={swatchMeasureRef} className="swatch-measure">
+            <AnimatePresence mode="wait" initial={false}>
+              <m.div
+                key={swatchFilter}
+                ref={handleFilterPaneMount}
+                initial={{ opacity: 0, filter: "blur(6px)" }}
+                animate={{ opacity: 1, filter: "blur(0px)" }}
+                exit={{
+                  opacity: 0,
+                  filter: "blur(8px)",
+                  y: -6,
+                  transition: { duration: 0.16, ease: [0.22, 1, 0.36, 1] },
+                }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <div className="swatch-grid" data-count={primarySwatches.length}>
+                  {primarySwatches.map((sw, idx) => renderSwatchTile(sw, idx, true))}
+                </div>
+
+                {canExpandSwatches && (
+                  <div
+                    className={cn("swatch-extra-shell", swatchesExpanded && "is-expanded")}
+                    aria-hidden={!swatchesExpanded}
+                  >
+                    <div className="swatch-extra-inner">
+                      <div className="swatch-grid" data-count={extraSwatches.length}>
+                        {extraSwatches.map((sw, idx) => (
+                          <button
+                            key={sw.name}
+                            type="button"
+                            tabIndex={swatchesExpanded ? 0 : -1}
+                            className={cn(
+                              "swatch-btn swatch-extra-tile",
+                              copiedSwatch === sw.hex && "is-copied"
+                            )}
+                            data-ink={sw.ink}
+                            style={
+                              {
+                                "--swatch-bg": sw.hex,
+                                "--extra-i": idx,
+                              } as React.CSSProperties
+                            }
+                            onClick={() => handleCopySwatch(sw.hex)}
+                          >
+                            <span className="swatch-inner">
+                              <span className="swatch-top">
+                                <span className="swatch-name">{sw.name}</span>
+                                <span className="swatch-var">{sw.token}</span>
+                              </span>
+                              <span className="swatch-hex-wrap">
+                                <span className="swatch-hex">{sw.hex}</span>
+                              </span>
+                              <span
+                                className="swatch-copied-overlay"
+                                aria-hidden={copiedSwatch !== sw.hex}
+                              >
+                                <TickIcon className="hi-sm" />
+                                <span>Copied</span>
+                              </span>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </m.div>
+            </AnimatePresence>
+          </div>
         </m.div>
 
         {canExpandSwatches && (
@@ -785,7 +943,7 @@ export function DesignSystemSection({
             type="button"
             className={cn("swatch-expand-bar", swatchesExpanded && "is-expanded")}
             aria-expanded={swatchesExpanded}
-            onClick={() => setSwatchesExpanded((v) => !v)}
+            onClick={handleToggleSwatchesExpand}
           >
             <span>
               {swatchesExpanded
@@ -1009,50 +1167,7 @@ export function DesignSystemSection({
 
       <h3 className="subsection-title">Custom UI Component Primitives (Live Interactive)</h3>
       <div className="primitives-grid">
-        {/* Card 1: Custom Dropdown */}
-        <div className="primitive-card">
-          <div className="primitive-head">
-            <h4 className="primitive-title">Custom Dropdown Menu</h4>
-            <span className="ui-badge">{ddSelected}</span>
-          </div>
-          <p className="primitive-sub">
-            Accessible <code className="inline">role=&quot;listbox&quot;</code> with blurry
-            checkmark reveals and rotating Hugeicons chevron.
-          </p>
-          <div ref={ddRef} className="ui-dropdown">
-            <button
-              type="button"
-              className="ui-dropdown-trigger"
-              aria-haspopup="listbox"
-              aria-expanded={ddOpen}
-              onClick={() => setDdOpen((v) => !v)}
-            >
-              <span>{ddSelected}</span>
-              <ArrowDownIcon className="hi-sm ui-dropdown-chevron" />
-            </button>
-            <ul className={cn("ui-dropdown-menu", ddOpen && "is-open")} role="listbox">
-              {DROPDOWN_OPTIONS.map((opt) => (
-                <li key={opt}>
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={ddSelected === opt}
-                    className="ui-dropdown-option"
-                    onClick={() => {
-                      setDdSelected(opt);
-                      setDdOpen(false);
-                    }}
-                  >
-                    <span>{opt}</span>
-                    <TickIcon className="hi-sm opt-check" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {/* Card 2: RadioGroup (Segmented Pill + Card) */}
+        {/* Row 1 Left: RadioGroup (Segmented Pill + Gliding Card Selector) */}
         <div className="primitive-card">
           <div className="primitive-head">
             <h4 className="primitive-title">RadioGroup (Segmented &amp; Card)</h4>
@@ -1081,37 +1196,126 @@ export function DesignSystemSection({
               </button>
             ))}
           </div>
-          <div className="card-radio-group" role="radiogroup" aria-label="Database ORM">
-            {ORM_OPTIONS.map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                role="radio"
-                aria-checked={orm === opt.id}
-                className="card-radio-opt"
-                onClick={() => setOrm(opt.id)}
-              >
-                <span className="radio-ring" aria-hidden="true">
-                  <span className="radio-dot" />
-                </span>
-                <span className="radio-copy">
-                  <strong>{opt.title}</strong>
-                  <span>{opt.desc}</span>
-                </span>
-              </button>
-            ))}
+          <div
+            ref={cardRadioGroupRef}
+            className="card-radio-group"
+            role="radiogroup"
+            aria-label="Database ORM"
+          >
+            <span ref={cardRadioPillRef} className="card-radio-pill" aria-hidden="true" />
+            {ORM_OPTIONS.map((opt, idx) => {
+              const isSelected = orm === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  ref={(el) => {
+                    cardRadioBtnRefs.current[idx] = el;
+                  }}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  tabIndex={isSelected ? 0 : -1}
+                  className="card-radio-opt"
+                  onClick={() => {
+                    setOrm(opt.id);
+                    syncCardRadioPill(idx, false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (
+                      e.key === "ArrowRight" ||
+                      e.key === "ArrowDown" ||
+                      e.key === "ArrowLeft" ||
+                      e.key === "ArrowUp"
+                    ) {
+                      e.preventDefault();
+                      const delta = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
+                      const nextIdx = (idx + delta + ORM_OPTIONS.length) % ORM_OPTIONS.length;
+                      setOrm(ORM_OPTIONS[nextIdx].id);
+                      syncCardRadioPill(nextIdx, false);
+                      cardRadioBtnRefs.current[nextIdx]?.focus();
+                    }
+                  }}
+                >
+                  <span className="card-radio-top">
+                    <strong className="card-radio-title">{opt.title}</strong>
+                    <span className="card-radio-check" aria-hidden="true">
+                      <TickIcon className="hi-xs card-radio-tick" />
+                    </span>
+                  </span>
+                  <span className="card-radio-desc">{opt.desc}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Card 3: Checklist + Switch */}
+        {/* Row 1 Right: Overlays, Skeleton Shimmer, Tooltip & Badges */}
         <div className="primitive-card">
           <div className="primitive-head">
-            <h4 className="primitive-title">Checkbox, Checklist &amp; Switch</h4>
+            <h4 className="primitive-title">Drawer, Modal, Shimmer &amp; Badges</h4>
+            <button
+              type="button"
+              className="btn btn-icon"
+              aria-label="Overlay accessibility info"
+              data-tooltip={isTouch ? undefined : "Solid matte surfaces with clean scrim tint"}
+              style={{ width: "28px", height: "28px" }}
+              onClick={() => {
+                if (isTouch) {
+                  showToast("Solid matte surfaces with clean scrim tint", "default", {
+                    key: "overlay-info",
+                  });
+                }
+              }}
+            >
+              <InfoIcon className="hi-sm" />
+            </button>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+            <button type="button" className="btn btn-accent btn-sm" onClick={onOpenDrawer}>
+              <DrawerIcon className="hi-sm" />
+              <span>Open Drawer</span>
+            </button>
+            <button type="button" className="btn btn-sm" onClick={onOpenModal}>
+              <LayersIcon className="hi-sm" />
+              <span>Open Modal</span>
+            </button>
+            <button type="button" className="btn btn-sm" onClick={handleTriggerDemoToast}>
+              <Sparkles className="hi-sm" />
+              <span>Trigger Toast</span>
+            </button>
+          </div>
+          <div className="skeleton-stack" aria-label="GPU skeleton shimmer preview">
+            <div
+              className="skeleton-shimmer"
+              style={{ width: "36px", height: "36px", borderRadius: "10px", flexShrink: 0 }}
+            />
+            <div style={{ flex: 1, display: "grid", gap: "0.4rem" }}>
+              <div className="skeleton-shimmer" style={{ height: "10px", width: "62%" }} />
+              <div className="skeleton-shimmer" style={{ height: "8px", width: "40%" }} />
+            </div>
+          </div>
+          <div className="badge-row">
+            <span className="ui-badge">Default</span>
+            <span className="ui-badge ui-badge-accent">Accent</span>
+            <span className="ui-badge ui-badge-success">Success</span>
+            <span className="ui-badge ui-badge-warning">Warning</span>
+            <span className="ui-badge ui-badge-danger">Danger</span>
+          </div>
+        </div>
+
+        {/* Row 2 Left: Checkbox & Checklist */}
+        <div className="primitive-card">
+          <div className="primitive-head">
+            <h4 className="primitive-title">Checkbox &amp; Checklist</h4>
             <span className="ui-badge tabular-nums">
               <MorphNumber value={checkedMiniCount} numericValue={checkedMiniCount} /> /{" "}
               <MorphNumber value={miniChecks.length} /> selected
             </span>
           </div>
+          <p className="primitive-sub">
+            Accessible <code className="inline">role=&quot;checkbox&quot;</code> rows with tactile
+            Hugeicons checkmarks and disabled policy state.
+          </p>
           <div className="mini-checklist">
             {[
               "Enable Upstash Redis rate limiting",
@@ -1139,41 +1343,12 @@ export function DesignSystemSection({
               <span>Legacy Pages Router (disabled by policy)</span>
             </button>
           </div>
-          <div className="ui-switch-row">
-            <div>
-              <strong style={{ display: "block", fontSize: "0.84rem" }}>
-                Magnetic Buttons (Optional)
-              </strong>
-              <span style={{ fontSize: "0.74rem", color: "var(--text-secondary)" }}>
-                {isTouch
-                  ? "Auto-disabled on touch devices (desktop mouse only)"
-                  : "Pointer pull on mouse hover only"}
-              </span>
-            </div>
-            <button
-              type="button"
-              className="ui-switch"
-              role="switch"
-              aria-checked={!isTouch && magneticEnabled}
-              aria-label="Toggle optional magnetic buttons"
-              disabled={isTouch}
-              onClick={() => {
-                const next = !magneticEnabled;
-                setMagneticEnabled(next);
-                showToast(`Magnetic buttons ${next ? "enabled" : "disabled"}`, "default", {
-                  key: "magnetic",
-                });
-              }}
-            >
-              <span className="ui-switch-thumb" />
-            </button>
-          </div>
         </div>
 
-        {/* Card 4: Optional Magnetic Buttons + Pointer-Captured Slider */}
+        {/* Row 2 Right: Optional Magnetic Buttons + Pointer-Captured Slider + Switch */}
         <div className="primitive-card">
           <div className="primitive-head">
-            <h4 className="primitive-title">Magnetic Buttons &amp; Slider</h4>
+            <h4 className="primitive-title">Magnetic Buttons, Slider &amp; Switch</h4>
             <span className={cn("ui-badge", !isTouch && magneticEnabled && "ui-badge-success")}>
               {isTouch ? (
                 "Touch · N/A"
@@ -1245,9 +1420,85 @@ export function DesignSystemSection({
               </button>
             </div>
           </div>
+          <div className="ui-switch-row">
+            <div>
+              <strong style={{ display: "block", fontSize: "0.84rem" }}>
+                Magnetic Pull (Optional)
+              </strong>
+              <span style={{ fontSize: "0.74rem", color: "var(--text-secondary)" }}>
+                {isTouch
+                  ? "Auto-disabled on touch devices (desktop mouse only)"
+                  : "Pointer pull on mouse hover only"}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="ui-switch"
+              role="switch"
+              aria-checked={!isTouch && magneticEnabled}
+              aria-label="Toggle optional magnetic buttons"
+              disabled={isTouch}
+              onClick={() => {
+                const next = !magneticEnabled;
+                setMagneticEnabled(next);
+                showToast(`Magnetic buttons ${next ? "enabled" : "disabled"}`, "default", {
+                  key: "magnetic",
+                });
+              }}
+            >
+              <span className="ui-switch-thumb" />
+            </button>
+          </div>
         </div>
 
-        {/* Card 5: NumberStepper & PasswordInput */}
+        {/* Row 3 Left: Custom Dropdown */}
+        <div className="primitive-card">
+          <div className="primitive-head">
+            <h4 className="primitive-title">Custom Dropdown Menu</h4>
+            <span className="ui-badge">{activeDropdownMeta.tag}</span>
+          </div>
+          <p className="primitive-sub">
+            Accessible <code className="inline">role=&quot;listbox&quot;</code> with blurry
+            checkmark reveals and rotating Hugeicons chevron.
+          </p>
+          <div ref={ddRef} className="ui-dropdown">
+            <button
+              type="button"
+              className="ui-dropdown-trigger"
+              aria-haspopup="listbox"
+              aria-expanded={ddOpen}
+              onClick={() => setDdOpen((v) => !v)}
+            >
+              <span>{ddSelected}</span>
+              <ArrowDownIcon className="hi-sm ui-dropdown-chevron" />
+            </button>
+            <ul className={cn("ui-dropdown-menu", ddOpen && "is-open")} role="listbox">
+              {DROPDOWN_OPTIONS.map((opt) => (
+                <li key={opt.label}>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={ddSelected === opt.label}
+                    className="ui-dropdown-option"
+                    onClick={() => {
+                      setDdSelected(opt.label);
+                      setDdOpen(false);
+                    }}
+                  >
+                    <span>{opt.label}</span>
+                    <TickIcon className="hi-sm opt-check" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="dropdown-meta-bar" aria-live="polite">
+            <span className="dropdown-meta-dot" aria-hidden="true" />
+            <span>{activeDropdownMeta.detail}</span>
+          </div>
+        </div>
+
+        {/* Row 3 Right: NumberStepper & PasswordInput */}
         <div className="primitive-card">
           <div className="primitive-head">
             <h4 className="primitive-title">Number Stepper &amp; Password Input</h4>
@@ -1344,60 +1595,6 @@ export function DesignSystemSection({
                 <EyeOffIcon className={cn("blur-swap-icon", showPassword && "is-active")} />
               </button>
             </div>
-          </div>
-        </div>
-
-        {/* Card 6: Overlays, Skeleton Shimmer, Tooltip & Badges */}
-        <div className="primitive-card">
-          <div className="primitive-head">
-            <h4 className="primitive-title">Drawer, Modal, Shimmer &amp; Badges</h4>
-            <button
-              type="button"
-              className="btn btn-icon"
-              aria-label="Overlay accessibility info"
-              data-tooltip={isTouch ? undefined : "Solid matte surfaces with clean scrim tint"}
-              style={{ width: "28px", height: "28px" }}
-              onClick={() => {
-                if (isTouch) {
-                  showToast("Solid matte surfaces with clean scrim tint", "default", {
-                    key: "overlay-info",
-                  });
-                }
-              }}
-            >
-              <InfoIcon className="hi-sm" />
-            </button>
-          </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-            <button type="button" className="btn btn-accent btn-sm" onClick={onOpenDrawer}>
-              <DrawerIcon className="hi-sm" />
-              <span>Open Drawer</span>
-            </button>
-            <button type="button" className="btn btn-sm" onClick={onOpenModal}>
-              <LayersIcon className="hi-sm" />
-              <span>Open Modal</span>
-            </button>
-            <button type="button" className="btn btn-sm" onClick={handleTriggerDemoToast}>
-              <Sparkles className="hi-sm" />
-              <span>Trigger Toast</span>
-            </button>
-          </div>
-          <div className="skeleton-stack" aria-label="GPU skeleton shimmer preview">
-            <div
-              className="skeleton-shimmer"
-              style={{ width: "36px", height: "36px", borderRadius: "10px", flexShrink: 0 }}
-            />
-            <div style={{ flex: 1, display: "grid", gap: "0.4rem" }}>
-              <div className="skeleton-shimmer" style={{ height: "10px", width: "62%" }} />
-              <div className="skeleton-shimmer" style={{ height: "8px", width: "40%" }} />
-            </div>
-          </div>
-          <div className="badge-row">
-            <span className="ui-badge">Default</span>
-            <span className="ui-badge ui-badge-accent">Accent</span>
-            <span className="ui-badge ui-badge-success">Success</span>
-            <span className="ui-badge ui-badge-warning">Warning</span>
-            <span className="ui-badge ui-badge-danger">Danger</span>
           </div>
         </div>
 
