@@ -1,0 +1,343 @@
+"use client";
+
+import * as React from "react";
+import { AnimatePresence, m } from "framer-motion";
+import {
+  CopyIcon,
+  DownloadIcon,
+  MoonIcon,
+  SunIcon,
+  TickIcon,
+} from "@/components/ui/Icons";
+import {
+  ACCENT_KEYS,
+  ACCENT_META,
+  useDevice,
+  useTheme,
+} from "@/components/providers";
+import { MorphNumber } from "@/components/ui/MorphNumber";
+import { cn } from "@/lib/cn";
+
+type HeroTabId = "spec" | "quickstart" | "controls";
+
+const HERO_TABS: Array<{ id: HeroTabId; label: string }> = [
+  { id: "spec", label: "Spec" },
+  { id: "quickstart", label: "Quick-Start" },
+  { id: "controls", label: "Controls" },
+];
+
+const QUICKSTART_CMD =
+  "pnpm create next-app@latest my-app --ts --tailwind --app --src-dir";
+
+export interface HeroBlueprintCardProps {
+  rawBlueprintMd: string;
+  copiedKey: string | null;
+  onCopy: (key: string, text: string, toastMsg: string) => void;
+}
+
+export function HeroBlueprintCard({
+  rawBlueprintMd,
+  copiedKey,
+  onCopy,
+}: HeroBlueprintCardProps) {
+  const { theme, accent, toggleTheme, setAccent } = useTheme();
+  const { canHover } = useDevice();
+
+  const [activeTab, setActiveTab] = React.useState<HeroTabId>("spec");
+  const [dir, setDir] = React.useState<1 | -1>(1);
+  const [bodyHeight, setBodyHeight] = React.useState<number | "auto">("auto");
+
+  const pillRef = React.useRef<HTMLSpanElement>(null);
+  const tabRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
+  const measureRef = React.useRef<HTMLDivElement>(null);
+  const heightTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const mdLines = React.useMemo(
+    () => rawBlueprintMd.replace(/\n$/, "").split("\n").length,
+    [rawBlueprintMd]
+  );
+
+  const syncPill = React.useCallback((id: HeroTabId, instant: boolean) => {
+    const pill = pillRef.current;
+    const btn = tabRefs.current[id];
+    if (!pill || !btn || btn.offsetWidth <= 0) return;
+    if (instant) pill.classList.add("is-instant");
+    pill.style.width = `${btn.offsetWidth}px`;
+    pill.style.height = `${btn.offsetHeight}px`;
+    pill.style.transform = `translate3d(${btn.offsetLeft}px, ${btn.offsetTop}px, 0)`;
+    pill.style.opacity = "1";
+    if (instant) {
+      void pill.offsetWidth;
+      pill.classList.remove("is-instant");
+    }
+  }, []);
+
+  React.useEffect(() => {
+    syncPill(activeTab, true);
+    const onResize = () => syncPill(activeTab, true);
+    window.addEventListener("resize", onResize);
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => syncPill(activeTab, true));
+    }
+    return () => {
+      window.removeEventListener("resize", onResize);
+      if (heightTimerRef.current) clearTimeout(heightTimerRef.current);
+    };
+  }, [activeTab, syncPill]);
+
+  const handleSelectTab = (next: HeroTabId) => {
+    if (next === activeTab) return;
+    const prevIdx = HERO_TABS.findIndex((t) => t.id === activeTab);
+    const nextIdx = HERO_TABS.findIndex((t) => t.id === next);
+    setDir(nextIdx > prevIdx ? 1 : -1);
+
+    if (heightTimerRef.current) clearTimeout(heightTimerRef.current);
+    const currentH = measureRef.current?.getBoundingClientRect().height;
+    if (currentH && currentH > 0) {
+      setBodyHeight(Math.round(currentH));
+    }
+    setActiveTab(next);
+    syncPill(next, false);
+  };
+
+  const handlePaneMount = React.useCallback((node: HTMLDivElement | null) => {
+    if (!node) return;
+    requestAnimationFrame(() => {
+      const nextH = node.getBoundingClientRect().height;
+      if (nextH > 0) {
+        setBodyHeight((prev) => (prev === "auto" ? "auto" : Math.round(nextH)));
+        if (heightTimerRef.current) clearTimeout(heightTimerRef.current);
+        heightTimerRef.current = setTimeout(() => setBodyHeight("auto"), 360);
+      }
+    });
+  }, []);
+
+  const isDark = theme === "dark";
+
+  return (
+    <aside className="hero-manifest hero-stagger hero-d2" aria-label="Interactive blueprint panel">
+      <div className="hero-manifest-head">
+        <div className="tab-group hero-card-tabs" role="tablist" aria-label="Blueprint card views">
+          <span ref={pillRef} className="sliding-pill" aria-hidden="true" />
+          {HERO_TABS.map((t) => (
+            <button
+              key={t.id}
+              ref={(el) => {
+                tabRefs.current[t.id] = el;
+              }}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === t.id}
+              className={cn("tab-btn", activeTab === t.id && "is-active")}
+              onClick={() => handleSelectTab(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="hero-card-actions">
+          <button
+            type="button"
+            className={cn("btn btn-sm", copiedKey === "raw-md" && "btn-copied")}
+            onClick={() =>
+              onCopy("raw-md", rawBlueprintMd, "Copied full PROJECT_BLUEPRINT.md")
+            }
+          >
+            {copiedKey === "raw-md" ? (
+              <>
+                <TickIcon className="hi-sm" />
+                <span>Copied</span>
+              </>
+            ) : (
+              <>
+                <CopyIcon className="hi-sm" />
+                <span>Copy .md</span>
+              </>
+            )}
+          </button>
+          <a
+            href="/PROJECT_BLUEPRINT.md"
+            download="PROJECT_BLUEPRINT.md"
+            className="btn btn-icon"
+            aria-label="Download PROJECT_BLUEPRINT.md"
+            data-tooltip={canHover ? "Download .md" : undefined}
+          >
+            <DownloadIcon className="hi-sm" />
+          </a>
+        </div>
+      </div>
+
+      <m.div
+        className="hero-card-body-shell"
+        animate={{ height: bodyHeight }}
+        transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <div ref={measureRef} className="hero-card-measure">
+          <AnimatePresence mode="wait" initial={false}>
+            {activeTab === "spec" && (
+              <m.div
+                key="spec"
+                ref={handlePaneMount}
+                initial={{ opacity: 0, x: dir * 10, filter: "blur(5px)" }}
+                animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                exit={{
+                  opacity: 0,
+                  x: dir * -10,
+                  filter: "blur(5px)",
+                  transition: { duration: 0.14, ease: [0.22, 1, 0.36, 1] },
+                }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <dl className="hero-spec-list">
+                  <div className="hero-spec-row">
+                    <dt>File</dt>
+                    <dd className="font-mono tabular-nums">
+                      PROJECT_BLUEPRINT.md · <MorphNumber value={mdLines} /> lines
+                    </dd>
+                  </div>
+                  <div className="hero-spec-row">
+                    <dt>Stack</dt>
+                    <dd>Next.js App Router · TS</dd>
+                  </div>
+                  <div className="hero-spec-row">
+                    <dt>Packages</dt>
+                    <dd>pnpm · @latest</dd>
+                  </div>
+                  <div className="hero-spec-row">
+                    <dt>Data</dt>
+                    <dd>Neon · Prisma · Redis</dd>
+                  </div>
+                  <div className="hero-spec-row">
+                    <dt>Typefaces</dt>
+                    <dd>Google Sans · LINE Seed · Alexandria</dd>
+                  </div>
+                </dl>
+              </m.div>
+            )}
+
+            {activeTab === "quickstart" && (
+              <m.div
+                key="quickstart"
+                ref={handlePaneMount}
+                className="hero-card-pane"
+                initial={{ opacity: 0, x: dir * 10, filter: "blur(5px)" }}
+                animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                exit={{
+                  opacity: 0,
+                  x: dir * -10,
+                  filter: "blur(5px)",
+                  transition: { duration: 0.14, ease: [0.22, 1, 0.36, 1] },
+                }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <p className="hero-qs-note">
+                  Scaffold a fresh repo, drop{" "}
+                  <code className="inline">PROJECT_BLUEPRINT.md</code> into the root, and let your
+                  coding agent enforce every rule verbatim.
+                </p>
+                <div className="hero-qs-cmd">
+                  <code className="select-text">{QUICKSTART_CMD}</code>
+                </div>
+                <div className="hero-qs-actions">
+                  <button
+                    type="button"
+                    className={cn("btn btn-sm btn-accent", copiedKey === "qs-cmd" && "btn-copied")}
+                    onClick={() =>
+                      onCopy("qs-cmd", QUICKSTART_CMD, "Copied scaffold command")
+                    }
+                  >
+                    {copiedKey === "qs-cmd" ? (
+                      <>
+                        <TickIcon className="hi-sm" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <CopyIcon className="hi-sm" />
+                        <span>Copy Command</span>
+                      </>
+                    )}
+                  </button>
+                  <a
+                    href="/PROJECT_BLUEPRINT.md"
+                    download="PROJECT_BLUEPRINT.md"
+                    className="btn btn-sm"
+                  >
+                    <DownloadIcon className="hi-sm" />
+                    <span>Download .md</span>
+                  </a>
+                </div>
+              </m.div>
+            )}
+
+            {activeTab === "controls" && (
+              <m.div
+                key="controls"
+                ref={handlePaneMount}
+                className="hero-card-pane"
+                initial={{ opacity: 0, x: dir * 10, filter: "blur(5px)" }}
+                animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                exit={{
+                  opacity: 0,
+                  x: dir * -10,
+                  filter: "blur(5px)",
+                  transition: { duration: 0.14, ease: [0.22, 1, 0.36, 1] },
+                }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <div className="hero-ctrl-row">
+                  <span className="section-menu-appearance-label">Theme</span>
+                  <button
+                    type="button"
+                    className="btn btn-sm section-menu-theme-btn"
+                    aria-label="Toggle dark and light theme"
+                    onClick={(e) => toggleTheme(e)}
+                  >
+                    <span className="section-menu-theme-stage" aria-hidden="true">
+                      <SunIcon className={cn("hi-sm theme-icon", isDark && "is-active")} />
+                      <MoonIcon className={cn("hi-sm theme-icon", !isDark && "is-active")} />
+                    </span>
+                    <span>{isDark ? "Dark" : "Light"}</span>
+                  </button>
+                </div>
+
+                <div className="section-menu-card-divider" />
+
+                <div className="section-menu-accent-block">
+                  <div className="hero-ctrl-row">
+                    <span className="section-menu-appearance-label">Accent</span>
+                    <span className="section-menu-accent-name">{ACCENT_META[accent].label}</span>
+                  </div>
+                  <div className="accent-picker" role="group" aria-label="Brand accent color">
+                    {ACCENT_KEYS.map((key) => {
+                      const meta = ACCENT_META[key];
+                      const isActive = accent === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          className={cn("accent-chip", isActive && "is-active")}
+                          data-set-accent={key}
+                          data-tooltip={canHover ? meta.label : undefined}
+                          data-tooltip-swatch={canHover ? meta.swatch : undefined}
+                          aria-label={`${meta.label} accent`}
+                          aria-pressed={isActive}
+                          onClick={(e) => setAccent(key, e)}
+                        >
+                          <span className="accent-chip-check" aria-hidden="true">
+                            <TickIcon className="hi-xs" />
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </m.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </m.div>
+    </aside>
+  );
+}

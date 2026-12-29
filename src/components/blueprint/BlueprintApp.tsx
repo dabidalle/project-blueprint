@@ -5,7 +5,6 @@ import {
   ArrowRightIcon,
   CancelIcon,
   CopyIcon,
-  DownloadIcon,
   PhoneIcon,
   RefreshIcon,
   SlidersIcon,
@@ -18,6 +17,7 @@ import { MorphNumber } from "@/components/ui/MorphNumber";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { DesignSystemSection } from "@/components/blueprint/DesignSystemSection";
+import { HeroBlueprintCard } from "@/components/blueprint/HeroBlueprintCard";
 import { useDevice, useTheme } from "@/components/providers";
 import { useToast } from "@/components/ui/Toast";
 import {
@@ -197,6 +197,9 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
       activeScrollRafRef.current = null;
     }
     document.documentElement.classList.remove("is-kinetic-scroll");
+    if (mainRef.current) {
+      mainRef.current.classList.remove("is-top-ascending", "is-top-landing");
+    }
   }, []);
 
   React.useEffect(() => {
@@ -358,6 +361,59 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
           return;
         }
 
+        if (isTop) {
+          const currentY = window.scrollY || window.pageYOffset || 0;
+          const landingStart = currentY > 40 ? Math.min(currentY, 340) : 0;
+
+          setIsCurtainNavigating(true);
+          setChosenSection(null);
+
+          curtainTimersRef.current.push(
+            setTimeout(() => {
+              document.documentElement.classList.remove("scroll-locked");
+              document.documentElement.classList.add("is-kinetic-scroll");
+              revealChildren();
+              instantScrollTo(landingStart);
+            }, 130)
+          );
+
+          curtainTimersRef.current.push(
+            setTimeout(() => {
+              setMenuOpen(false);
+              if (landingStart <= 0) {
+                document.documentElement.classList.remove("is-kinetic-scroll");
+                triggerSectionFocus(targetEl, false);
+                return;
+              }
+              const glideStart = performance.now();
+              const glideDuration = 540;
+              const easeOutQuint = (t: number) => 1 - Math.pow(1 - t, 5);
+              triggerSectionFocus(targetEl, false);
+
+              const glideStep = (now: number) => {
+                const t = Math.min(1, (now - glideStart) / glideDuration);
+                instantScrollTo(Math.round(landingStart * (1 - easeOutQuint(t))));
+                if (t < 1) {
+                  activeScrollRafRef.current = requestAnimationFrame(glideStep);
+                } else {
+                  activeScrollRafRef.current = null;
+                  instantScrollTo(0);
+                  document.documentElement.classList.remove("is-kinetic-scroll");
+                }
+              };
+              activeScrollRafRef.current = requestAnimationFrame(glideStep);
+            }, 160)
+          );
+
+          curtainTimersRef.current.push(
+            setTimeout(() => {
+              setIsCurtainNavigating(false);
+              setChosenSection(null);
+            }, 640)
+          );
+          return;
+        }
+
         setIsCurtainNavigating(true);
         setChosenSection(id);
 
@@ -418,19 +474,67 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
       }
 
       document.documentElement.classList.add("is-kinetic-scroll");
-      const duration = isTop
-        ? Math.min(580, Math.max(320, 260 + Math.abs(delta) * 0.06))
-        : Math.min(520, Math.max(280, 220 + Math.abs(delta) * 0.12));
-      const startTime = performance.now();
 
-      const easeOutExpo = (t: number) =>
-        t >= 1 ? 1 : (1 - Math.pow(2, -10 * t)) / (1 - Math.pow(2, -10));
+      const easeOutQuint = (t: number) => 1 - Math.pow(1 - t, 5);
+      const easeInOutQuint = (t: number) =>
+        t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
       const easeInOutQuart = (t: number) =>
         t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
 
+      // Deep-scroll Back-to-Top: silky lift-off + decelerating landing (no dizzying 6,000px whip)
+      if (isTop && startY > 1100 && mainRef.current) {
+        const mainEl = mainRef.current;
+        const liftDuration = 190;
+        const landStartY = 300;
+        const landDuration = 540;
+        const liftStart = performance.now();
+
+        mainEl.classList.remove("is-top-landing");
+        mainEl.classList.add("is-top-ascending");
+
+        const liftStep = (now: number) => {
+          const t = Math.min(1, (now - liftStart) / liftDuration);
+          instantScrollTo(Math.round(startY - 140 * (t * t)));
+          if (t < 1) {
+            activeScrollRafRef.current = requestAnimationFrame(liftStep);
+            return;
+          }
+
+          // Cross seamlessly while faded, then glide into top hero
+          instantScrollTo(landStartY);
+          mainEl.classList.remove("is-top-ascending");
+          mainEl.classList.add("is-top-landing");
+          const landStart = performance.now();
+
+          const landStep = (landNow: number) => {
+            const lt = Math.min(1, (landNow - landStart) / landDuration);
+            instantScrollTo(Math.round(landStartY * (1 - easeOutQuint(lt))));
+            if (lt < 1) {
+              activeScrollRafRef.current = requestAnimationFrame(landStep);
+            } else {
+              activeScrollRafRef.current = null;
+              instantScrollTo(0);
+              document.documentElement.classList.remove("is-kinetic-scroll");
+              mainEl.classList.remove("is-top-landing");
+              revealChildren();
+              triggerSectionFocus(targetEl, false);
+            }
+          };
+          activeScrollRafRef.current = requestAnimationFrame(landStep);
+        };
+
+        activeScrollRafRef.current = requestAnimationFrame(liftStep);
+        return;
+      }
+
+      const duration = isTop
+        ? Math.min(720, Math.max(460, 380 + Math.abs(delta) * 0.24))
+        : Math.min(540, Math.max(300, 240 + Math.abs(delta) * 0.12));
+      const startTime = performance.now();
+
       const step = (now: number) => {
         const t = Math.min(1, (now - startTime) / duration);
-        const eased = isTop ? easeOutExpo(t) : easeInOutQuart(t);
+        const eased = isTop ? easeInOutQuint(t) : easeInOutQuart(t);
         if (!isTop && t > 0.65) {
           endY = getTargetY();
           delta = endY - startY;
@@ -530,8 +634,15 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
         <header className="hero">
           <div className="hero-grid">
             <div className="hero-primary">
-              <h1 className="hero-title hero-stagger hero-d1">
-                One blueprint.<span className="hero-title-muted">Every new repository.</span>
+              <h1 className="hero-title">
+                <span className="hero-line-mask">
+                  <span className="hero-line-reveal">One blueprint.</span>
+                </span>
+                <span className="hero-line-mask">
+                  <span className="hero-line-reveal hero-line-d2 hero-title-muted">
+                    Every new repository.
+                  </span>
+                </span>
               </h1>
               <p className="hero-subtitle hero-stagger hero-d1">
                 Live engineering standard and UI system powered by{" "}
@@ -564,58 +675,11 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
               </div>
             </div>
 
-            <aside className="hero-manifest hero-stagger hero-d2" aria-label="Blueprint summary">
-              <div className="hero-manifest-head">
-                <span className="hero-manifest-file select-text">PROJECT_BLUEPRINT.md</span>
-                <div style={{ display: "inline-flex", gap: "0.4rem" }}>
-                  <button
-                    type="button"
-                    className={cn("btn btn-sm", copiedKey === "raw-md" && "btn-copied")}
-                    onClick={() =>
-                      handleCopyText(
-                        "raw-md",
-                        rawBlueprintMd,
-                        "Copied full PROJECT_BLUEPRINT.md"
-                      )
-                    }
-                  >
-                    {copiedKey === "raw-md" ? (
-                      <TickIcon className="hi-sm" />
-                    ) : (
-                      <CopyIcon className="hi-sm" />
-                    )}
-                    <span>{copiedKey === "raw-md" ? "Copied" : "Copy .md"}</span>
-                  </button>
-                  <a
-                    href="/PROJECT_BLUEPRINT.md"
-                    download="PROJECT_BLUEPRINT.md"
-                    className="btn btn-icon"
-                    data-tooltip={isTouch ? undefined : "Download .md"}
-                    aria-label="Download PROJECT_BLUEPRINT.md"
-                  >
-                    <DownloadIcon className="hi-sm" />
-                  </a>
-                </div>
-              </div>
-              <dl className="hero-spec-list">
-                <div className="hero-spec-row">
-                  <dt>Stack</dt>
-                  <dd>Next.js App Router · TS</dd>
-                </div>
-                <div className="hero-spec-row">
-                  <dt>Packages</dt>
-                  <dd>pnpm · @latest</dd>
-                </div>
-                <div className="hero-spec-row">
-                  <dt>Data</dt>
-                  <dd>Neon · Prisma · Redis</dd>
-                </div>
-                <div className="hero-spec-row">
-                  <dt>Typefaces</dt>
-                  <dd>Google Sans · LINE Seed · Alexandria</dd>
-                </div>
-              </dl>
-            </aside>
+            <HeroBlueprintCard
+              rawBlueprintMd={rawBlueprintMd}
+              copiedKey={copiedKey}
+              onCopy={handleCopyText}
+            />
           </div>
 
           <div className="hero-metrics hero-stagger hero-d3">
@@ -1234,7 +1298,9 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
                     {checked && <TickIcon className="hi-xs" />}
                   </span>
                   <span>
-                    <span className="check-title">{item.title}</span>
+                    <span className="check-title">
+                      <span className="strike-draw">{item.title}</span>
+                    </span>
                     <span className="check-desc">{item.desc}</span>
                   </span>
                 </label>
