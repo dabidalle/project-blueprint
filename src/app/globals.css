@@ -113,7 +113,7 @@
   --tok-tree: #52525b;
   --tok-dir: #fafafa;
   --tok-atrule: #e4e4e7;
-  --watermark-ink: rgba(255, 255, 255, 0.07);
+  --watermark-ink: rgba(255, 255, 255, 0.135);
 }
 
 .light {
@@ -162,7 +162,7 @@
   --tok-tree: #94a3b8;
   --tok-dir: #0b0d12;
   --tok-atrule: #0b0d12;
-  --watermark-ink: rgba(11, 13, 18, 0.065);
+  --watermark-ink: rgba(11, 13, 18, 0.125);
 }
 
 /* Secondary Brand Theme — Brand Crimson (#dc2626) (Dark & Light) */
@@ -1855,7 +1855,7 @@ button, a {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  padding-top: clamp(0.9rem, 2.6vw, 1.85rem);
+  padding-top: clamp(1.35rem, 3.6vw, 2.65rem);
   margin-bottom: 2rem;
 }
 
@@ -1875,7 +1875,7 @@ button, a {
 
 .section-head .section-num {
   position: absolute;
-  top: clamp(-1.15rem, -1.2vw, -0.55rem);
+  top: clamp(-0.9rem, -1.2vw, -0.35rem);
   inset-inline-start: -0.04em;
   max-width: 100%;
   font-family: var(--font-line-seed), var(--app-font-sans);
@@ -1892,8 +1892,8 @@ button, a {
   -webkit-user-select: none;
   z-index: 0;
   border-radius: 0;
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.34) 64%, transparent 100%);
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.34) 64%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 55%, rgba(0, 0, 0, 0.16) 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 55%, rgba(0, 0, 0, 0.16) 88%, transparent 100%);
 }
 
 /* Section arrival focus reveal (compositor-only — zero 10px full-section blur) */
@@ -1925,7 +1925,7 @@ button, a {
 @keyframes section-num-glow {
   0% {
     color: var(--accent);
-    opacity: 0.22;
+    opacity: 0.36;
     filter: blur(4px);
     transform: translate3d(0, 8px, 0) scale(1.015);
   }
