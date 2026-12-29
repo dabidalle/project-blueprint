@@ -259,7 +259,16 @@ export function Navbar({
             </nav>
 
             <div className="section-menu-bar" aria-label="Appearance and actions">
-              <div className="section-menu-controls">
+              <div className="section-menu-accent-inline">
+                <AccentPicker
+                  accent={accent}
+                  onSelect={setAccent}
+                  canHover={canHover}
+                />
+                <span className="section-menu-accent-name">{ACCENT_META[accent].label}</span>
+              </div>
+
+              <div className="section-menu-actions">
                 <button
                   type="button"
                   className="section-menu-util-btn"
@@ -272,20 +281,7 @@ export function Navbar({
                   </span>
                   <span>{isDark ? "Dark" : "Light"}</span>
                 </button>
-
                 <span className="section-menu-sep" aria-hidden="true" />
-
-                <div className="section-menu-accent-inline">
-                  <AccentPicker
-                    accent={accent}
-                    onSelect={setAccent}
-                    canHover={canHover}
-                  />
-                  <span className="section-menu-accent-name">{ACCENT_META[accent].label}</span>
-                </div>
-              </div>
-
-              <div className="section-menu-actions">
                 <button
                   type="button"
                   className="section-menu-util-btn"
