@@ -81,16 +81,16 @@ export function Navbar({
   const [launchingTop, setLaunchingTop] = React.useState(false);
 
   const progressRef = React.useRef<HTMLDivElement>(null);
-  const sheetRef = React.useRef<HTMLDivElement>(null);
+  const innerRef = React.useRef<HTMLDivElement>(null);
 
   // Measure real revealed menu height so .page-curtain drops by the exact amount
   React.useEffect(() => {
-    const el = sheetRef.current;
+    const el = innerRef.current;
     if (!el) return;
     const syncHeight = () => {
       const vh = window.innerHeight || 800;
-      const peek = window.innerWidth < 768 ? 64 : 104;
-      const natural = el.scrollHeight || 480;
+      const peek = window.innerWidth < 768 ? 56 : 104;
+      const natural = el.scrollHeight || 420;
       const pushH = Math.min(natural, Math.max(280, vh - peek));
       document.documentElement.style.setProperty("--menu-push-h", `${Math.round(pushH)}px`);
     };
@@ -102,7 +102,7 @@ export function Navbar({
       ro.disconnect();
       window.removeEventListener("resize", syncHeight);
     };
-  }, []);
+  }, [menuOpen]);
 
   // Scroll depth + crisp fixed viewport top 2px progress hairline
   React.useEffect(() => {
@@ -229,8 +229,8 @@ export function Navbar({
         aria-label="Navigation and appearance menu"
         aria-hidden={!menuOpen}
       >
-        <div ref={sheetRef} className="section-menu-sheet">
-          <div className="section-menu-inner">
+        <div className="section-menu-sheet">
+          <div ref={innerRef} className="section-menu-inner">
             <nav className="section-menu-list" aria-label="Jump to section">
               {NAV_SECTIONS.map((sec, idx) => {
                 const isActive = activeSection === sec.id;
