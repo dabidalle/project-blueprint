@@ -6371,47 +6371,70 @@ html[data-xray="true"] .hero-metric-cell {
 }
 
 /* ==========================================================================
-   Watermark Interactive FX (Lantern Spotlight + Metallic Sheen + Parallax)
+   Watermark Interactive FX (On-Symbol Hover Only: Lantern Spotlight + Sheen)
    ========================================================================== */
-@keyframes wm-sheen-sweep {
-  0%, 72% { background-position: -180% 0, 0 0; }
+@keyframes wm-sheen-once {
+  0% { background-position: -160% 0, 0 0; }
   100% { background-position: 220% 0, 0 0; }
 }
 
 .glyph-watermark {
-  transform: translate3d(0, var(--wm-py, 0px), 0);
-  opacity: calc(0.05 + var(--wm-p, 0) * 0.22);
+  transform: translate3d(0, var(--wm-py, 0px), 0) scale(1);
+  opacity: 0.055;
   will-change: transform, opacity;
+  transition:
+    opacity 0.42s var(--ease-expo),
+    color 0.42s var(--ease-expo),
+    transform 0.42s var(--ease-expo);
 }
 .light .glyph-watermark {
-  opacity: calc(0.06 + var(--wm-p, 0) * 0.24);
+  opacity: 0.065;
 }
-.glyph-watermark-footer {
-  transform: translate3d(0, -50%, 0);
-  opacity: calc(0.05 + var(--wm-p, 0) * 0.22);
+.glyph-watermark.is-hovered {
+  opacity: 0.28;
+  transform: translate3d(0, var(--wm-py, 0px), 0) scale(1.045);
 }
-html[data-sacred="true"] .glyph-watermark {
-  opacity: calc(0.16 + var(--wm-p, 0) * 0.24);
+.light .glyph-watermark.is-hovered {
+  opacity: 0.3;
 }
 
-/* Layered lantern radial glow + subtle diagonal metallic sheen inside glyph mask */
+.glyph-watermark-footer {
+  transform: translate3d(0, -50%, 0) scale(1);
+  opacity: 0.05;
+}
+.glyph-watermark-footer.is-hovered {
+  opacity: 0.26;
+  transform: translate3d(0, -50%, 0) scale(1.045);
+}
+
+html[data-sacred="true"] .glyph-watermark {
+  opacity: 0.16;
+}
+html[data-sacred="true"] .glyph-watermark.is-hovered {
+  opacity: 0.38;
+}
+
+/* Lantern spotlight + diagonal metallic sheen activate ONLY when hovering the symbol itself */
 .glyph-watermark .sacred-glyph-mask {
   background-color: currentColor;
+  background-image: none;
+}
+.glyph-watermark.is-hovered .sacred-glyph-mask {
   background-image:
     linear-gradient(
       115deg,
-      transparent 38%,
-      color-mix(in srgb, var(--accent) 65%, transparent) 50%,
-      transparent 62%
+      transparent 36%,
+      color-mix(in srgb, var(--accent) 78%, transparent) 50%,
+      transparent 64%
     ),
     radial-gradient(
-      circle 170px at var(--wm-x, -999px) var(--wm-y, -999px),
+      circle 140px at var(--wm-x, 50%) var(--wm-y, 50%),
       var(--accent) 0%,
       transparent 100%
     );
-  background-size: 260% 100%, 100% 100%;
+  background-size: 240% 100%, 100% 100%;
   background-repeat: no-repeat;
-  animation: wm-sheen-sweep 7.5s var(--ease-expo) infinite;
+  animation: wm-sheen-once 0.9s var(--ease-expo) 1 forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -6421,7 +6444,7 @@ html[data-sacred="true"] .glyph-watermark {
   .glyph-watermark-footer {
     transform: translate3d(0, -50%, 0) !important;
   }
-  .glyph-watermark .sacred-glyph-mask {
+  .glyph-watermark.is-hovered .sacred-glyph-mask {
     animation: none !important;
     background-image: none !important;
   }

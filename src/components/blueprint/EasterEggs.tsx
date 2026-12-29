@@ -166,14 +166,15 @@ export function EasterEggs() {
         const rect = el.getBoundingClientRect();
         const lx = lastClientX - rect.left;
         const ly = lastClientY - rect.top;
-        const cx = rect.width * 0.5;
-        const cy = rect.height * 0.5;
-        const dist = Math.hypot(lx - cx, ly - cy);
-        const reach = Math.max(rect.width, rect.height) * 1.9 + 120;
-        const proximity = Math.max(0, Math.min(1, 1 - dist / reach));
-        el.style.setProperty("--wm-x", `${lx.toFixed(1)}px`);
-        el.style.setProperty("--wm-y", `${ly.toFixed(1)}px`);
-        el.style.setProperty("--wm-p", proximity.toFixed(3));
+        const inside = lx >= 0 && lx <= rect.width && ly >= 0 && ly <= rect.height;
+        el.classList.toggle("is-hovered", inside);
+        if (inside) {
+          el.style.setProperty("--wm-x", `${lx.toFixed(1)}px`);
+          el.style.setProperty("--wm-y", `${ly.toFixed(1)}px`);
+          el.style.setProperty("--wm-p", "1");
+        } else {
+          el.style.setProperty("--wm-p", "0");
+        }
       });
     };
 
@@ -191,7 +192,10 @@ export function EasterEggs() {
     };
 
     const onPointerLeave = () => {
-      visibleSet.forEach((el) => el.style.setProperty("--wm-p", "0"));
+      visibleSet.forEach((el) => {
+        el.classList.remove("is-hovered");
+        el.style.setProperty("--wm-p", "0");
+      });
     };
 
     if (!reduced && watermarks.length > 0) {
@@ -203,6 +207,7 @@ export function EasterEggs() {
               visibleSet.add(el);
             } else {
               visibleSet.delete(el);
+              el.classList.remove("is-hovered");
               el.style.setProperty("--wm-p", "0");
             }
           }
