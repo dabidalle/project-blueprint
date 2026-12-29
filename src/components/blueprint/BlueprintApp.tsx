@@ -333,10 +333,25 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
       const targetEl = isTop ? mainRef.current : document.getElementById(id);
       if (!targetEl) return;
 
-      const getTargetY = () =>
-        isTop
-          ? 0
-          : Math.max(0, Math.round(targetEl.getBoundingClientRect().top + window.scrollY - 88));
+      const getTargetY = () => {
+        if (isTop) return 0;
+        const curtain = document.querySelector<HTMLElement>(".page-curtain");
+        let curtainOffsetY = 0;
+        if (curtain) {
+          const tf = getComputedStyle(curtain).transform;
+          if (tf && tf !== "none") {
+            try {
+              curtainOffsetY = new DOMMatrixReadOnly(tf).m42;
+            } catch {
+              curtainOffsetY = 0;
+            }
+          }
+        }
+        return Math.max(
+          0,
+          Math.round(targetEl.getBoundingClientRect().top - curtainOffsetY + window.scrollY - 88)
+        );
+      };
 
       const revealChildren = () => {
         if (targetEl.classList.contains("reveal")) targetEl.classList.add("is-visible");
