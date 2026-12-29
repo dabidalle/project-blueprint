@@ -4068,11 +4068,16 @@ code.code-root {
   pointer-events: none;
 }
 .toast-deck-scroll.is-expanded {
-  max-height: calc(100dvh - 9.25rem);
+  width: calc(100% + 48px);
+  margin-inline: -24px;
+  padding-inline: 24px;
+  margin-top: -12px;
+  padding-top: 12px;
+  padding-bottom: 32px;
+  max-height: calc(100dvh - 8.5rem);
   overflow-y: auto;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: 0.75rem;
   pointer-events: auto;
 }
 
@@ -4097,13 +4102,12 @@ code.code-root {
   color: var(--foreground);
   transform-origin: top center;
   pointer-events: auto;
-  touch-action: pan-y;
-  cursor: grab;
+  cursor: default;
   transition:
     border-color 0.18s ease;
 }
-.toast-card:active {
-  cursor: grabbing;
+html[data-input="touch"] .toast-card {
+  touch-action: pan-y;
 }
 .toast-card[data-tone="error"] {
   border-color: var(--danger);

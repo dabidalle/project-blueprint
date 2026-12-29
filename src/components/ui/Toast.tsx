@@ -56,7 +56,7 @@ const SWIPE_DISMISS_VELOCITY = 420;
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
-  const { canHover } = useDevice();
+  const { canHover, isTouch } = useDevice();
   const [toasts, setToasts] = React.useState<ToastItem[]>([]);
   const [expanded, setExpanded] = React.useState(false);
   const [totalErrorCount, setTotalErrorCount] = React.useState(0);
@@ -389,7 +389,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                       key={toast.id}
                       ref={(node) => measureHeight(toast.id, node)}
                       data-tone={toast.tone}
-                      drag={!isHidden ? "x" : false}
+                      drag={isTouch && !isHidden ? "x" : false}
                       dragConstraints={{ left: 0, right: 0 }}
                       dragElastic={0.45}
                       onDragEnd={(_, info) => {
