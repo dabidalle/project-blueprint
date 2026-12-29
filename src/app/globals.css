@@ -1287,6 +1287,7 @@ button, a {
 .section-menu-actions .btn {
   min-height: 44px;
   justify-content: center;
+  gap: 0.32rem;
 }
 .section-menu-overlay.is-open .section-menu-footer {
   opacity: 1;
@@ -1455,7 +1456,7 @@ button, a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.34rem;
   border-radius: var(--radius-full);
   border: 1px solid var(--border);
   background-color: var(--surface-2);
@@ -1471,6 +1472,17 @@ button, a {
     color 0.18s var(--ease-expo),
     border-color 0.18s var(--ease-expo),
     opacity 0.18s var(--ease-expo);
+}
+/* Optical icon alignment: offset SVG viewBox whitespace so icons align with pill edges */
+.btn:not(.btn-icon) > .hi:first-child,
+.btn:not(.btn-icon) > .section-menu-theme-stage:first-child {
+  margin-inline-start: -0.2rem;
+}
+.btn:not(.btn-icon) > .hi:last-child:not(:first-child) {
+  margin-inline-end: -0.2rem;
+}
+.btn:not(.btn-icon) > span > .hi:first-child {
+  margin-inline-start: -0.16rem;
 }
 .btn .hi,
 .btn span,
