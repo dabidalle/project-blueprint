@@ -4154,23 +4154,24 @@ code.code-root {
 }
 
 .footer-monument-wrap {
+  width: 100%;
   display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
-  overflow: hidden;
-  padding-block: 0.25rem;
+  align-items: center;
+  justify-content: center;
+  padding-inline: clamp(0.75rem, 2.2vw, 2.5rem);
+  padding-block: 0.15em 0.18em;
+  overflow: visible;
 }
 
 .footer-monument {
   display: inline-flex;
   align-items: baseline;
   text-decoration: none;
-  font-family: var(--font-line-seed), var(--app-font-sans);
-  font-weight: 900;
-  font-size: clamp(3.15rem, 12.2vw, 9.75rem);
-  line-height: 0.88;
-  letter-spacing: -0.055em;
-  margin-inline-start: -0.045em;
+  font-family: var(--font-google-sans), var(--app-font-sans);
+  font-weight: 700;
+  font-size: clamp(3.2rem, 16vw, 21rem);
+  line-height: 1.06;
+  letter-spacing: -0.048em;
   color: var(--foreground);
   white-space: nowrap;
   transform: translate3d(0, calc((1 - var(--footer-p, 1)) * 28px), 0);
@@ -4182,7 +4183,7 @@ code.code-root {
 .footer-monument-ext {
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 0.42em;
+  font-size: 0.36em;
   letter-spacing: -0.03em;
   color: var(--accent-ink);
   margin-inline-start: 0.04em;

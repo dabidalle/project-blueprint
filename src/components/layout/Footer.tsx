@@ -84,9 +84,9 @@ export function Footer({
 
   return (
     <footer ref={footerRef} className="footer-reveal">
-      <div className="footer-reveal-inner container">
+      <div className="footer-reveal-inner">
         {/* Top minimal bar: nav + compact controls */}
-        <div className="footer-top">
+        <div className="footer-top container">
           <nav className="footer-nav" aria-label="Footer sections">
             {FOOTER_LINKS.map((item) => (
               <a
@@ -132,7 +132,7 @@ export function Footer({
           </div>
         </div>
 
-        {/* Edge-to-edge monumental wordmark */}
+        {/* True edge-to-edge monumental Google Sans wordmark */}
         <div className="footer-monument-wrap">
           <a
             href="#top"
@@ -149,30 +149,32 @@ export function Footer({
         </div>
 
         {/* Minimal bottom meta hairline */}
-        <div className="footer-meta">
-          <div className="footer-status-inline">
-            <span className="status-pill-dot" aria-hidden="true" />
-            <span>{isDark ? "Dark" : "Light"}</span>
-            <span className="footer-meta-sep" aria-hidden="true">·</span>
-            <span>{accentInfo.label}</span>
-            <span className="footer-meta-sep" aria-hidden="true">·</span>
-            <span className="tabular-nums">
-              <MorphNumber value={completedChecks} numericValue={completedChecks} /> /{" "}
-              <MorphNumber value={totalChecks} /> Ready
-            </span>
-          </div>
+        <div className="container">
+          <div className="footer-meta">
+            <div className="footer-status-inline">
+              <span className="status-pill-dot" aria-hidden="true" />
+              <span>{isDark ? "Dark" : "Light"}</span>
+              <span className="footer-meta-sep" aria-hidden="true">·</span>
+              <span>{accentInfo.label}</span>
+              <span className="footer-meta-sep" aria-hidden="true">·</span>
+              <span className="tabular-nums">
+                <MorphNumber value={completedChecks} numericValue={completedChecks} /> /{" "}
+                <MorphNumber value={totalChecks} /> Ready
+              </span>
+            </div>
 
-          <div className="footer-meta-right">
-            <a
-              href="/PROJECT_BLUEPRINT.md"
-              target="_blank"
-              rel="noreferrer"
-              className="footer-source-link"
-            >
-              /PROJECT_BLUEPRINT.md
-            </a>
-            <span className="footer-meta-sep" aria-hidden="true">·</span>
-            <span>© {year}</span>
+            <div className="footer-meta-right">
+              <a
+                href="/PROJECT_BLUEPRINT.md"
+                target="_blank"
+                rel="noreferrer"
+                className="footer-source-link"
+              >
+                /PROJECT_BLUEPRINT.md
+              </a>
+              <span className="footer-meta-sep" aria-hidden="true">·</span>
+              <span>© {year}</span>
+            </div>
           </div>
         </div>
       </div>
