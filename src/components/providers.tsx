@@ -216,6 +216,10 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
     bg: "#000000",
     fg: "#FAFAFA",
   });
+  const [ripples, setRipples] = React.useState<
+    Array<{ id: number; x: number; y: number; color: string; size: number }>
+  >([]);
+  const rippleSeqRef = React.useRef(0);
 
   React.useEffect(() => {
     const raf = requestAnimationFrame(() => {
@@ -388,22 +392,49 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
       const current = (root.getAttribute("data-accent") as AccentKey | null) || "monochrome";
       if (current === next) return;
 
-      runAppearanceTransition(
-        event,
-        () => {
-          root.setAttribute("data-accent", next);
-          try {
-            localStorage.setItem("bp-accent", next);
-          } catch {
-            // Ignore storage errors
-          }
-          setAccentState(next);
-          setTokens(readComputedTokens());
-        },
-        { desktopDuration: 440, softOpacity: true }
+      // Apply immediately with zero cooldown so rapid clicks feel instant
+      root.setAttribute("data-accent", next);
+      try {
+        localStorage.setItem("bp-accent", next);
+      } catch {
+        // Ignore storage errors
+      }
+      setAccentState(next);
+      setTokens(readComputedTokens());
+
+      // Spawn a stackable GPU wave trail from the clicked swatch center
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (prefersReduced) return;
+
+      let x = window.innerWidth / 2;
+      let y = window.innerHeight / 2;
+      const targetEl = event?.currentTarget;
+      if (targetEl && typeof targetEl.getBoundingClientRect === "function") {
+        const rect = targetEl.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          x = rect.left + rect.width / 2;
+          y = rect.top + rect.height / 2;
+        }
+      } else if (event && typeof event.clientX === "number" && event.clientX > 0) {
+        x = event.clientX;
+        y = event.clientY;
+      }
+
+      const maxRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
       );
+      const computedAccent =
+        getComputedStyle(root).getPropertyValue("--accent").trim() || "#ffffff";
+      rippleSeqRef.current += 1;
+      const id = rippleSeqRef.current;
+
+      setRipples((prev) => [
+        ...prev.slice(-6),
+        { id, x, y, color: computedAccent, size: Math.ceil(maxRadius * 2) },
+      ]);
     },
-    [runAppearanceTransition]
+    []
   );
 
   const value = React.useMemo<ThemeContextValue>(
@@ -418,7 +449,31 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
     [theme, accent, tokens.bg, tokens.fg, toggleTheme, setAccent]
   );
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={value}>
+      {children}
+      {ripples.length > 0 && (
+        <div className="accent-ripple-stage" aria-hidden="true">
+          {ripples.map((r) => (
+            <span
+              key={r.id}
+              className="accent-ripple-wave"
+              style={{
+                left: r.x,
+                top: r.y,
+                width: r.size,
+                height: r.size,
+                backgroundColor: r.color,
+              }}
+              onAnimationEnd={() =>
+                setRipples((prev) => prev.filter((item) => item.id !== r.id))
+              }
+            />
+          ))}
+        </div>
+      )}
+    </ThemeContext.Provider>
+  );
 }
 
 export function useTheme() {

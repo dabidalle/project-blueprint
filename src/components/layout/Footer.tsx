@@ -3,9 +3,7 @@
 import * as React from "react";
 import {
   ArrowUpIcon,
-  CheckCircleIcon,
   DownloadIcon,
-  LayersIcon,
   MoonIcon,
   SunIcon,
 } from "@/components/ui/Icons";
@@ -17,31 +15,66 @@ export interface FooterProps {
   completedChecks: number;
   totalChecks: number;
   onNavigate: (id: string, opts?: { fromCurtain?: boolean }) => void;
-  onOpenModal: () => void;
+  onOpenModal?: () => void;
 }
 
 const FOOTER_LINKS = [
-  { id: "section-1", label: "01 Mindset" },
-  { id: "section-5", label: "05 Responsive" },
-  { id: "section-2", label: "02 Stack" },
-  { id: "section-6", label: "06 Code & API" },
-  { id: "section-3", label: "03 Architecture" },
-  { id: "section-7", label: "07 Pre-Flight" },
-  { id: "section-4", label: "04 Design" },
-  { id: "top", label: "Overview" },
+  { id: "section-1", label: "Mindset" },
+  { id: "section-2", label: "Stack" },
+  { id: "section-3", label: "Architecture" },
+  { id: "section-4", label: "Design" },
+  { id: "section-5", label: "Responsive" },
+  { id: "section-6", label: "Code & API" },
+  { id: "section-7", label: "Pre-Flight" },
 ];
 
 export function Footer({
   completedChecks,
   totalChecks,
   onNavigate,
-  onOpenModal,
 }: FooterProps) {
   const { theme, accent, toggleTheme } = useTheme();
   const [launching, setLaunching] = React.useState(false);
+  const footerRef = React.useRef<HTMLElement>(null);
   const year = new Date().getFullYear();
   const isDark = theme === "dark";
   const accentInfo = ACCENT_META[accent];
+
+  // Smooth scroll-linked reveal progress (--footer-p: 0 -> 1) as the curtain lifts
+  React.useEffect(() => {
+    const el = footerRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      el.style.setProperty("--footer-p", "1");
+      return;
+    }
+
+    let rafId: number | null = null;
+    const update = () => {
+      rafId = null;
+      const fh = el.offsetHeight || 320;
+      const docH = document.documentElement.scrollHeight;
+      const remaining = Math.max(0, docH - (window.scrollY + window.innerHeight));
+      const raw = 1 - remaining / Math.max(1, fh);
+      const p = Math.max(0, Math.min(1, raw));
+      el.style.setProperty("--footer-p", p.toFixed(4));
+    };
+
+    const schedule = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
 
   const handleBackToTop = () => {
     setLaunching(true);
@@ -50,116 +83,97 @@ export function Footer({
   };
 
   return (
-    <footer className="footer-shell">
-      <div className="footer-card">
-        <div className="footer-grid">
-          <div>
-            <a
-              href="#top"
-              className="nav-brand"
-              draggable={false}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate("top", { fromCurtain: false });
-              }}
-            >
-              <span className="brand-wordmark">
-                Blueprint<span className="brand-ext">.md</span>
-              </span>
-            </a>
-            <p className="footer-brand-desc">
-              Master engineering standards, Next.js App Router architecture, and high-contrast
-              minimalist UI/UX system—built to drop straight into any new repository.
-            </p>
-            <div className="footer-status-row">
-              <span className="status-pill">
-                <span className="status-pill-dot" aria-hidden="true" />
-                <span>Theme: {isDark ? "Dark" : "Light"}</span>
-              </span>
-              <span className="status-pill">
-                {accentInfo.isSecondary ? "Secondary: " : "Accent: "}
-                {accentInfo.label}
-              </span>
-            </div>
-          </div>
-
-          <div>
-            <h4 className="footer-col-title">Sections</h4>
-            <div className="footer-nav-grid">
-              {FOOTER_LINKS.map((item) => (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  className="footer-link"
-                  draggable={false}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(item.id, { fromCurtain: false });
-                  }}
-                >
-                  {item.label}
-                </a>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h4 className="footer-col-title">Controls</h4>
-            <div className="footer-actions">
-              <button
-                type="button"
-                className={cn("btn btn-sm btn-top", launching && "is-launching")}
-                onClick={handleBackToTop}
-              >
-                <ArrowUpIcon className="hi-sm" />
-                <span>Back to Top</span>
-              </button>
-              <button type="button" className="btn btn-sm" onClick={toggleTheme}>
-                {isDark ? <SunIcon className="hi-sm" /> : <MoonIcon className="hi-sm" />}
-                <span>Switch Theme</span>
-              </button>
-              <button
-                type="button"
-                className="btn btn-sm"
-                aria-haspopup="dialog"
-                onClick={onOpenModal}
-              >
-                <LayersIcon className="hi-sm" />
-                <span>Modal Test</span>
-              </button>
+    <footer ref={footerRef} className="footer-reveal">
+      <div className="footer-reveal-inner container">
+        {/* Top minimal bar: nav + compact controls */}
+        <div className="footer-top">
+          <nav className="footer-nav" aria-label="Footer sections">
+            {FOOTER_LINKS.map((item) => (
               <a
-                href="/PROJECT_BLUEPRINT.md"
-                download="PROJECT_BLUEPRINT.md"
-                className="btn btn-sm"
+                key={item.id}
+                href={`#${item.id}`}
+                className="footer-link"
+                draggable={false}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(item.id, { fromCurtain: false });
+                }}
               >
-                <DownloadIcon className="hi-sm" />
-                <span>Download .md</span>
+                {item.label}
               </a>
-              <span className="status-pill">
-                <CheckCircleIcon className="hi-xs" />
-                <span className="tabular-nums">
-                  <MorphNumber value={completedChecks} numericValue={completedChecks} /> /{" "}
-                  <MorphNumber value={totalChecks} /> Ready
-                </span>
-              </span>
-            </div>
+            ))}
+          </nav>
+
+          <div className="footer-actions">
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={(e) => toggleTheme(e)}
+            >
+              {isDark ? <SunIcon className="hi-sm" /> : <MoonIcon className="hi-sm" />}
+              <span>{isDark ? "Light" : "Dark"}</span>
+            </button>
+            <a
+              href="/PROJECT_BLUEPRINT.md"
+              download="PROJECT_BLUEPRINT.md"
+              className="btn btn-sm"
+            >
+              <DownloadIcon className="hi-sm" />
+              <span>.md</span>
+            </a>
+            <button
+              type="button"
+              className={cn("btn btn-sm btn-top", launching && "is-launching")}
+              onClick={handleBackToTop}
+            >
+              <ArrowUpIcon className="hi-sm" />
+              <span>Top</span>
+            </button>
           </div>
         </div>
 
+        {/* Edge-to-edge monumental wordmark */}
+        <div className="footer-monument-wrap">
+          <a
+            href="#top"
+            className="footer-monument"
+            draggable={false}
+            aria-label="Back to top — Blueprint.md"
+            onClick={(e) => {
+              e.preventDefault();
+              handleBackToTop();
+            }}
+          >
+            Blueprint<span className="footer-monument-ext">.md</span>
+          </a>
+        </div>
+
+        {/* Minimal bottom meta hairline */}
         <div className="footer-meta">
-          <span>
-            Source:{" "}
+          <div className="footer-status-inline">
+            <span className="status-pill-dot" aria-hidden="true" />
+            <span>{isDark ? "Dark" : "Light"}</span>
+            <span className="footer-meta-sep" aria-hidden="true">·</span>
+            <span>{accentInfo.label}</span>
+            <span className="footer-meta-sep" aria-hidden="true">·</span>
+            <span className="tabular-nums">
+              <MorphNumber value={completedChecks} numericValue={completedChecks} /> /{" "}
+              <MorphNumber value={totalChecks} /> Ready
+            </span>
+          </div>
+
+          <div className="footer-meta-right">
             <a
               href="/PROJECT_BLUEPRINT.md"
               target="_blank"
               rel="noreferrer"
-              className="inline code-wrap"
-              style={{ textDecoration: "none" }}
+              className="footer-source-link"
             >
               /PROJECT_BLUEPRINT.md
             </a>
-          </span>
-          <span>pnpm Exclusive · Latest Stable Dependencies · © {year}</span>
+            <span className="footer-meta-sep" aria-hidden="true">·</span>
+            <span>© {year}</span>
+          </div>
         </div>
       </div>
     </footer>

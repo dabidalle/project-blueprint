@@ -524,7 +524,8 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
         isCurtainNavigating={isCurtainNavigating}
       />
 
-      <main ref={mainRef} className="container" id="top">
+      <div className="page-curtain">
+        <main ref={mainRef} className="container" id="top">
         {/* Hero */}
         <header className="hero">
           <div className="hero-grid">
@@ -1241,14 +1242,15 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
             })}
           </div>
         </section>
-
-        <Footer
-          completedChecks={completedChecks}
-          totalChecks={PREFLIGHT_ITEMS.length}
-          onNavigate={navigateToSection}
-          onOpenModal={openModal}
-        />
       </main>
+      </div>
+
+      <Footer
+        completedChecks={completedChecks}
+        totalChecks={PREFLIGHT_ITEMS.length}
+        onNavigate={navigateToSection}
+        onOpenModal={openModal}
+      />
 
       {/* Accessible Scroll-Lock Test Modal (Bottom sheet on mobile, origin-scale dialog on desktop) */}
       <div
