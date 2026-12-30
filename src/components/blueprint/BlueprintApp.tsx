@@ -1321,7 +1321,7 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
         {/* Section 08 — SEO, Metadata & Discoverability */}
         <section className="section reveal section-contain" id="section-8">
           <span className="glyph-watermark" aria-hidden="true">
-            <SacredGlyph id="djed" />
+            <SacredGlyph id="tut" />
           </span>
           <div className="section-head">
             <span className="section-num">Section 08</span>
