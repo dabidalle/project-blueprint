@@ -229,8 +229,17 @@ export function Footer({
                 className="footer-hosnie"
                 aria-label="HOSNIE — hosnie.scarabix.org"
               >
-                <span className="footer-hosnie-word">HOSNIE</span>
-                <span className="footer-hosnie-arrow" aria-hidden="true">↗</span>
+                {"HOSNIE".split("").map((char, i) => (
+                  <span
+                    key={i}
+                    className="footer-hosnie-slot"
+                    style={{ "--ci": i } as React.CSSProperties}
+                    aria-hidden="true"
+                  >
+                    <span className="footer-hosnie-char is-front">{char}</span>
+                    <span className="footer-hosnie-char is-back">{char}</span>
+                  </span>
+                ))}
               </a>
               <span className="footer-meta-sep" aria-hidden="true">·</span>
               <span>© {year}</span>
