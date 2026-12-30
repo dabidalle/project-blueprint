@@ -117,7 +117,7 @@ export function Footer({
     <footer ref={footerRef} className="footer-reveal">
       <div className="footer-reveal-inner">
         <span className="glyph-watermark glyph-watermark-footer" aria-hidden="true">
-          <SacredGlyph id="horus" strokeWidth={1.15} />
+          <SacredGlyph id="cartouche" strokeWidth={1.15} />
         </span>
         {/* Top minimal bar: nav + compact controls */}
         <div className="footer-top container">
