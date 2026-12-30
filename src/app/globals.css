@@ -6953,27 +6953,20 @@ html[data-sacred="true"] .glyph-watermark.is-hovered {
   width: 84px;
   height: 31px;
   flex-shrink: 0;
-  opacity: 0.82;
+  opacity: 0.78;
   background-color: transparent;
   background-image: linear-gradient(
-    108deg,
+    90deg,
     var(--accent) 0%,
-    var(--accent) 38%,
-    color-mix(in srgb, var(--accent) 42%, #ffffff) 48%,
-    var(--foreground) 58%,
+    var(--accent) 45%,
+    var(--foreground) 55%,
     var(--foreground) 100%
   );
-  background-size: 280% 100%;
+  background-size: 260% 100%;
   background-position: 100% 50%;
-  transform: translate3d(0, 0, 0) scale(1);
-  transform-origin: center;
-  filter: drop-shadow(0 0 0 transparent);
-  will-change: transform, background-position, opacity;
   transition:
-    background-position 0.72s var(--ease-expo) 0.1s,
-    opacity 0.42s var(--ease-expo) 0.08s,
-    transform 0.52s var(--ease-expo) 0.08s,
-    filter 0.48s var(--ease-expo) 0.1s;
+    background-position 0.58s var(--ease-expo) 0.08s,
+    opacity 0.36s var(--ease-expo) 0.06s;
 }
 html[data-sacred="true"] .footer-hosnie-cartouche {
   background-position: 0% 50%;
@@ -6982,21 +6975,16 @@ html[data-sacred="true"] .footer-hosnie-cartouche {
 .footer-hosnie:focus-visible .footer-hosnie-cartouche {
   background-position: 0% 50%;
   opacity: 1;
-  transform: translate3d(0, -1px, 0) scale(1.045);
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 30%, transparent));
 }
 @media (hover: hover) and (pointer: fine) {
   .footer-hosnie:hover .footer-hosnie-cartouche {
     background-position: 0% 50%;
     opacity: 1;
-    transform: translate3d(0, -1px, 0) scale(1.045);
-    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 30%, transparent));
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .footer-hosnie-cartouche {
     transition: none !important;
-    transform: none !important;
   }
 }
 .footer-hosnie-slot {
