@@ -2526,14 +2526,15 @@ button, a {
 
 .section-head .section-num {
   position: absolute;
-  top: clamp(-0.9rem, -1.2vw, -0.35rem);
+  top: clamp(-1.15rem, -1.6vw, -0.55rem);
   inset-inline-start: -0.04em;
   max-width: 100%;
+  padding-top: 0.1em;
   font-family: var(--font-line-seed), var(--app-font-sans);
   font-variant-numeric: tabular-nums;
   font-size: clamp(2.85rem, 9.2vw, 6.75rem);
   font-weight: 900;
-  line-height: 0.86;
+  line-height: 1.05;
   letter-spacing: -0.055em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -2543,8 +2544,8 @@ button, a {
   -webkit-user-select: none;
   z-index: 0;
   border-radius: 0;
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 55%, rgba(0, 0, 0, 0.16) 88%, transparent 100%);
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 55%, rgba(0, 0, 0, 0.16) 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 55%, rgba(0, 0, 0, 0.16) 86%, transparent 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 55%, rgba(0, 0, 0, 0.16) 86%, transparent 100%);
 }
 
 /* Section arrival focus reveal (compositor-only — zero 10px full-section blur) */
@@ -2595,11 +2596,25 @@ button, a {
   position: relative;
   z-index: 1;
   margin: 0;
-  margin-inline-start: -0.025em;
-  font-size: clamp(1.55rem, 3vw, 2.3rem);
+  margin-inline-start: -0.03em;
+  padding-bottom: 0.65rem;
+  font-family: var(--font-google-sans), var(--app-font-sans);
+  font-size: clamp(1.65rem, 3.2vw, 2.45rem);
   font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.15;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+  text-wrap: balance;
+  color: var(--foreground);
+}
+.section-title::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 0.03em;
+  width: 28px;
+  height: 2.5px;
+  border-radius: var(--radius-full);
+  background-color: var(--accent);
 }
 
 .section-desc {
