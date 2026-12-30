@@ -1103,7 +1103,7 @@ button, a {
   background-color: transparent;
   border-top: 1px solid var(--border);
   border-radius: 24px 24px 0 0;
-  box-shadow: 0 -12px 36px -18px rgba(0, 0, 0, 0.42);
+  box-shadow: none;
   touch-action: none;
   opacity: 0;
   visibility: hidden;
@@ -1125,7 +1125,7 @@ button, a {
 }
 .light .page-curtain-scrim {
   border-top-color: var(--border);
-  box-shadow: 0 -8px 28px -18px rgba(9, 9, 11, 0.08);
+  box-shadow: none;
 }
 .page-curtain-scrim::before {
   content: "";
