@@ -2841,38 +2841,83 @@ table {
   }
 }
 
-/* Exclusions Grid */
+/* Exclusions Grid — Borderless Architectural Tiles */
 .exclusion-card {
+  position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 0.75rem;
-  padding: 0.95rem 1.1rem;
-  border-radius: var(--radius-lg);
-  background-color: var(--danger-soft);
-  border: 1px solid var(--border);
+  gap: 0.85rem;
+  padding: 1rem 1.15rem;
+  border-radius: 14px;
+  background-color: var(--surface-1);
+  border: none;
+  transition:
+    background-color 0.26s var(--ease-expo),
+    transform 0.28s var(--ease-expo);
 }
-.exclusion-icon {
-  width: 22px;
-  height: 22px;
+.exclusion-card::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 2px;
   border-radius: var(--radius-full);
   background-color: var(--danger);
-  color: #ffffff;
+  opacity: 0.28;
+  transform: scaleY(0.35);
+  transform-origin: center;
+  transition:
+    opacity 0.28s var(--ease-expo),
+    transform 0.36s var(--ease-expo);
+}
+.exclusion-card:hover {
+  background-color: var(--surface-2);
+  transform: translate3d(0, -1px, 0);
+}
+.exclusion-card:hover::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+.exclusion-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-size: 0.7rem;
-  font-weight: 700;
-  margin-top: 0.1rem;
+  margin-top: 0.05rem;
+  transition:
+    background-color 0.26s var(--ease-expo),
+    transform 0.36s var(--ease-expo);
+}
+.exclusion-card:hover .exclusion-icon {
+  background-color: color-mix(in srgb, var(--danger) 18%, transparent);
+  transform: rotate(90deg) scale(1.04);
+}
+.exclusion-body {
+  min-width: 0;
 }
 .exclusion-body strong {
   display: block;
-  font-size: 0.86rem;
+  font-family: var(--font-google-sans), var(--app-font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--foreground);
-  margin-bottom: 0.15rem;
+  margin-bottom: 0.2rem;
+  transition: transform 0.28s var(--ease-expo);
+}
+.exclusion-card:hover .exclusion-body strong {
+  transform: translate3d(3px, 0, 0);
 }
 .exclusion-body span {
-  font-size: 0.79rem;
+  display: block;
+  font-size: 0.8rem;
+  line-height: 1.5;
   color: var(--text-secondary);
 }
 
