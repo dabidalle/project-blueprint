@@ -410,7 +410,12 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
             endY = getTargetY();
             delta = endY - startY;
           }
-          instantScrollTo(Math.round(startY + delta * eased));
+          const nextY = Math.round(startY + delta * eased);
+          instantScrollTo(nextY);
+          // Keep curtain clip-top frame-locked if the reveal menu is retracting simultaneously
+          if (document.documentElement.style.getPropertyValue("--menu-clip-top")) {
+            document.documentElement.style.setProperty("--menu-clip-top", `${nextY}px`);
+          }
           if (t < 1) {
             activeScrollRafRef.current = requestAnimationFrame(step);
           } else {
@@ -420,6 +425,9 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
             const finalY = isTop ? 0 : getTargetY();
             if (isTop || Math.abs((window.scrollY || 0) - finalY) > 4) {
               instantScrollTo(finalY);
+            }
+            if (document.documentElement.style.getPropertyValue("--menu-clip-top")) {
+              document.documentElement.style.setProperty("--menu-clip-top", `${finalY}px`);
             }
             triggerSectionFocus(targetEl, false);
           }
@@ -438,18 +446,14 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
           return;
         }
 
-        // Back to Top from open reveal menu: close the curtain smoothly first
-        // (zero teleport while page is visible beneath menu), then glide continuously to y=0.
+        // Back to Top from open reveal menu: retract curtain & glide smoothly to y=0
+        // simultaneously in one unified fluid motion (zero pause, zero teleport, zero clip).
         if (isTop) {
           setIsCurtainNavigating(false);
           setChosenSection(null);
+          document.documentElement.classList.remove("scroll-locked");
           setMenuOpen(false);
-          curtainTimersRef.current.push(
-            setTimeout(() => {
-              document.documentElement.classList.remove("scroll-locked");
-              runSmoothScroll();
-            }, 260)
-          );
+          runSmoothScroll();
           return;
         }
 
