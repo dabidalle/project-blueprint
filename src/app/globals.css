@@ -2855,30 +2855,6 @@ table {
     background-color 0.26s var(--ease-expo),
     transform 0.28s var(--ease-expo);
 }
-.exclusion-card::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: 0;
-  top: 22%;
-  bottom: 22%;
-  width: 2px;
-  border-radius: var(--radius-full);
-  background-color: var(--danger);
-  opacity: 0.28;
-  transform: scaleY(0.35);
-  transform-origin: center;
-  transition:
-    opacity 0.28s var(--ease-expo),
-    transform 0.36s var(--ease-expo);
-}
-.exclusion-card:hover {
-  background-color: var(--surface-2);
-  transform: translate3d(0, -1px, 0);
-}
-.exclusion-card:hover::before {
-  opacity: 1;
-  transform: scaleY(1);
-}
 .exclusion-icon {
   width: 26px;
   height: 26px;
@@ -2894,10 +2870,6 @@ table {
     background-color 0.26s var(--ease-expo),
     transform 0.36s var(--ease-expo);
 }
-.exclusion-card:hover .exclusion-icon {
-  background-color: color-mix(in srgb, var(--danger) 18%, transparent);
-  transform: rotate(90deg) scale(1.04);
-}
 .exclusion-body {
   min-width: 0;
 }
@@ -2911,14 +2883,45 @@ table {
   margin-bottom: 0.2rem;
   transition: transform 0.28s var(--ease-expo);
 }
-.exclusion-card:hover .exclusion-body strong {
-  transform: translate3d(3px, 0, 0);
-}
 .exclusion-body span {
   display: block;
   font-size: 0.8rem;
   line-height: 1.5;
   color: var(--text-secondary);
+}
+@media (hover: hover) and (pointer: fine) {
+  .exclusion-card::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 22%;
+    bottom: 22%;
+    width: 2px;
+    border-radius: var(--radius-full);
+    background-color: var(--danger);
+    opacity: 0;
+    transform: scaleY(0.35);
+    transform-origin: center;
+    pointer-events: none;
+    transition:
+      opacity 0.28s var(--ease-expo),
+      transform 0.36s var(--ease-expo);
+  }
+  .exclusion-card:hover {
+    background-color: var(--surface-2);
+    transform: translate3d(0, -1px, 0);
+  }
+  .exclusion-card:hover::before {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  .exclusion-card:hover .exclusion-icon {
+    background-color: color-mix(in srgb, var(--danger) 18%, transparent);
+    transform: rotate(90deg) scale(1.04);
+  }
+  .exclusion-card:hover .exclusion-body strong {
+    transform: translate3d(3px, 0, 0);
+  }
 }
 
 /* Tabbed Code Viewer (Tidy single-row scrollable tabs + pinned Copy) */
@@ -6802,17 +6805,27 @@ html[data-sacred="true"] .glyph-watermark.is-hovered {
   opacity: 0;
   filter: blur(2px);
 }
-.footer-hosnie:hover .footer-hosnie-char.is-front,
 .footer-hosnie:focus-visible .footer-hosnie-char.is-front {
   transform: translate3d(0, -115%, 0);
   opacity: 0;
   filter: blur(2px);
 }
-.footer-hosnie:hover .footer-hosnie-char.is-back,
 .footer-hosnie:focus-visible .footer-hosnie-char.is-back {
   transform: translate3d(0, 0, 0);
   opacity: 1;
   filter: blur(0);
+}
+@media (hover: hover) and (pointer: fine) {
+  .footer-hosnie:hover .footer-hosnie-char.is-front {
+    transform: translate3d(0, -115%, 0);
+    opacity: 0;
+    filter: blur(2px);
+  }
+  .footer-hosnie:hover .footer-hosnie-char.is-back {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+    filter: blur(0);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .footer-hosnie-char {
@@ -6849,9 +6862,11 @@ html[data-sacred="true"] .glyph-watermark.is-hovered {
     background-color 0.24s var(--ease-expo),
     transform 0.24s var(--ease-expo);
 }
-.seo-card:hover {
-  border-color: var(--border-hover);
-  transform: translate3d(0, -1px, 0);
+@media (hover: hover) and (pointer: fine) {
+  .seo-card:hover {
+    border-color: var(--border-hover);
+    transform: translate3d(0, -1px, 0);
+  }
 }
 
 .seo-card-head {
