@@ -4880,10 +4880,31 @@ code.code-root {
 
 .footer-status-inline,
 .footer-meta-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+.footer-meta-links {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 0.45rem;
+}
+.footer-relics-sep {
+  display: none;
+}
+@media (min-width: 640px) {
+  .footer-meta-right {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .footer-relics-sep {
+    display: inline;
+  }
 }
 
 .footer-meta-sep {

@@ -212,37 +212,39 @@ export function Footer({
                   </button>
                 ))}
               </div>
-              <span className="footer-meta-sep" aria-hidden="true">·</span>
-              <a
-                href="/blueprint.md"
-                target="_blank"
-                rel="noreferrer"
-                className="footer-source-link"
-              >
-                /blueprint.md
-              </a>
-              <span className="footer-meta-sep" aria-hidden="true">·</span>
-              <a
-                href="https://hosnie.scarabix.org"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer-hosnie"
-                aria-label="HOSNIE — hosnie.scarabix.org"
-              >
-                {"HOSNIE".split("").map((char, i) => (
-                  <span
-                    key={i}
-                    className="footer-hosnie-slot"
-                    style={{ "--ci": i } as React.CSSProperties}
-                    aria-hidden="true"
-                  >
-                    <span className="footer-hosnie-char is-front">{char}</span>
-                    <span className="footer-hosnie-char is-back">{char}</span>
-                  </span>
-                ))}
-              </a>
-              <span className="footer-meta-sep" aria-hidden="true">·</span>
-              <span>© {year}</span>
+              <span className="footer-meta-sep footer-relics-sep" aria-hidden="true">·</span>
+              <div className="footer-meta-links">
+                <a
+                  href="/blueprint.md"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="footer-source-link"
+                >
+                  /blueprint.md
+                </a>
+                <span className="footer-meta-sep" aria-hidden="true">·</span>
+                <a
+                  href="https://hosnie.scarabix.org"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-hosnie"
+                  aria-label="HOSNIE — hosnie.scarabix.org"
+                >
+                  {"HOSNIE".split("").map((char, i) => (
+                    <span
+                      key={i}
+                      className="footer-hosnie-slot"
+                      style={{ "--ci": i } as React.CSSProperties}
+                      aria-hidden="true"
+                    >
+                      <span className="footer-hosnie-char is-front">{char}</span>
+                      <span className="footer-hosnie-char is-back">{char}</span>
+                    </span>
+                  ))}
+                </a>
+                <span className="footer-meta-sep" aria-hidden="true">·</span>
+                <span>© {year}</span>
+              </div>
             </div>
           </div>
         </div>
