@@ -58,6 +58,13 @@ export const NAV_SECTIONS: NavSectionItem[] = [
     title: "Pre-Flight",
     subtitle: "Interactive 12-item launch checklist",
   },
+  {
+    id: "section-8",
+    num: "08",
+    shortLabel: "Craft",
+    title: "Craft & Motion",
+    subtitle: "144fps GPU springs, optical alignment & React 19 hygiene",
+  },
 ];
 
 export type ColorSwatchCategory = "surface" | "ink" | "semantic" | "brand";

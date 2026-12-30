@@ -11,6 +11,7 @@ import { ACCENT_META, useTheme } from "@/components/providers";
 import { SACRED_RELICS, triggerSacredArchitectEvent } from "@/components/blueprint/EasterEggs";
 import { MorphNumber } from "@/components/ui/MorphNumber";
 import { SacredGlyph } from "@/components/ui/SacredGlyphs";
+import { NAV_SECTIONS } from "@/lib/blueprint-data";
 import { cn } from "@/lib/cn";
 
 export interface FooterProps {
@@ -19,16 +20,6 @@ export interface FooterProps {
   onNavigate: (id: string, opts?: { fromCurtain?: boolean }) => void;
   onOpenModal?: () => void;
 }
-
-const FOOTER_LINKS = [
-  { id: "section-1", label: "Mindset" },
-  { id: "section-2", label: "Stack" },
-  { id: "section-3", label: "Architecture" },
-  { id: "section-4", label: "Design" },
-  { id: "section-5", label: "Responsive" },
-  { id: "section-6", label: "Code & API" },
-  { id: "section-7", label: "Pre-Flight" },
-];
 
 export function Footer({
   completedChecks,
@@ -131,7 +122,7 @@ export function Footer({
         {/* Top minimal bar: nav + compact controls */}
         <div className="footer-top container">
           <nav className="footer-nav" aria-label="Footer sections">
-            {FOOTER_LINKS.map((item) => (
+            {NAV_SECTIONS.map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
@@ -142,15 +133,15 @@ export function Footer({
                   onNavigate(item.id, { fromCurtain: false });
                 }}
               >
-                {item.label}
+                {item.shortLabel}
               </a>
             ))}
           </nav>
 
-          <div className="footer-actions">
+          <div className="footer-seg-bar" role="group" aria-label="Footer controls">
             <button
               type="button"
-              className="btn btn-sm"
+              className="footer-seg-btn"
               onClick={(e) => toggleTheme(e)}
             >
               {isDark ? <SunIcon className="hi-sm" /> : <MoonIcon className="hi-sm" />}
@@ -159,14 +150,14 @@ export function Footer({
             <a
               href="/blueprint.md"
               download="blueprint.md"
-              className="btn btn-sm"
+              className="footer-seg-btn"
             >
               <DownloadIcon className="hi-sm" />
               <span>.md</span>
             </a>
             <button
               type="button"
-              className={cn("btn btn-sm btn-top", launching && "is-launching")}
+              className={cn("footer-seg-btn btn-top", launching && "is-launching")}
               onClick={handleBackToTop}
             >
               <ArrowUpIcon className="hi-sm" />
@@ -232,13 +223,14 @@ export function Footer({
               </a>
               <span className="footer-meta-sep" aria-hidden="true">·</span>
               <a
-                href="https://github.com/dabidalle"
+                href="https://hosnie.scarabix.org"
                 target="_blank"
-                rel="noreferrer"
-                className="footer-signature"
+                rel="noopener noreferrer"
+                className="footer-hosnie"
+                aria-label="HOSNIE — hosnie.scarabix.org"
               >
-                <span className="footer-signature-by">By</span>{" "}
-                <span className="footer-signature-name">Abdelrahman Hosnie</span>
+                <span className="footer-hosnie-word">HOSNIE</span>
+                <span className="footer-hosnie-arrow" aria-hidden="true">↗</span>
               </a>
               <span className="footer-meta-sep" aria-hidden="true">·</span>
               <span>© {year}</span>

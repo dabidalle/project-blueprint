@@ -28,6 +28,7 @@ import {
   FOLDER_TREE,
   FRONTEND_STACK_ROWS,
   NAMING_ROWS,
+  NAV_SECTIONS,
   PREFLIGHT_ITEMS,
   RESPONSIVE_TABS,
   SECTION1_TABS,
@@ -496,15 +497,14 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
 
       document.documentElement.classList.add("is-kinetic-scroll");
 
-      const easeOutQuint = (t: number) => 1 - Math.pow(1 - t, 5);
       const easeInOutQuint = (t: number) =>
         t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
       const easeInOutQuart = (t: number) =>
         t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
 
-      // Deep-scroll Back-to-Top: one continuous smooth glide (no fade-jump)
+      // Continuous smooth Back-to-Top glide (zero fade-jump)
       const duration = isTop
-        ? Math.min(1500, Math.max(620, 420 + Math.abs(delta) * 0.11))
+        ? Math.min(1150, Math.max(580, 420 + Math.abs(delta) * 0.09))
         : Math.min(540, Math.max(300, 240 + Math.abs(delta) * 0.12));
       const startTime = performance.now();
 
@@ -675,7 +675,7 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
           <div className="hero-metrics hero-stagger hero-d3">
             <div className="hero-metric-cell">
               <div className="hero-metric-value">
-                <MorphNumber value={7} />
+                <MorphNumber value={NAV_SECTIONS.length} />
               </div>
               <div className="hero-metric-label">Spec Sections</div>
             </div>
@@ -1314,6 +1314,61 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
                 </label>
               );
             })}
+          </div>
+        </section>
+
+        {/* Section 08 — Craft, Performance & Spring Motion */}
+        <section className="section reveal section-contain" id="section-8">
+          <span className="glyph-watermark" aria-hidden="true">
+            <SacredGlyph id="djed" />
+          </span>
+          <div className="section-head">
+            <span className="section-num">Section 08</span>
+            <h2 className="section-title">Craft, Performance &amp; Spring Motion</h2>
+            <p className="section-desc">
+              Production-verified interaction engineering rules: unified GPU springs, optical
+              alignment, non-blocking View Transitions, and React 19 hydration safety.
+            </p>
+          </div>
+
+          <div className="card-grid card-grid-2">
+            <article className="card">
+              <h3 className="card-title">Unified Critically-Damped Springs</h3>
+              <p className="card-body">
+                Drive curtains, top-reveal menus, and sheets from a single{" "}
+                <code className="inline">requestAnimationFrame</code> spring integrator (
+                <code className="inline">stiffness: 420, damping: 42</code>) with zero CSS
+                transition fights, interruptible mid-flight gestures, and hybrid closer-edge +
+                flick snapping.
+              </p>
+            </article>
+            <article className="card">
+              <h3 className="card-title">Non-Blocking View Transitions</h3>
+              <p className="card-body">
+                Always set <code className="inline">pointer-events: none</code> across{" "}
+                <code className="inline">::view-transition*</code> pseudo-elements and call{" "}
+                <code className="inline">skipTransition()</code> synchronously before relaunching,
+                so rapid theme or accent clicks never stall behind an active wave.
+              </p>
+            </article>
+            <article className="card">
+              <h3 className="card-title">Optical Precision &amp; Rounded Caps</h3>
+              <p className="card-body">
+                Enforce the <code className="inline">4px / 8px</code> spatial grid, concentric
+                nested radii (<code className="inline">R_inner = R_outer - padding</code>),{" "}
+                <code className="inline">inline-grid</code> locked-width copy swaps (zero reflow),
+                and rounded-cap hairlines (<code className="inline">border-radius: 999px</code>).
+              </p>
+            </article>
+            <article className="card">
+              <h3 className="card-title">React 19 Hydration &amp; Effect Hygiene</h3>
+              <p className="card-body">
+                Never fire external <code className="inline">setState</code> inside a state
+                updater, never call <code className="inline">setState</code> synchronously inside{" "}
+                <code className="inline">useEffect</code>, and defer global DOM-mutating pointer
+                listeners by 2 <code className="inline">rAF</code>s post-mount.
+              </p>
+            </article>
           </div>
         </section>
       </main>
