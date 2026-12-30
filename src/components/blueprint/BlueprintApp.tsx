@@ -979,8 +979,8 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
 
         {/* Section 03 — Standard Folder Architecture */}
         <section className="section reveal section-contain" id="section-3">
-          <span className="glyph-watermark" aria-hidden="true">
-            <SacredGlyph id="scarab" strokeWidth={1.25} />
+          <span className="glyph-watermark glyph-watermark-wide" aria-hidden="true">
+            <SacredGlyph id="pyramids" />
           </span>
           <div className="section-head">
             <span className="section-num">Section 03</span>

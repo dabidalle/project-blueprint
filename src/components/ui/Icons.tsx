@@ -22,9 +22,11 @@ import {
   FolderOpenIcon,
   InformationCircleIcon,
   Layers01Icon,
+  CommandIcon,
   LockPasswordIcon,
   Menu01Icon,
   Moon02Icon,
+  Notification02Icon,
   PlayIcon,
   Refresh04Icon,
   Remove01Icon,
@@ -32,7 +34,6 @@ import {
   Shield01Icon,
   SidebarRight01Icon,
   SmartPhone01Icon,
-  SparklesIcon,
   Sun01Icon,
   Tick01Icon,
   TranslateIcon,
@@ -72,7 +73,8 @@ function createHugeIcon(icon: IconSvgElement, displayName: string, opticalClass?
 export const ArrowRightIcon = createHugeIcon(ArrowRight01Icon, "ArrowRightIcon");
 export const ArrowUpIcon = createHugeIcon(ArrowUp01Icon, "ArrowUpIcon", "hi-chevron-up");
 export const ArrowDownIcon = createHugeIcon(ArrowDown01Icon, "ArrowDownIcon");
-export const Sparkles = createHugeIcon(SparklesIcon, "Sparkles");
+export const CommandGlyph = createHugeIcon(CommandIcon, "CommandGlyph");
+export const BellIcon = createHugeIcon(Notification02Icon, "BellIcon");
 export const SearchIcon = createHugeIcon(Search01Icon, "SearchIcon");
 export const LockIcon = createHugeIcon(LockPasswordIcon, "LockIcon");
 export const ShieldIcon = createHugeIcon(Shield01Icon, "ShieldIcon");

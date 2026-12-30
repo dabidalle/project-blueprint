@@ -6,9 +6,11 @@ import {
   AddIcon,
   ArrowDownIcon,
   ArrowRightIcon,
+  BellIcon,
   CancelIcon,
   CheckCircleIcon,
   CodeGlyph,
+  CommandGlyph,
   CopyIcon,
   DashboardIcon,
   DrawerIcon,
@@ -21,7 +23,6 @@ import {
   SearchIcon,
   ShieldIcon,
   SlidersIcon,
-  Sparkles,
   TickIcon,
   TranslateGlyph,
 } from "@/components/ui/Icons";
@@ -145,7 +146,7 @@ const ORM_OPTIONS = [
 
 const ICON_GALLERY = [
   { name: "ArrowRight", Icon: ArrowRightIcon },
-  { name: "Sparkles", Icon: Sparkles },
+  { name: "Command", Icon: CommandGlyph },
   { name: "Search", Icon: SearchIcon },
   { name: "Lock", Icon: LockIcon },
   { name: "Shield", Icon: ShieldIcon },
@@ -1352,7 +1353,7 @@ export function DesignSystemSection({
               <span>Open Modal</span>
             </button>
             <button type="button" className="btn btn-sm" onClick={handleTriggerDemoToast}>
-              <Sparkles className="hi-sm" />
+              <BellIcon className="hi-sm" />
               <span>Trigger Toast</span>
             </button>
           </div>
