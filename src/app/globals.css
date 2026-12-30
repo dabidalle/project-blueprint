@@ -6425,13 +6425,13 @@ html[data-input="touch"] .ui-tooltip {
 
 .glyph-watermark-footer {
   display: block;
-  top: 56%;
+  top: 33%;
   bottom: auto;
-  left: 50%;
-  inset-inline-end: auto;
-  width: 7.5rem;
-  height: 7.5rem;
-  transform: translate3d(-50%, -50%, 0);
+  left: auto;
+  inset-inline-end: 0.25rem;
+  width: 5.5rem;
+  height: 5.5rem;
+  transform: translate3d(0, -50%, 0);
   opacity: 0.055;
   z-index: 0;
 }
