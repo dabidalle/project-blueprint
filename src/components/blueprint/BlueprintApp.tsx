@@ -381,68 +381,16 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
           return;
         }
 
-        if (isTop) {
-          const currentY = window.scrollY || window.pageYOffset || 0;
-          const landingStart = currentY > 40 ? Math.min(currentY, 340) : 0;
-
-          setIsCurtainNavigating(true);
-          setChosenSection(null);
-
-          curtainTimersRef.current.push(
-            setTimeout(() => {
-              document.documentElement.classList.remove("scroll-locked");
-              document.documentElement.classList.add("is-kinetic-scroll");
-              revealChildren();
-              instantScrollTo(landingStart);
-            }, 130)
-          );
-
-          curtainTimersRef.current.push(
-            setTimeout(() => {
-              setMenuOpen(false);
-              if (landingStart <= 0) {
-                document.documentElement.classList.remove("is-kinetic-scroll");
-                triggerSectionFocus(targetEl, false);
-                return;
-              }
-              const glideStart = performance.now();
-              const glideDuration = 540;
-              const easeOutQuint = (t: number) => 1 - Math.pow(1 - t, 5);
-              triggerSectionFocus(targetEl, false);
-
-              const glideStep = (now: number) => {
-                const t = Math.min(1, (now - glideStart) / glideDuration);
-                instantScrollTo(Math.round(landingStart * (1 - easeOutQuint(t))));
-                if (t < 1) {
-                  activeScrollRafRef.current = requestAnimationFrame(glideStep);
-                } else {
-                  activeScrollRafRef.current = null;
-                  instantScrollTo(0);
-                  document.documentElement.classList.remove("is-kinetic-scroll");
-                }
-              };
-              activeScrollRafRef.current = requestAnimationFrame(glideStep);
-            }, 160)
-          );
-
-          curtainTimersRef.current.push(
-            setTimeout(() => {
-              setIsCurtainNavigating(false);
-              setChosenSection(null);
-            }, 640)
-          );
-          return;
-        }
-
         setIsCurtainNavigating(true);
-        setChosenSection(id);
+        setChosenSection(isTop ? null : id);
 
         curtainTimersRef.current.push(
           setTimeout(() => {
             document.documentElement.classList.remove("scroll-locked");
             document.documentElement.classList.add("is-kinetic-scroll");
             revealChildren();
-            instantScrollTo(getTargetY());
+            const destY = getTargetY();
+            instantScrollTo(destY);
             document.documentElement.style.setProperty(
               "--menu-clip-top",
               `${Math.round(window.scrollY || window.pageYOffset || 0)}px`
@@ -458,23 +406,27 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
               if (Math.abs((window.scrollY || 0) - corrected) > 4) {
                 instantScrollTo(corrected);
               }
+              document.documentElement.style.setProperty(
+                "--menu-clip-top",
+                `${Math.round(window.scrollY || window.pageYOffset || 0)}px`
+              );
               document.documentElement.classList.remove("is-kinetic-scroll");
             });
-          }, 175)
+          }, 150)
         );
 
         curtainTimersRef.current.push(
           setTimeout(() => {
             setMenuOpen(false);
             triggerSectionFocus(targetEl, true);
-          }, 200)
+          }, 185)
         );
 
         curtainTimersRef.current.push(
           setTimeout(() => {
             setIsCurtainNavigating(false);
             setChosenSection(null);
-          }, 680)
+          }, 660)
         );
         return;
       }
