@@ -313,7 +313,7 @@ html.light[data-accent="titanium"] {
   padding: 4px;
   border-radius: var(--radius-full);
   background-color: var(--surface-2);
-  border: 1px solid var(--border);
+  border: none;
   width: 100%;
   max-width: 100%;
   overflow: hidden;
@@ -2094,13 +2094,9 @@ button, a {
 .hero-manifest {
   border-radius: var(--radius-bento);
   background-color: var(--surface-1);
-  border: 1px solid var(--border);
+  border: none;
   overflow: hidden;
   min-width: 0;
-  transition: border-color 0.24s var(--ease-expo);
-}
-.hero-manifest:hover {
-  border-color: var(--border-hover);
 }
 
 .hero-manifest-head {
@@ -2109,7 +2105,7 @@ button, a {
   align-items: stretch;
   gap: 8px;
   padding: 0.7rem 0.75rem;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
   background-color: var(--surface-2);
 }
 @media (min-width: 640px) {
@@ -2742,20 +2738,18 @@ code.code-wrap {
   background-color: var(--surface-1);
   border-radius: var(--radius-lg);
   padding: 1.25rem;
-  border: 1px solid var(--border);
-  transition: background-color 0.26s var(--ease-expo), border-color 0.26s var(--ease-expo), transform 0.26s var(--ease-expo);
+  border: none;
+  transition: background-color 0.26s var(--ease-expo), transform 0.26s var(--ease-expo);
 }
 .card:hover {
   background-color: var(--surface-2);
-  border-color: var(--border-hover);
   transform: translate3d(0, -1px, 0);
 }
 .card.card-static {
-  transition: border-color 0.22s var(--ease-expo);
+  transition: none;
 }
 .card.card-static:hover {
   background-color: var(--surface-1);
-  border-color: var(--border);
   transform: none;
 }
 
@@ -2793,7 +2787,7 @@ code.code-wrap {
   padding: 1rem 1.15rem 1rem 1.65rem;
   border-radius: var(--radius-lg);
   background-color: var(--surface-1);
-  border: 1px solid var(--border);
+  border: none;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -3034,7 +3028,7 @@ table {
 /* Tabbed Code Viewer (Tidy single-row scrollable tabs + pinned Copy) */
 .code-panel {
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
+  border: none;
   background-color: var(--code-bg);
   overflow: hidden;
   margin-top: 0.9rem;
@@ -3048,7 +3042,7 @@ table {
   gap: 0.5rem;
   padding: 0.5rem 0.65rem;
   background-color: var(--surface-2);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .code-header .tab-group {
@@ -3588,9 +3582,9 @@ code.code-root {
   font-weight: 500;
   color: var(--muted);
   background-color: var(--surface-2);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: var(--radius-full);
-  padding: 0.05rem 0.4rem;
+  padding: 0.05rem 0.45rem;
   line-height: 1.4;
   opacity: 1;
   filter: blur(0);
@@ -3982,15 +3976,13 @@ code.code-root {
 .collapsible {
   margin-top: 1.2rem;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
+  border: none;
   background-color: var(--surface-1);
   overflow: hidden;
-  transition:
-    border-color 0.26s var(--ease-expo),
-    background-color 0.26s var(--ease-expo);
+  transition: background-color 0.26s var(--ease-expo);
 }
 .collapsible.is-expanded {
-  border-color: var(--border-hover);
+  background-color: var(--surface-1);
 }
 .collapsible-trigger {
   width: 100%;
@@ -4098,7 +4090,7 @@ code.code-root {
 .collapsible .code-panel {
   margin-top: 0;
   border: none;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-subtle);
   border-radius: 0;
 }
 
@@ -4120,14 +4112,18 @@ code.code-root {
   align-items: center;
   justify-content: center;
   gap: 0.42rem;
-  padding: 0.9rem 0.4rem;
+  padding: 0.95rem 0.4rem;
   border-radius: var(--radius-md);
   background-color: var(--surface-1);
-  border: 1px solid var(--border);
+  border: none;
   color: var(--foreground);
   font-family: var(--font-mono);
   font-size: 0.65rem;
   text-align: center;
+  transition: background-color 0.22s var(--ease-expo);
+}
+.icon-tile:hover {
+  background-color: var(--surface-2);
 }
 .icon-tile span { color: var(--muted); }
 
@@ -4146,8 +4142,8 @@ code.code-root {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background-color: var(--surface-2);
-  border: 1px solid var(--border);
+  background-color: var(--surface-1);
+  border: none;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
@@ -4230,10 +4226,10 @@ code.code-root {
 
 /* Typography Specimen & Real Live Telemetry */
 .specimen-area {
-  padding: 1.4rem;
+  padding: 1.45rem;
   border-radius: var(--radius-lg);
   background-color: var(--surface-1);
-  border: 1px solid var(--border);
+  border: none;
   margin-top: 0.85rem;
 }
 .specimen-meta {
@@ -4353,7 +4349,7 @@ code.code-root {
   min-height: 40px;
   padding: 0 0.75rem 0 0.5rem;
   border-radius: var(--radius-full);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   background-color: var(--surface-2);
   color: var(--foreground);
   font-family: var(--font-mono);
@@ -4701,7 +4697,7 @@ code.code-root {
   padding: 1rem;
   border-radius: 20px;
   background-color: var(--surface-1);
-  border: 1px solid var(--border);
+  border: none;
   display: flex;
   flex-direction: column;
   gap: 0.95rem;
@@ -4713,17 +4709,21 @@ code.code-root {
   padding: 1.2rem;
   border-radius: var(--radius-md);
   background-color: var(--surface-2);
-  border: 1px solid var(--border);
+  border: none;
 }
 .rtl-input {
   width: 100%;
   padding: 0.72rem 0.92rem;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   background-color: var(--background);
   color: var(--foreground);
   font-size: 0.92rem;
   line-height: 1.6;
+  transition: border-color 0.2s var(--ease-expo);
+}
+.rtl-input:focus {
+  border-color: var(--accent);
 }
 
 /* Motion Playground */
@@ -4731,7 +4731,7 @@ code.code-root {
   padding: 1.35rem;
   border-radius: var(--radius-lg);
   background-color: var(--surface-1);
-  border: 1px solid var(--border);
+  border: none;
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -4764,7 +4764,7 @@ code.code-root {
   height: 36px;
   border-radius: var(--radius-full);
   background-color: var(--surface-2);
-  border: 1px solid var(--border);
+  border: none;
   overflow: hidden;
   padding: 4px;
 }
@@ -4784,7 +4784,7 @@ code.code-root {
   padding: 1.2rem;
   border-radius: var(--radius-lg);
   background-color: var(--surface-1);
-  border: 1px solid var(--border);
+  border: none;
   margin-bottom: 1rem;
 }
 .checklist-bar-top {
@@ -4830,7 +4830,7 @@ code.code-root {
   padding: 1rem 1.1rem;
   border-radius: var(--radius-lg);
   background-color: var(--surface-1);
-  border: 1px solid var(--border);
+  border: none;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -7085,15 +7085,14 @@ html[data-sacred="true"] .footer-hosnie-cartouche.is-front {
   padding: 1.25rem 1.35rem;
   border-radius: 18px;
   background-color: var(--surface-1);
-  border: 1px solid var(--border);
+  border: none;
   transition:
-    border-color 0.24s var(--ease-expo),
     background-color 0.24s var(--ease-expo),
     transform 0.24s var(--ease-expo);
 }
 @media (hover: hover) and (pointer: fine) {
   .seo-card:hover {
-    border-color: var(--border-hover);
+    background-color: color-mix(in srgb, var(--surface-2) 45%, var(--surface-1));
     transform: translate3d(0, -1px, 0);
   }
 }
@@ -7117,10 +7116,10 @@ html[data-sacred="true"] .footer-hosnie-cartouche.is-front {
   font-size: 0.66rem;
   font-weight: 500;
   color: var(--muted);
-  padding: 0.16rem 0.5rem;
+  padding: 0.18rem 0.52rem;
   border-radius: var(--radius-full);
   background-color: var(--surface-2);
-  border: 1px solid var(--border-subtle);
+  border: none;
 }
 
 .seo-card-title {
@@ -7150,24 +7149,22 @@ html[data-sacred="true"] .footer-hosnie-cartouche.is-front {
 .seo-route-chip {
   display: inline-flex;
   align-items: center;
-  padding: 0.24rem 0.6rem;
+  padding: 0.26rem 0.62rem;
   border-radius: 8px;
   background-color: var(--surface-2);
-  border: 1px solid var(--border);
+  border: none;
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 500;
   color: var(--foreground);
   text-decoration: none;
   transition:
-    border-color 0.2s var(--ease-expo),
     color 0.2s var(--ease-expo),
     background-color 0.2s var(--ease-expo);
 }
 .seo-route-chip:hover {
-  border-color: var(--accent);
   color: var(--accent);
-  background-color: var(--background);
+  background-color: var(--surface-3);
 }
 
 /* Bare floating footer utility controls (exact parity with .section-menu-util-btn) */
