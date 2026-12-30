@@ -6499,11 +6499,11 @@ html[data-input="touch"] .ui-tooltip {
 }
 @media (min-width: 640px) {
   .glyph-watermark-footer {
-    top: 50%;
+    top: 52%;
     left: auto;
-    inset-inline-end: clamp(1rem, 5vw, 3.5rem);
-    width: clamp(6.5rem, 14vw, 11.5rem);
-    height: clamp(6.5rem, 14vw, 11.5rem);
+    inset-inline-end: clamp(-0.5rem, 0.75vw, 1rem);
+    width: clamp(5.5rem, 10.5vw, 9.5rem);
+    height: clamp(5.5rem, 10.5vw, 9.5rem);
     transform: translate3d(0, -50%, 0);
     opacity: 0.055;
   }
