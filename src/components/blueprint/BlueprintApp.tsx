@@ -502,54 +502,9 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
       const easeInOutQuart = (t: number) =>
         t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
 
-      // Deep-scroll Back-to-Top: silky lift-off + decelerating landing (no dizzying 6,000px whip)
-      if (isTop && startY > 1100 && mainRef.current) {
-        const mainEl = mainRef.current;
-        const liftDuration = 190;
-        const landStartY = 300;
-        const landDuration = 540;
-        const liftStart = performance.now();
-
-        mainEl.classList.remove("is-top-landing");
-        mainEl.classList.add("is-top-ascending");
-
-        const liftStep = (now: number) => {
-          const t = Math.min(1, (now - liftStart) / liftDuration);
-          instantScrollTo(Math.round(startY - 140 * (t * t)));
-          if (t < 1) {
-            activeScrollRafRef.current = requestAnimationFrame(liftStep);
-            return;
-          }
-
-          // Cross seamlessly while faded, then glide into top hero
-          instantScrollTo(landStartY);
-          mainEl.classList.remove("is-top-ascending");
-          mainEl.classList.add("is-top-landing");
-          const landStart = performance.now();
-
-          const landStep = (landNow: number) => {
-            const lt = Math.min(1, (landNow - landStart) / landDuration);
-            instantScrollTo(Math.round(landStartY * (1 - easeOutQuint(lt))));
-            if (lt < 1) {
-              activeScrollRafRef.current = requestAnimationFrame(landStep);
-            } else {
-              activeScrollRafRef.current = null;
-              instantScrollTo(0);
-              document.documentElement.classList.remove("is-kinetic-scroll");
-              mainEl.classList.remove("is-top-landing");
-              revealChildren();
-              triggerSectionFocus(targetEl, false);
-            }
-          };
-          activeScrollRafRef.current = requestAnimationFrame(landStep);
-        };
-
-        activeScrollRafRef.current = requestAnimationFrame(liftStep);
-        return;
-      }
-
+      // Deep-scroll Back-to-Top: one continuous smooth glide (no fade-jump)
       const duration = isTop
-        ? Math.min(720, Math.max(460, 380 + Math.abs(delta) * 0.24))
+        ? Math.min(1500, Math.max(620, 420 + Math.abs(delta) * 0.11))
         : Math.min(540, Math.max(300, 240 + Math.abs(delta) * 0.12));
       const startTime = performance.now();
 
@@ -940,6 +895,9 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
 
         {/* Section 02 — Core Tech Stack */}
         <section className="section reveal section-contain" id="section-2">
+          <span className="glyph-watermark" aria-hidden="true">
+            <SacredGlyph id="obelisk" />
+          </span>
           <div className="section-head">
             <span className="section-num">Section 02</span>
             <h2 className="section-title">Core Tech Stack &amp; When to Use What</h2>

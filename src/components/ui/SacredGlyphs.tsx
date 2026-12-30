@@ -6,6 +6,7 @@ export type SacredGlyphId =
   | "ankh"
   | "scarab"
   | "maat"
+  | "obelisk"
   | "djed"
   | "lotus"
   | "winged-sun";
@@ -20,6 +21,7 @@ const GLYPH_SRC: Record<SacredGlyphId, string> = {
   ankh: "/glyphs/ankh.png",
   scarab: "/glyphs/scarab.png",
   maat: "/glyphs/maat.png",
+  obelisk: "/glyphs/obelisk.png",
   djed: "/glyphs/djed.png",
   lotus: "/glyphs/lotus.png",
   "winged-sun": "/glyphs/winged-sun.png",
