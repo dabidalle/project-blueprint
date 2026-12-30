@@ -590,6 +590,7 @@ export function Navbar({
                     key={sec.id}
                     href={`#${sec.id}`}
                     draggable={false}
+                    aria-label={`${sec.num} ${sec.title}`}
                     style={{ "--i": idx } as React.CSSProperties}
                     className={cn(
                       "section-menu-link",
@@ -601,8 +602,23 @@ export function Navbar({
                       onNavigate(sec.id, { fromCurtain: true });
                     }}
                   >
-                    <span className="section-menu-num">{sec.num}</span>
-                    <span className="section-menu-title">{sec.title}</span>
+                    <span className="section-menu-num" aria-hidden="true">{sec.num}</span>
+                    <span className="section-menu-title" aria-hidden="true">
+                      {Array.from(sec.title).map((char, ci) => (
+                        <span
+                          key={ci}
+                          className="menu-roll-slot"
+                          style={{ "--ci": ci } as React.CSSProperties}
+                        >
+                          <span className="menu-roll-char is-front">
+                            {char === " " ? "\u00A0" : char}
+                          </span>
+                          <span className="menu-roll-char is-back">
+                            {char === " " ? "\u00A0" : char}
+                          </span>
+                        </span>
+                      ))}
+                    </span>
                   </a>
                 );
               })}
