@@ -6797,3 +6797,45 @@ html[data-sacred="true"] .glyph-watermark.is-hovered {
   color: var(--accent);
   background-color: var(--background);
 }
+
+/* Bare floating footer utility controls (matching header top-reveal menu) */
+.footer-util-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+.footer-util-sep {
+  width: 1.5px;
+  height: 15px;
+  border-radius: var(--radius-full);
+  background-color: var(--border);
+  margin-inline: 0.2rem;
+  flex-shrink: 0;
+}
+.footer-util-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0 0.65rem;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color 0.2s var(--ease-expo),
+    background-color 0.2s var(--ease-expo),
+    border-color 0.2s var(--ease-expo);
+}
+.footer-util-btn:hover {
+  color: var(--foreground);
+  background-color: var(--background);
+  border-color: var(--border);
+}

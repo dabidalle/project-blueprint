@@ -138,26 +138,27 @@ export function Footer({
             ))}
           </nav>
 
-          <div className="footer-seg-bar" role="group" aria-label="Footer controls">
+          <div className="footer-util-bar" role="group" aria-label="Footer controls">
             <button
               type="button"
-              className="footer-seg-btn"
+              className="footer-util-btn"
               onClick={(e) => toggleTheme(e)}
             >
               {isDark ? <SunIcon className="hi-sm" /> : <MoonIcon className="hi-sm" />}
               <span>{isDark ? "Light" : "Dark"}</span>
             </button>
+            <span className="footer-util-sep" aria-hidden="true" />
             <a
               href="/blueprint.md"
               download="blueprint.md"
-              className="footer-seg-btn"
+              className="footer-util-btn"
             >
               <DownloadIcon className="hi-sm" />
               <span>.md</span>
             </a>
             <button
               type="button"
-              className={cn("footer-seg-btn btn-top", launching && "is-launching")}
+              className={cn("footer-util-btn btn-top", launching && "is-launching")}
               onClick={handleBackToTop}
             >
               <ArrowUpIcon className="hi-sm" />
