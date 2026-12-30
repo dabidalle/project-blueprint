@@ -6674,3 +6674,108 @@ html[data-sacred="true"] .glyph-watermark.is-hovered {
     filter: none !important;
   }
 }
+
+/* ==========================================================================
+   Section 08 — SEO & Metadata Architectural Bento Grid
+   ========================================================================== */
+.seo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+@media (min-width: 768px) {
+  .seo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+.seo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 1.25rem 1.35rem;
+  border-radius: 18px;
+  background-color: var(--surface-1);
+  border: 1px solid var(--border);
+  transition:
+    border-color 0.24s var(--ease-expo),
+    background-color 0.24s var(--ease-expo),
+    transform 0.24s var(--ease-expo);
+}
+.seo-card:hover {
+  border-color: var(--border-hover);
+  transform: translate3d(0, -1px, 0);
+}
+
+.seo-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.seo-card-idx {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-ink);
+}
+.seo-card-tag {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 0.16rem 0.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
+.seo-card-title {
+  margin: 0;
+  font-family: var(--font-google-sans), var(--app-font-sans);
+  font-size: 1.04rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--foreground);
+}
+
+.seo-card-body {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.seo-route-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+.seo-route-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.6rem;
+  border-radius: 8px;
+  background-color: var(--surface-2);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--foreground);
+  text-decoration: none;
+  transition:
+    border-color 0.2s var(--ease-expo),
+    color 0.2s var(--ease-expo),
+    background-color 0.2s var(--ease-expo);
+}
+.seo-route-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background-color: var(--background);
+}
