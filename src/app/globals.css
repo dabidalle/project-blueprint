@@ -6831,7 +6831,7 @@ html[data-sacred="true"] .glyph-watermark.is-hovered {
 .footer-hosnie {
   display: inline-flex;
   align-items: center;
-  gap: 0.14em;
+  gap: 0.45rem;
   padding: 2px 1px;
   text-decoration: none;
   font-family: var(--font-google-sans), var(--app-font-sans);
@@ -6839,6 +6839,39 @@ html[data-sacred="true"] .glyph-watermark.is-hovered {
   font-weight: 700;
   line-height: 1.15;
   color: var(--foreground);
+}
+.footer-hosnie-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.14em;
+}
+.footer-hosnie-cartouche {
+  display: inline-block;
+  width: 58px;
+  height: 22px;
+  flex-shrink: 0;
+  color: var(--foreground);
+  opacity: 0.76;
+  transition:
+    color 0.38s var(--ease-expo),
+    opacity 0.38s var(--ease-expo),
+    transform 0.44s var(--ease-expo);
+}
+html[data-sacred="true"] .footer-hosnie-cartouche {
+  color: var(--accent);
+  opacity: 0.94;
+}
+.footer-hosnie:focus-visible .footer-hosnie-cartouche {
+  color: var(--accent);
+  opacity: 1;
+  transform: translate3d(2px, 0, 0);
+}
+@media (hover: hover) and (pointer: fine) {
+  .footer-hosnie:hover .footer-hosnie-cartouche {
+    color: var(--accent);
+    opacity: 1;
+    transform: translate3d(2px, 0, 0);
+  }
 }
 .footer-hosnie-slot {
   position: relative;

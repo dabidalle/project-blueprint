@@ -112,9 +112,6 @@ export function Footer({
   return (
     <footer ref={footerRef} className="footer-reveal">
       <div className="footer-reveal-inner">
-        <span className="glyph-watermark glyph-watermark-footer" aria-hidden="true">
-          <SacredGlyph id="cartouche" strokeWidth={1.15} />
-        </span>
         {/* Top minimal bar: nav + compact controls */}
         <div className="footer-top container">
           <nav className="footer-nav" aria-label="Footer sections">
@@ -237,17 +234,23 @@ export function Footer({
                 className="footer-hosnie"
                 aria-label="HOSNIE — hosnie.scarabix.org"
               >
-                {"HOSNIE".split("").map((char, i) => (
-                  <span
-                    key={i}
-                    className="footer-hosnie-slot"
-                    style={{ "--ci": i } as React.CSSProperties}
-                    aria-hidden="true"
-                  >
-                    <span className="footer-hosnie-char is-front">{char}</span>
-                    <span className="footer-hosnie-char is-back">{char}</span>
-                  </span>
-                ))}
+                <span className="footer-hosnie-word" aria-hidden="true">
+                  {"HOSNIE".split("").map((char, i) => (
+                    <span
+                      key={i}
+                      className="footer-hosnie-slot"
+                      style={{ "--ci": i } as React.CSSProperties}
+                    >
+                      <span className="footer-hosnie-char is-front">{char}</span>
+                      <span className="footer-hosnie-char is-back">{char}</span>
+                    </span>
+                  ))}
+                </span>
+                <SacredGlyph
+                  id="cartouche-horizontal"
+                  className="footer-hosnie-cartouche"
+                  aria-hidden="true"
+                />
               </a>
               <span className="footer-meta-sep" aria-hidden="true">·</span>
               <span>© {year}</span>

@@ -10,6 +10,7 @@ export type SacredGlyphId =
   | "pyramids"
   | "tut"
   | "cartouche"
+  | "cartouche-horizontal"
   | "lotus"
   | "winged-sun";
 
@@ -27,6 +28,7 @@ const GLYPH_SRC: Record<SacredGlyphId, string> = {
   pyramids: "/glyphs/pyramids.png",
   tut: "/glyphs/tut.png",
   cartouche: "/glyphs/cartouche.png",
+  "cartouche-horizontal": "/glyphs/cartouche-horizontal.png",
   lotus: "/glyphs/lotus.png",
   "winged-sun": "/glyphs/winged-sun.png",
 };
