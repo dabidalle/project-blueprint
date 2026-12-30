@@ -5277,7 +5277,8 @@ code.code-root {
   border-radius: 26px 26px 0 0;
   background-color: var(--surface-1);
   border-top: 1px solid var(--border);
-  padding: 1.15rem 1.35rem max(1.35rem, env(safe-area-inset-bottom, 0px));
+  padding: 1.15rem 1.35rem calc(max(1.35rem, env(safe-area-inset-bottom, 0px)) + 40px);
+  margin-bottom: -40px;
   box-shadow: var(--elevation-shadow);
   opacity: 0;
   transform-origin: bottom center;
@@ -5326,6 +5327,7 @@ code.code-root {
     border-radius: var(--radius-bento);
     border: 1px solid var(--border);
     padding: 1.65rem;
+    margin-bottom: 0;
     transform-origin: center center;
     transform: translate3d(0, 10px, 0) scale(0.95);
     transition:
@@ -6426,7 +6428,8 @@ html[data-input="touch"] .ui-tooltip {
   background-color: var(--surface-1);
   border-top: 1px solid var(--border);
   border-radius: 28px 28px 0 0;
-  padding: 1.25rem 1.35rem max(1.35rem, env(safe-area-inset-bottom, 0px));
+  padding: 1.25rem 1.35rem calc(max(1.35rem, env(safe-area-inset-bottom, 0px)) + 40px);
+  margin-bottom: -40px;
   box-shadow: var(--elevation-shadow);
   transform: translate3d(0, 100%, 0);
   opacity: 0;
@@ -6480,6 +6483,7 @@ html[data-input="touch"] .ui-tooltip {
     border-inline-start: 1px solid var(--border);
     border-radius: 0;
     padding: 1.75rem;
+    margin-bottom: 0;
     transform: translate3d(100%, 0, 0);
   }
   .drawer-handle-zone,
