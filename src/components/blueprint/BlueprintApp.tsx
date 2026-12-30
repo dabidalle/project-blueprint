@@ -37,6 +37,7 @@ import {
   SECTION8_SEO_TABS,
 } from "@/lib/blueprint-data";
 import { cn } from "@/lib/cn";
+import { useBottomSheetDrag } from "@/lib/use-bottom-sheet-drag";
 
 export interface BlueprintAppProps {
   rawBlueprintMd: string;
@@ -111,6 +112,30 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
     setDrawerOpen(false);
     requestAnimationFrame(() => lastFocusRef.current?.focus?.());
   }, []);
+
+  const modalBackdropRef = React.useRef<HTMLDivElement | null>(null);
+  const modalSheetRef = React.useRef<HTMLDivElement | null>(null);
+  const modalHandleRef = React.useRef<HTMLDivElement | null>(null);
+  const drawerBackdropRef = React.useRef<HTMLDivElement | null>(null);
+  const drawerSheetRef = React.useRef<HTMLDivElement | null>(null);
+  const drawerHandleRef = React.useRef<HTMLDivElement | null>(null);
+
+  useBottomSheetDrag({
+    open: modalOpen,
+    onClose: closeModal,
+    mobileBreakpoint: 640,
+    backdropRef: modalBackdropRef,
+    sheetRef: modalSheetRef,
+    handleRef: modalHandleRef,
+  });
+  useBottomSheetDrag({
+    open: drawerOpen,
+    onClose: closeDrawer,
+    mobileBreakpoint: 768,
+    backdropRef: drawerBackdropRef,
+    sheetRef: drawerSheetRef,
+    handleRef: drawerHandleRef,
+  });
 
   // Hydrate persisted Pre-Flight Checklist
   React.useEffect(() => {
@@ -1421,6 +1446,7 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
 
       {/* Accessible Scroll-Lock Test Modal (Bottom sheet on mobile, origin-scale dialog on desktop) */}
       <div
+        ref={modalBackdropRef}
         className={cn("modal-backdrop", modalOpen && "is-open")}
         role="dialog"
         aria-modal="true"
@@ -1430,8 +1456,10 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
           if (e.target === e.currentTarget) closeModal();
         }}
       >
-        <div className="modal-dialog">
-          <div className="modal-handle" aria-hidden="true" />
+        <div ref={modalSheetRef} className="modal-dialog">
+          <div ref={modalHandleRef} className="modal-handle-zone" aria-hidden="true">
+            <div className="modal-handle" />
+          </div>
           <div
             style={{
               display: "flex",
@@ -1479,6 +1507,7 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
 
       {/* Accessible Slide-Over Drawer / Mobile Bottom Sheet */}
       <div
+        ref={drawerBackdropRef}
         className={cn("drawer-backdrop", drawerOpen && "is-open")}
         role="dialog"
         aria-modal="true"
@@ -1488,8 +1517,10 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
           if (e.target === e.currentTarget) closeDrawer();
         }}
       >
-        <div className="drawer-panel">
-          <div className="drawer-handle" aria-hidden="true" />
+        <div ref={drawerSheetRef} className="drawer-panel">
+          <div ref={drawerHandleRef} className="drawer-handle-zone" aria-hidden="true">
+            <div className="drawer-handle" />
+          </div>
           <div
             style={{
               display: "flex",

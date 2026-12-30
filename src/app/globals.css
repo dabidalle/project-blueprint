@@ -5290,12 +5290,31 @@ code.code-root {
   opacity: 1;
   transform: translate3d(0, 0, 0);
 }
+.modal-handle-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 0 0.95rem;
+  margin: -0.75rem 0 0.15rem;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.modal-dialog.is-sheet-dragging .modal-handle-zone {
+  cursor: grabbing;
+}
 .modal-handle {
   width: 38px;
   height: 4px;
   border-radius: var(--radius-full);
   background-color: var(--surface-3);
-  margin: 0 auto 0.9rem;
+  transition:
+    width 0.22s var(--ease-expo),
+    background-color 0.22s var(--ease-expo);
+}
+.modal-dialog.is-sheet-dragging .modal-handle {
+  width: 48px;
+  background-color: var(--muted);
 }
 @media (min-width: 640px) {
   .modal-backdrop {
@@ -5316,6 +5335,7 @@ code.code-root {
   .modal-backdrop.is-open .modal-dialog {
     transform: translate3d(0, 0, 0) scale(1);
   }
+  .modal-handle-zone,
   .modal-handle {
     display: none;
   }
@@ -6421,12 +6441,31 @@ html[data-input="touch"] .ui-tooltip {
   opacity: 1;
   filter: blur(0);
 }
+.drawer-handle-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 0 1rem;
+  margin: -0.75rem 0 0.15rem;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.drawer-panel.is-sheet-dragging .drawer-handle-zone {
+  cursor: grabbing;
+}
 .drawer-handle {
   width: 40px;
   height: 4px;
   border-radius: var(--radius-full);
   background-color: var(--surface-3);
-  margin: 0 auto 1rem;
+  transition:
+    width 0.22s var(--ease-expo),
+    background-color 0.22s var(--ease-expo);
+}
+.drawer-panel.is-sheet-dragging .drawer-handle {
+  width: 50px;
+  background-color: var(--muted);
 }
 @media (min-width: 768px) {
   .drawer-backdrop {
@@ -6443,6 +6482,7 @@ html[data-input="touch"] .ui-tooltip {
     padding: 1.75rem;
     transform: translate3d(100%, 0, 0);
   }
+  .drawer-handle-zone,
   .drawer-handle { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
