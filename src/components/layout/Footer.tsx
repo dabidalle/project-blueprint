@@ -175,7 +175,30 @@ export function Footer({
               handleBackToTop();
             }}
           >
-            Blueprint<span className="footer-monument-ext">.md</span>
+            <span className="footer-monument-main" aria-hidden="true">
+              {"Blueprint".split("").map((ch, idx) => (
+                <span
+                  key={idx}
+                  className="monument-slot"
+                  style={{ "--char-i": idx } as React.CSSProperties}
+                >
+                  <span className="monument-char is-front">{ch}</span>
+                  <span className="monument-char is-back">{ch}</span>
+                </span>
+              ))}
+            </span>
+            <span className="footer-monument-ext" aria-hidden="true">
+              {".md".split("").map((ch, idx) => (
+                <span
+                  key={idx}
+                  className="monument-slot"
+                  style={{ "--char-i": idx + 9 } as React.CSSProperties}
+                >
+                  <span className="monument-char is-front">{ch}</span>
+                  <span className="monument-char is-back">{ch}</span>
+                </span>
+              ))}
+            </span>
           </a>
         </div>
 

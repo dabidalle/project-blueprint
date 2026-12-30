@@ -4954,24 +4954,86 @@ code.code-root {
   text-decoration: none;
   font-family: var(--font-google-sans), var(--app-font-sans);
   font-weight: 700;
-  font-size: clamp(3.35rem, 16.6vw, 21rem);
+  font-size: clamp(3.6rem, 19vw, 6.2rem);
   line-height: 1.06;
-  letter-spacing: -0.048em;
+  letter-spacing: 0;
   color: var(--foreground);
   white-space: nowrap;
   transform: translate3d(0, calc((1 - var(--footer-p, 1)) * 28px), 0);
-  transition: opacity 0.24s var(--ease-expo);
 }
-.footer-monument:hover {
-  opacity: 0.86;
+@media (min-width: 640px) {
+  .footer-monument {
+    font-size: clamp(4.5rem, 17.5vw, 22rem);
+  }
+}
+.footer-monument-main,
+.footer-monument-ext {
+  display: inline-flex;
+  align-items: baseline;
+}
+.footer-monument-main .monument-slot:not(:last-child) {
+  margin-inline-end: -0.048em;
 }
 .footer-monument-ext {
   font-family: var(--font-mono);
   font-weight: 700;
   font-size: 0.36em;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
   color: var(--accent-ink);
   margin-inline-start: 0.04em;
+}
+.footer-monument-ext .monument-slot:not(:last-child) {
+  margin-inline-end: -0.03em;
+}
+.monument-slot {
+  position: relative;
+  display: inline-grid;
+  overflow: clip;
+  padding: 0.06em 0.02em 0.24em;
+  margin: -0.06em -0.02em -0.24em;
+}
+.monument-char {
+  grid-area: 1 / 1;
+  display: block;
+  will-change: transform, opacity;
+  transition:
+    transform 0.56s var(--ease-expo) calc(var(--char-i, 0) * 22ms),
+    opacity 0.42s var(--ease-expo) calc(var(--char-i, 0) * 22ms);
+}
+.monument-char.is-front {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+.monument-char.is-back {
+  color: var(--accent);
+  transform: translate3d(0, 125%, 0);
+  opacity: 0;
+}
+.footer-monument-ext .monument-char.is-back {
+  color: var(--foreground);
+}
+.footer-monument:focus-visible .monument-char.is-front {
+  transform: translate3d(0, -125%, 0);
+  opacity: 0;
+}
+.footer-monument:focus-visible .monument-char.is-back {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .footer-monument:hover .monument-char.is-front {
+    transform: translate3d(0, -125%, 0);
+    opacity: 0;
+  }
+  .footer-monument:hover .monument-char.is-back {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .monument-char {
+    transition: none !important;
+  }
 }
 
 .footer-meta {
