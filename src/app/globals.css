@@ -4691,7 +4691,7 @@ code.code-root {
   background-color: var(--background);
   border-bottom: 1px solid var(--border);
   border-radius: 0 0 24px 24px;
-  box-shadow: 0 14px 34px -20px rgba(9, 9, 11, 0.1);
+  box-shadow: none;
 }
 .page-curtain.is-menu-active {
   /* Pure translation — zero scaleX re-rasterization */
@@ -4707,9 +4707,6 @@ code.code-root {
   .page-curtain.is-menu-open {
     transform: translate3d(0, var(--menu-push-h, 520px), 0);
   }
-}
-.dark .page-curtain {
-  box-shadow: 0 28px 56px -16px rgba(0, 0, 0, 0.85);
 }
 .page-curtain .section:last-of-type {
   border-bottom: none;
