@@ -33,6 +33,7 @@ import { Magnetic } from "@/components/ui/Magnetic";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { SacredGlyph } from "@/components/ui/SacredGlyphs";
 import { MorphNumber } from "@/components/ui/MorphNumber";
+import { SectionHead } from "@/components/blueprint/SectionHead";
 import { useDevice, useMagnetic } from "@/components/providers";
 import { useToast } from "@/components/ui/Toast";
 import {
@@ -854,16 +855,18 @@ export function DesignSystemSection({
       <span className="glyph-watermark" aria-hidden="true">
         <SacredGlyph id="horus" strokeWidth={1.25} />
       </span>
-      <div className="section-head">
-        <span className="section-num">Section 04</span>
-        <h2 className="section-title">UI/UX Design System &amp; Visual Identity</h2>
-        <p className="section-desc">
-          Every token below is live on this page. {isTouch ? "Tap" : "Click"} any swatch to copy its exact hex value,
-          switch Dark/Light mode or brand accents in the controls menu, test smooth geometric{" "}
-          <code className="inline">Google Sans</code> Arabic rendering, and replay the GPU motion
-          tracks.
-        </p>
-      </div>
+      <SectionHead
+        num="Section 04"
+        title="UI/UX Design System & Visual Identity"
+        desc={
+          <>
+            Every token below is live on this page. {isTouch ? "Tap" : "Click"} any swatch to copy its exact hex value,
+            switch Dark/Light mode or brand accents in the controls menu, test smooth geometric{" "}
+            <code className="inline">Google Sans</code> Arabic rendering, and replay the GPU motion
+            tracks.
+          </>
+        }
+      />
 
       <div ref={swatchToolbarRef} className="swatch-toolbar">
         <div className="swatch-heading-wrap">

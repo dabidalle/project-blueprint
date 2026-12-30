@@ -20,6 +20,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { DesignSystemSection } from "@/components/blueprint/DesignSystemSection";
 import { EasterEggs } from "@/components/blueprint/EasterEggs";
 import { HeroBlueprintCard } from "@/components/blueprint/HeroBlueprintCard";
+import { SectionHead } from "@/components/blueprint/SectionHead";
 import { useDevice, useTheme } from "@/components/providers";
 import { useToast } from "@/components/ui/Toast";
 import {
@@ -785,15 +786,17 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
           <span className="glyph-watermark" aria-hidden="true">
             <SacredGlyph id="ankh" strokeWidth={1.25} />
           </span>
-          <div className="section-head">
-            <span className="section-num">Section 01</span>
-            <h2 className="section-title">Identity &amp; Engineering Mindset</h2>
-            <p className="section-desc">
-              Drop <code className="inline code-wrap">blueprint.md</code> into any new
-              repository so coding agents follow these exact conventions verbatim—zero
-              re-explanation required.
-            </p>
-          </div>
+          <SectionHead
+            num="Section 01"
+            title="Identity & Engineering Mindset"
+            desc={
+              <>
+                Drop <code className="inline code-wrap">blueprint.md</code> into any new
+                repository so coding agents follow these exact conventions verbatim—zero
+                re-explanation required.
+              </>
+            }
+          />
 
           <div className="bento-grid bento-grid-3">
             <article className="card card-bento">
@@ -901,15 +904,17 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
           <span className="glyph-watermark" aria-hidden="true">
             <SacredGlyph id="obelisk" />
           </span>
-          <div className="section-head">
-            <span className="section-num">Section 02</span>
-            <h2 className="section-title">Core Tech Stack &amp; When to Use What</h2>
-            <p className="section-desc">
-              Always install the latest stable version of every package using{" "}
-              <code className="inline">pnpm add &lt;pkg&gt;@latest</code>. Zero stale hardcoded
-              versions.
-            </p>
-          </div>
+          <SectionHead
+            num="Section 02"
+            title="Core Tech Stack & When to Use What"
+            desc={
+              <>
+                Always install the latest stable version of every package using{" "}
+                <code className="inline">pnpm add &lt;pkg&gt;@latest</code>. Zero stale hardcoded
+                versions.
+              </>
+            }
+          />
 
           <h3 className="subsection-title">Frontend Stack (Default for Every Web App)</h3>
           <div className="table-wrap">
@@ -984,14 +989,16 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
           <span className="glyph-watermark glyph-watermark-wide" aria-hidden="true">
             <SacredGlyph id="pyramids" />
           </span>
-          <div className="section-head">
-            <span className="section-num">Section 03</span>
-            <h2 className="section-title">Standard Folder Architecture</h2>
-            <p className="section-desc">
-              Clean <code className="inline">src/</code> App Router layout with strict server/client
-              separation and predictable naming rules.
-            </p>
-          </div>
+          <SectionHead
+            num="Section 03"
+            title="Standard Folder Architecture"
+            desc={
+              <>
+                Clean <code className="inline">src/</code> App Router layout with strict server/client
+                separation and predictable naming rules.
+              </>
+            }
+          />
 
           <FileTreePanel
             title="Next.js App Router Template (src/)"
@@ -1035,17 +1042,19 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
           <span className="glyph-watermark" aria-hidden="true">
             <SacredGlyph id="maat" strokeWidth={1.25} />
           </span>
-          <div className="section-head">
-            <span className="section-num">Section 05</span>
-            <h2 className="section-title">Responsive Design &amp; Viewport Standards</h2>
-            <p className="section-desc">
-              Mobile-first rules ensuring every page works seamlessly from{" "}
-              <code className="inline">360px</code> phones through{" "}
-              <code className="inline">1536px+</code> monitors—with fluid{" "}
-              <code className="inline">clamp()</code> type, safe-area insets, dynamic{" "}
-              <code className="inline">dvh</code>, and logical RTL mirroring.
-            </p>
-          </div>
+          <SectionHead
+            num="Section 05"
+            title="Responsive Design & Viewport Standards"
+            desc={
+              <>
+                Mobile-first rules ensuring every page works seamlessly from{" "}
+                <code className="inline">360px</code> phones through{" "}
+                <code className="inline">1536px+</code> monitors—with fluid{" "}
+                <code className="inline">clamp()</code> type, safe-area insets, dynamic{" "}
+                <code className="inline">dvh</code>, and logical RTL mirroring.
+              </>
+            }
+          />
 
           <h3 className="subsection-title">1. Breakpoints (Mobile-First Tailwind v4)</h3>
           <div className="table-wrap">
@@ -1208,15 +1217,17 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
           <span className="glyph-watermark" aria-hidden="true">
             <SacredGlyph id="lotus" />
           </span>
-          <div className="section-head">
-            <span className="section-num">Section 06</span>
-            <h2 className="section-title">Code &amp; API Conventions</h2>
-            <p className="section-desc">
-              Server/Client boundaries, real-data-only policy, Prisma + Neon singletons, Redis
-              caching &amp; HMAC rate limiting, Zod validation, security headers, and deployment
-              standards.
-            </p>
-          </div>
+          <SectionHead
+            num="Section 06"
+            title="Code & API Conventions"
+            desc={
+              <>
+                Server/Client boundaries, real-data-only policy, Prisma + Neon singletons, Redis
+                caching &amp; HMAC rate limiting, Zod validation, security headers, and deployment
+                standards.
+              </>
+            }
+          />
 
           <div className="bento-grid bento-grid-3">
             <article className="card">
@@ -1252,15 +1263,17 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
           <span className="glyph-watermark glyph-watermark-wide" aria-hidden="true">
             <SacredGlyph id="winged-sun" />
           </span>
-          <div className="section-head">
-            <span className="section-num">Section 07</span>
-            <h2 className="section-title">Pre-Flight Checklist for Every New Project</h2>
-            <p className="section-desc">
-              Interactive checklist persisted in <code className="inline">localStorage</code>.
-              Execute these steps in order whenever scaffolding a new repository from{" "}
-              <code className="inline code-wrap">blueprint.md</code>.
-            </p>
-          </div>
+          <SectionHead
+            num="Section 07"
+            title="Pre-Flight Checklist for Every New Project"
+            desc={
+              <>
+                Interactive checklist persisted in <code className="inline">localStorage</code>.
+                Execute these steps in order whenever scaffolding a new repository from{" "}
+                <code className="inline code-wrap">blueprint.md</code>.
+              </>
+            }
+          />
 
           <div className="checklist-bar-wrap">
             <div className="checklist-bar-top">
@@ -1325,14 +1338,16 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
           <span className="glyph-watermark" aria-hidden="true">
             <SacredGlyph id="tut" />
           </span>
-          <div className="section-head">
-            <span className="section-num">Section 08</span>
-            <h2 className="section-title">SEO, Metadata &amp; Discoverability</h2>
-            <p className="section-desc">
-              First-class Next.js App Router metadata, canonical URLs, dynamic OpenGraph cards,
-              typed crawl endpoints, and XSS-safe JSON-LD structured data.
-            </p>
-          </div>
+          <SectionHead
+            num="Section 08"
+            title="SEO, Metadata & Discoverability"
+            desc={
+              <>
+                First-class Next.js App Router metadata, canonical URLs, dynamic OpenGraph cards,
+                typed crawl endpoints, and XSS-safe JSON-LD structured data.
+              </>
+            }
+          />
 
           <div className="seo-grid">
             <article className="seo-card">
