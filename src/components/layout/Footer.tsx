@@ -246,11 +246,16 @@ export function Footer({
                     </span>
                   ))}
                 </span>
-                <SacredGlyph
-                  id="cartouche-horizontal"
-                  className="footer-hosnie-cartouche"
-                  aria-hidden="true"
-                />
+                <span className="footer-hosnie-cartouche-slot" aria-hidden="true">
+                  <SacredGlyph
+                    id="cartouche-horizontal"
+                    className="footer-hosnie-cartouche is-front"
+                  />
+                  <SacredGlyph
+                    id="cartouche-horizontal"
+                    className="footer-hosnie-cartouche is-back"
+                  />
+                </span>
               </a>
               <span className="footer-meta-sep" aria-hidden="true">·</span>
               <span>© {year}</span>

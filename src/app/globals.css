@@ -6949,37 +6949,53 @@ html[data-sacred="true"] .glyph-watermark.is-hovered {
   align-items: center;
   gap: 0.14em;
 }
-.footer-hosnie-cartouche {
-  display: inline-block;
+.footer-hosnie-cartouche-slot {
+  position: relative;
+  display: inline-grid;
   width: 84px;
   height: 31px;
   flex-shrink: 0;
-  opacity: 0.78;
-  background-color: transparent;
-  background-image: linear-gradient(
-    90deg,
-    var(--accent) 0%,
-    var(--accent) 45%,
-    var(--foreground) 55%,
-    var(--foreground) 100%
-  );
-  background-size: 260% 100%;
-  background-position: 100% 50%;
-  transition:
-    background-position 0.58s var(--ease-expo) 0.08s,
-    opacity 0.36s var(--ease-expo) 0.06s;
+  overflow: hidden;
 }
-html[data-sacred="true"] .footer-hosnie-cartouche {
-  background-position: 0% 50%;
+.footer-hosnie-cartouche {
+  grid-area: 1 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  will-change: transform, opacity;
+  transition:
+    transform 0.46s var(--ease-expo) 156ms,
+    opacity 0.34s var(--ease-expo) 156ms;
+}
+.footer-hosnie-cartouche.is-front {
+  color: var(--foreground);
+  opacity: 0.78;
+  transform: translate3d(0, 0, 0);
+}
+.footer-hosnie-cartouche.is-back {
+  color: var(--accent);
+  opacity: 0;
+  transform: translate3d(0, 115%, 0);
+}
+html[data-sacred="true"] .footer-hosnie-cartouche.is-front {
+  color: var(--accent);
   opacity: 0.94;
 }
-.footer-hosnie:focus-visible .footer-hosnie-cartouche {
-  background-position: 0% 50%;
+.footer-hosnie:focus-visible .footer-hosnie-cartouche.is-front {
+  transform: translate3d(0, -115%, 0);
+  opacity: 0;
+}
+.footer-hosnie:focus-visible .footer-hosnie-cartouche.is-back {
+  transform: translate3d(0, 0, 0);
   opacity: 1;
 }
 @media (hover: hover) and (pointer: fine) {
-  .footer-hosnie:hover .footer-hosnie-cartouche {
-    background-position: 0% 50%;
+  .footer-hosnie:hover .footer-hosnie-cartouche.is-front {
+    transform: translate3d(0, -115%, 0);
+    opacity: 0;
+  }
+  .footer-hosnie:hover .footer-hosnie-cartouche.is-back {
+    transform: translate3d(0, 0, 0);
     opacity: 1;
   }
 }
