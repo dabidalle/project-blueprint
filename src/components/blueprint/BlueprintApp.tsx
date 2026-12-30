@@ -33,6 +33,7 @@ import {
   RESPONSIVE_TABS,
   SECTION1_TABS,
   SECTION6_TABS,
+  SECTION8_SEO_TABS,
 } from "@/lib/blueprint-data";
 import { cn } from "@/lib/cn";
 
@@ -1317,58 +1318,66 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
           </div>
         </section>
 
-        {/* Section 08 — Craft, Performance & Spring Motion */}
+        {/* Section 08 — SEO, Metadata & Discoverability */}
         <section className="section reveal section-contain" id="section-8">
           <span className="glyph-watermark" aria-hidden="true">
             <SacredGlyph id="djed" />
           </span>
           <div className="section-head">
             <span className="section-num">Section 08</span>
-            <h2 className="section-title">Craft, Performance &amp; Spring Motion</h2>
+            <h2 className="section-title">SEO, Metadata &amp; Discoverability</h2>
             <p className="section-desc">
-              Production-verified interaction engineering rules: unified GPU springs, optical
-              alignment, non-blocking View Transitions, and React 19 hydration safety.
+              First-class Next.js App Router metadata, canonical URLs, dynamic OpenGraph cards,
+              typed <code className="inline">robots.ts</code> /{" "}
+              <code className="inline">sitemap.ts</code> /{" "}
+              <code className="inline">manifest.ts</code>, and XSS-safe JSON-LD structured data.
             </p>
           </div>
 
           <div className="card-grid card-grid-2">
             <article className="card">
-              <h3 className="card-title">Unified Critically-Damped Springs</h3>
+              <h3 className="card-title">Typed Metadata &amp; Canonical URLs</h3>
               <p className="card-body">
-                Drive curtains, top-reveal menus, and sheets from a single{" "}
-                <code className="inline">requestAnimationFrame</code> spring integrator (
-                <code className="inline">stiffness: 420, damping: 42</code>) with zero CSS
-                transition fights, interruptible mid-flight gestures, and hybrid closer-edge +
-                flick snapping.
+                Always export <code className="inline">metadataBase</code> from{" "}
+                <code className="inline">NEXT_PUBLIC_SITE_URL</code>, a title{" "}
+                <code className="inline">template</code> (<code className="inline">%s | Brand</code>
+                ), explicit <code className="inline">alternates.canonical</code>, and a separate{" "}
+                <code className="inline">Viewport</code> export with dark/light{" "}
+                <code className="inline">themeColor</code>.
               </p>
             </article>
             <article className="card">
-              <h3 className="card-title">Non-Blocking View Transitions</h3>
+              <h3 className="card-title">Dynamic OpenGraph &amp; Twitter Cards</h3>
               <p className="card-body">
-                Always set <code className="inline">pointer-events: none</code> across{" "}
-                <code className="inline">::view-transition*</code> pseudo-elements and call{" "}
-                <code className="inline">skipTransition()</code> synchronously before relaunching,
-                so rapid theme or accent clicks never stall behind an active wave.
+                Generate crisp <code className="inline">1200×630</code> social cards via{" "}
+                <code className="inline">opengraph-image.tsx</code> and{" "}
+                <code className="inline">twitter-image.tsx</code> (<code className="inline">summary_large_image</code>)
+                so every shared link renders sharp brand typography automatically.
               </p>
             </article>
             <article className="card">
-              <h3 className="card-title">Optical Precision &amp; Rounded Caps</h3>
+              <h3 className="card-title">Crawlability &amp; PWA Shell</h3>
               <p className="card-body">
-                Enforce the <code className="inline">4px / 8px</code> spatial grid, concentric
-                nested radii (<code className="inline">R_inner = R_outer - padding</code>),{" "}
-                <code className="inline">inline-grid</code> locked-width copy swaps (zero reflow),
-                and rounded-cap hairlines (<code className="inline">border-radius: 999px</code>).
+                Ship typed <code className="inline">src/app/robots.ts</code>,{" "}
+                <code className="inline">src/app/sitemap.ts</code>,{" "}
+                <code className="inline">src/app/manifest.ts</code>, and{" "}
+                <code className="inline">src/app/icon.svg</code> on every project—plus{" "}
+                <code className="inline">X-Robots-Tag: noindex</code> on preview deployments.
               </p>
             </article>
             <article className="card">
-              <h3 className="card-title">React 19 Hydration &amp; Effect Hygiene</h3>
+              <h3 className="card-title">Semantic HTML &amp; JSON-LD</h3>
               <p className="card-body">
-                Never fire external <code className="inline">setState</code> inside a state
-                updater, never call <code className="inline">setState</code> synchronously inside{" "}
-                <code className="inline">useEffect</code>, and defer global DOM-mutating pointer
-                listeners by 2 <code className="inline">rAF</code>s post-mount.
+                Enforce one <code className="inline">&lt;h1&gt;</code> per route, logical heading
+                hierarchy, real <code className="inline">alt</code> attributes, and XSS-safe{" "}
+                <code className="inline">application/ld+json</code> structured data escaping{" "}
+                <code className="inline">&lt;</code> as <code className="inline">\u003c</code>.
               </p>
             </article>
+          </div>
+
+          <div style={{ marginTop: "1.5rem" }}>
+            <CodePanel title="SEO & Metadata Baseline" tabs={SECTION8_SEO_TABS} />
           </div>
         </section>
       </main>

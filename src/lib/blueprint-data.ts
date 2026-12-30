@@ -61,9 +61,9 @@ export const NAV_SECTIONS: NavSectionItem[] = [
   {
     id: "section-8",
     num: "08",
-    shortLabel: "Craft",
-    title: "Craft & Motion",
-    subtitle: "144fps GPU springs, optical alignment & React 19 hygiene",
+    shortLabel: "SEO",
+    title: "SEO & Metadata",
+    subtitle: "Metadata API, OpenGraph, robots.ts, sitemap.ts & JSON-LD",
   },
 ];
 
@@ -606,5 +606,103 @@ export const PREFLIGHT_ITEMS = [
     id: 12,
     title: "12. Verify real data, responsiveness & checks",
     desc: "Confirm zero fake values, pass QA at 375×812, 768×1024, 1280×720, 1440×900, then run pnpm typecheck, pnpm lint, and pnpm build.",
+  },
+];
+
+
+export const SECTION8_SEO_TABS: CodeTab[] = [
+  {
+    id: "seo-metadata",
+    label: "layout.tsx",
+    code: `import type { Metadata, Viewport } from "next";
+import { SITE_URL } from "@/lib/site";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: { default: "App Name", template: "%s | App Name" },
+  description: "Concise 140–160 char description with clear value proposition.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    siteName: "App Name",
+    title: "App Name",
+    description: "Concise social sharing description.",
+  },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+  ],
+};`,
+  },
+  {
+    id: "seo-crawl",
+    label: "robots & sitemap",
+    code: `// src/app/robots.ts
+import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
+
+export default function robots(): MetadataRoute.Robots {
+  return {
+    rules: { userAgent: "*", allow: "/" },
+    sitemap: \`\${SITE_URL}/sitemap.xml\`,
+  };
+}
+
+// src/app/sitemap.ts
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [
+    {
+      url: SITE_URL,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 1,
+    },
+  ];
+}`,
+  },
+  {
+    id: "seo-manifest",
+    label: "manifest.ts",
+    code: `import type { MetadataRoute } from "next";
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: "App Name",
+    short_name: "App",
+    description: "Production Next.js App Router web application.",
+    start_url: "/",
+    display: "standalone",
+    background_color: "#000000",
+    theme_color: "#000000",
+    icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
+  };
+}`,
+  },
+  {
+    id: "seo-jsonld",
+    label: "JSON-LD",
+    code: `const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "App Name",
+  url: SITE_URL,
+};
+
+// Render inside Server Component (escape "<" to prevent script breakout)
+<script
+  type="application/ld+json"
+  dangerouslySetInnerHTML={{
+    __html: JSON.stringify(jsonLd).replace(/</g, "\\\\u003c"),
+  }}
+/>`,
   },
 ];

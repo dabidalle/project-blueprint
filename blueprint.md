@@ -1511,3 +1511,13 @@ React.useEffect(() => {
   - Never trigger side effects (e.g. `showToast`) inside a `setState((prev) => ...)` updater—compute `next` first and fire side effects outside the updater.
   - Never call `setState` synchronously inside `useEffect` (`react-hooks/set-state-in-effect`); use DOM refs for ephemeral animation classes.
   - Defer global `document` pointer listeners that mutate DOM attributes/classes (like `MagneticProvider`) by 2 `rAF`s post-mount so they never cause SSR hydration mismatches.
+
+---
+
+## 8. SEO, Metadata & Discoverability Standards
+
+Every production Next.js App Router project MUST ship complete, typed SEO & social metadata:
+- **Typed `Metadata` & `Viewport` in `src/app/layout.tsx`:** Always set `metadataBase: new URL(SITE_URL)`, title template (`%s | Brand`), `alternates.canonical`, `openGraph`, `twitter: { card: "summary_large_image" }`, and a separate `Viewport` export with dark/light `themeColor`.
+- **Dynamic Social Cards:** Ship `src/app/opengraph-image.tsx` and `src/app/twitter-image.tsx` (`1200×630` `ImageResponse`) so shared URLs render sharp brand typography automatically.
+- **Crawlability & App Shell Files:** Always include `src/app/robots.ts`, `src/app/sitemap.ts`, `src/app/manifest.ts`, and `src/app/icon.svg`, and enforce `X-Robots-Tag: noindex, nofollow` on non-production previews.
+- **Semantic HTML & XSS-Safe JSON-LD:** Enforce one `<h1>` per route, clean heading hierarchy, descriptive `alt` text, and escape `<` as `\u003c` inside `application/ld+json` `<script>` tags.
