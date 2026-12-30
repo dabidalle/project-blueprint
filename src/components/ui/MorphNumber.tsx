@@ -53,15 +53,20 @@ export function MorphNumber({
       : buildLockedChars(target)
   );
   const prevTargetRef = React.useRef<string | null>(null);
+  const completedRef = React.useRef(false);
 
   useIsoLayoutEffect(() => {
     const isUpdate = prevTargetRef.current !== null;
     const changed = prevTargetRef.current !== target;
     prevTargetRef.current = target;
 
-    if (!isUpdate && !animateOnMount) return;
-    if (isUpdate && !changed) return;
+    if (!isUpdate && !animateOnMount) {
+      completedRef.current = true;
+      return;
+    }
+    if (isUpdate && !changed && completedRef.current) return;
 
+    completedRef.current = false;
     let rafId = 0;
     const reduced =
       typeof window !== "undefined" &&
@@ -69,6 +74,7 @@ export function MorphNumber({
     const hasDigits = /\d/.test(target);
 
     if (reduced || !hasDigits) {
+      completedRef.current = true;
       setChars(buildLockedChars(target));
       return;
     }
@@ -110,6 +116,7 @@ export function MorphNumber({
       }
 
       if (lockedCount === target.length) {
+        completedRef.current = true;
         setChars(buildLockedChars(target));
         return;
       }
