@@ -371,6 +371,63 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
         // Ignore history restriction
       }
 
+      const runSmoothScroll = () => {
+        cancelKineticScroll();
+        revealChildren();
+        if (reduced) {
+          document.documentElement.classList.add("is-kinetic-scroll");
+          instantScrollTo(getTargetY());
+          document.documentElement.classList.remove("is-kinetic-scroll");
+          return;
+        }
+
+        const startY = window.scrollY || window.pageYOffset || 0;
+        let endY = getTargetY();
+        let delta = endY - startY;
+        if (Math.abs(delta) < 12) {
+          if (isTop) instantScrollTo(0);
+          triggerSectionFocus(targetEl, false);
+          return;
+        }
+
+        document.documentElement.classList.add("is-kinetic-scroll");
+
+        const easeInOutCubic = (t: number) =>
+          t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const easeInOutQuart = (t: number) =>
+          t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+
+        const duration = isTop
+          ? Math.min(920, Math.max(520, 380 + Math.abs(delta) * 0.07))
+          : Math.min(540, Math.max(300, 240 + Math.abs(delta) * 0.12));
+        spyLockedUntilRef.current = Date.now() + duration + 180;
+        const startTime = performance.now();
+
+        const step = (now: number) => {
+          const t = Math.min(1, (now - startTime) / duration);
+          const eased = isTop ? easeInOutCubic(t) : easeInOutQuart(t);
+          if (!isTop && t > 0.65) {
+            endY = getTargetY();
+            delta = endY - startY;
+          }
+          instantScrollTo(Math.round(startY + delta * eased));
+          if (t < 1) {
+            activeScrollRafRef.current = requestAnimationFrame(step);
+          } else {
+            activeScrollRafRef.current = null;
+            document.documentElement.classList.remove("is-kinetic-scroll");
+            revealChildren();
+            const finalY = isTop ? 0 : getTargetY();
+            if (isTop || Math.abs((window.scrollY || 0) - finalY) > 4) {
+              instantScrollTo(finalY);
+            }
+            triggerSectionFocus(targetEl, false);
+          }
+        };
+
+        activeScrollRafRef.current = requestAnimationFrame(step);
+      };
+
       if (opts?.fromCurtain) {
         cancelKineticScroll();
         clearCurtainTimers();
@@ -381,8 +438,23 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
           return;
         }
 
+        // Back to Top from open reveal menu: close the curtain smoothly first
+        // (zero teleport while page is visible beneath menu), then glide continuously to y=0.
+        if (isTop) {
+          setIsCurtainNavigating(false);
+          setChosenSection(null);
+          setMenuOpen(false);
+          curtainTimersRef.current.push(
+            setTimeout(() => {
+              document.documentElement.classList.remove("scroll-locked");
+              runSmoothScroll();
+            }, 260)
+          );
+          return;
+        }
+
         setIsCurtainNavigating(true);
-        setChosenSection(isTop ? null : id);
+        setChosenSection(id);
 
         curtainTimersRef.current.push(
           setTimeout(() => {
@@ -395,12 +467,9 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
               "--menu-clip-top",
               `${Math.round(window.scrollY || window.pageYOffset || 0)}px`
             );
-            const blurTarget = isTop
-              ? ((targetEl.querySelector(".hero") as HTMLElement | null) ?? targetEl)
-              : targetEl;
-            arrivingTargetRef.current = blurTarget;
-            blurTarget.classList.remove("section-settling");
-            blurTarget.classList.add("section-arriving");
+            arrivingTargetRef.current = targetEl;
+            targetEl.classList.remove("section-settling");
+            targetEl.classList.add("section-arriving");
             requestAnimationFrame(() => {
               const corrected = getTargetY();
               if (Math.abs((window.scrollY || 0) - corrected) > 4) {
@@ -431,60 +500,7 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
         return;
       }
 
-      cancelKineticScroll();
-      revealChildren();
-      if (reduced) {
-        document.documentElement.classList.add("is-kinetic-scroll");
-        instantScrollTo(getTargetY());
-        document.documentElement.classList.remove("is-kinetic-scroll");
-        return;
-      }
-
-      const startY = window.scrollY || window.pageYOffset || 0;
-      let endY = getTargetY();
-      let delta = endY - startY;
-      if (Math.abs(delta) < 12) {
-        if (isTop) instantScrollTo(0);
-        triggerSectionFocus(targetEl, false);
-        return;
-      }
-
-      document.documentElement.classList.add("is-kinetic-scroll");
-
-      const easeInOutQuint = (t: number) =>
-        t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
-      const easeInOutQuart = (t: number) =>
-        t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
-
-      // Continuous smooth Back-to-Top glide (zero fade-jump)
-      const duration = isTop
-        ? Math.min(1150, Math.max(580, 420 + Math.abs(delta) * 0.09))
-        : Math.min(540, Math.max(300, 240 + Math.abs(delta) * 0.12));
-      const startTime = performance.now();
-
-      const step = (now: number) => {
-        const t = Math.min(1, (now - startTime) / duration);
-        const eased = isTop ? easeInOutQuint(t) : easeInOutQuart(t);
-        if (!isTop && t > 0.65) {
-          endY = getTargetY();
-          delta = endY - startY;
-        }
-        instantScrollTo(Math.round(startY + delta * eased));
-        if (t < 1) {
-          activeScrollRafRef.current = requestAnimationFrame(step);
-        } else {
-          activeScrollRafRef.current = null;
-          document.documentElement.classList.remove("is-kinetic-scroll");
-          revealChildren();
-          const finalY = isTop ? 0 : getTargetY();
-          if (isTop || Math.abs((window.scrollY || 0) - finalY) > 4) {
-            instantScrollTo(finalY);
-          }
-          triggerSectionFocus(targetEl, false);
-        }
-      };
-
-      activeScrollRafRef.current = requestAnimationFrame(step);
+      runSmoothScroll();
     },
     [cancelKineticScroll, clearCurtainTimers, triggerSectionFocus]
   );
