@@ -610,11 +610,13 @@ export function Navbar({
                           className="menu-roll-slot"
                           style={{ "--ci": ci } as React.CSSProperties}
                         >
-                          <span className="menu-roll-char is-front">
-                            {char === " " ? "\u00A0" : char}
-                          </span>
-                          <span className="menu-roll-char is-back">
-                            {char === " " ? "\u00A0" : char}
+                          <span className="menu-roll-enter">
+                            <span className="menu-roll-char is-front">
+                              {char === " " ? "\u00A0" : char}
+                            </span>
+                            <span className="menu-roll-char is-back">
+                              {char === " " ? "\u00A0" : char}
+                            </span>
                           </span>
                         </span>
                       ))}

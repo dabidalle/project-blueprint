@@ -1333,12 +1333,34 @@ button, a {
   line-height: 1.08;
 }
 
+@keyframes menu-glyph-in {
+  0% {
+    transform: translate3d(0, 115%, 0);
+    opacity: 0;
+    filter: blur(4px);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
 .menu-roll-slot {
   position: relative;
-  display: inline-grid;
+  display: inline-flex;
   overflow: hidden;
   height: 1.12em;
   line-height: 1.12;
+}
+.menu-roll-enter {
+  display: inline-grid;
+  height: 100%;
+  opacity: 0;
+  transform: translate3d(0, 115%, 0);
+}
+.section-menu-overlay.is-open .menu-roll-enter {
+  animation: menu-glyph-in 0.48s var(--ease-expo) calc(55ms + var(--i, 0) * 30ms + var(--ci, 0) * 13ms) both;
 }
 .menu-roll-char {
   grid-area: 1 / 1;
@@ -1377,6 +1399,12 @@ button, a {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .menu-roll-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
   .menu-roll-char {
     transition: none !important;
     filter: none !important;
