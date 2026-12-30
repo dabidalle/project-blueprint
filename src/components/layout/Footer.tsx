@@ -219,15 +219,6 @@ export function Footer({
 
             <div className="footer-meta-links">
               <a
-                href="/blueprint.md"
-                target="_blank"
-                rel="noreferrer"
-                className="footer-source-link"
-              >
-                /blueprint.md
-              </a>
-              <span className="footer-meta-sep" aria-hidden="true">·</span>
-              <a
                 href="https://hosnie.scarabix.org"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -257,8 +248,19 @@ export function Footer({
                   />
                 </span>
               </a>
-              <span className="footer-meta-sep" aria-hidden="true">·</span>
-              <span>© {year}</span>
+              <span className="footer-meta-sep footer-meta-sep-desktop" aria-hidden="true">·</span>
+              <div className="footer-meta-sub">
+                <a
+                  href="/blueprint.md"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="footer-source-link"
+                >
+                  /blueprint.md
+                </a>
+                <span className="footer-meta-sep" aria-hidden="true">·</span>
+                <span>© {year}</span>
+              </div>
             </div>
           </div>
         </div>
