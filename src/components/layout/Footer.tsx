@@ -14,6 +14,7 @@ import { NAV_SECTIONS } from "@/lib/blueprint-data";
 import { cn } from "@/lib/cn";
 
 export interface FooterProps {
+  activeSection: string;
   completedChecks: number;
   totalChecks: number;
   onNavigate: (id: string, opts?: { fromCurtain?: boolean }) => void;
@@ -21,14 +22,67 @@ export interface FooterProps {
 }
 
 export function Footer({
+  activeSection,
   onNavigate,
 }: FooterProps) {
   const { theme, toggleTheme } = useTheme();
   const [launching, setLaunching] = React.useState(false);
   const footerRef = React.useRef<HTMLElement>(null);
+  const navRef = React.useRef<HTMLElement>(null);
+  const navPillRef = React.useRef<HTMLSpanElement>(null);
+  const navLinkRefs = React.useRef<Array<HTMLAnchorElement | null>>([]);
+  const hasMountedPillRef = React.useRef(false);
+  const activeSectionRef = React.useRef(activeSection);
   const year = new Date().getFullYear();
   const isDark = theme === "dark";
   const [relicStep, setRelicStep] = React.useState(0);
+
+  React.useEffect(() => {
+    activeSectionRef.current = activeSection;
+  }, [activeSection]);
+
+  // Position sliding pill using layout-space offsets so ancestor scale(--footer-p) never drifts it
+  const syncNavPill = React.useCallback((sectionId: string, instant: boolean) => {
+    const pill = navPillRef.current;
+    const idx = NAV_SECTIONS.findIndex((s) => s.id === sectionId);
+    const target = idx >= 0 ? navLinkRefs.current[idx] : null;
+    if (!pill || !target) return;
+    const w = target.offsetWidth;
+    const h = target.offsetHeight;
+    if (w <= 0 || h <= 0) return;
+    if (instant) pill.classList.add("is-instant");
+    pill.style.width = `${w}px`;
+    pill.style.height = `${h}px`;
+    pill.style.transform = `translate3d(${target.offsetLeft}px, ${target.offsetTop}px, 0)`;
+    pill.style.opacity = "1";
+    if (instant) {
+      void pill.offsetWidth;
+      pill.classList.remove("is-instant");
+    }
+  }, []);
+
+  React.useLayoutEffect(() => {
+    const instant = !hasMountedPillRef.current;
+    hasMountedPillRef.current = true;
+    syncNavPill(activeSection, instant);
+  }, [activeSection, syncNavPill]);
+
+  React.useEffect(() => {
+    const reSync = () => syncNavPill(activeSectionRef.current, true);
+    window.addEventListener("resize", reSync, { passive: true });
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(reSync);
+    }
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined" && navRef.current) {
+      ro = new ResizeObserver(reSync);
+      ro.observe(navRef.current);
+    }
+    return () => {
+      window.removeEventListener("resize", reSync);
+      ro?.disconnect();
+    };
+  }, [syncNavPill]);
 
   const handleRelicClick = (idx: number) => {
     if (idx === relicStep) {
@@ -114,21 +168,29 @@ export function Footer({
       <div className="footer-reveal-inner">
         {/* Top minimal bar: nav + compact controls */}
         <div className="footer-top container">
-          <nav className="footer-nav" aria-label="Footer sections">
-            {NAV_SECTIONS.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                className="footer-link"
-                draggable={false}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate(item.id, { fromCurtain: false });
-                }}
-              >
-                {item.shortLabel}
-              </a>
-            ))}
+          <nav ref={navRef} className="footer-nav" aria-label="Footer sections">
+            <span ref={navPillRef} className="sliding-pill" aria-hidden="true" />
+            {NAV_SECTIONS.map((item, idx) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  ref={(el) => {
+                    navLinkRefs.current[idx] = el;
+                  }}
+                  href={`#${item.id}`}
+                  className={cn("footer-link", isActive && "is-active")}
+                  aria-current={isActive ? "location" : undefined}
+                  draggable={false}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(item.id, { fromCurtain: false });
+                  }}
+                >
+                  {item.shortLabel}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="footer-util-bar" role="group" aria-label="Footer controls">
