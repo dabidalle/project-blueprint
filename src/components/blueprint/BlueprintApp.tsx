@@ -1441,7 +1441,6 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
       </div>
 
       <Footer
-        activeSection={activeSection}
         completedChecks={completedChecks}
         totalChecks={PREFLIGHT_ITEMS.length}
         onNavigate={navigateToSection}

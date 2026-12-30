@@ -52,20 +52,25 @@ export function CodePanel({
   const preRef = React.useRef<HTMLPreElement>(null);
   const previewEndRef = React.useRef<HTMLSpanElement>(null);
 
+  const activeIdxRef = React.useRef(activeIdx);
+  React.useEffect(() => {
+    activeIdxRef.current = activeIdx;
+  }, [activeIdx]);
+
   const positionPill = React.useCallback((idx: number, instant: boolean) => {
     positionSlidingPill(pillRef.current, btnRefs.current[idx], instant);
   }, []);
 
   React.useEffect(() => {
     if (!tabs || tabs.length <= 1) return;
-    positionPill(activeIdx, true);
-    const onResize = () => positionPill(activeIdx, true);
-    window.addEventListener("resize", onResize);
+    const syncInstant = () => positionPill(activeIdxRef.current, true);
+    syncInstant();
+    window.addEventListener("resize", syncInstant, { passive: true });
     if (document.fonts?.ready) {
-      document.fonts.ready.then(() => positionPill(activeIdx, true));
+      document.fonts.ready.then(syncInstant);
     }
-    return () => window.removeEventListener("resize", onResize);
-  }, [tabs, activeIdx, positionPill]);
+    return () => window.removeEventListener("resize", syncInstant);
+  }, [tabs, positionPill]);
 
   React.useEffect(() => {
     return () => {

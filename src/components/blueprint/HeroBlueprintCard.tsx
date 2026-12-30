@@ -61,22 +61,27 @@ export function HeroBlueprintCard({
     [rawBlueprintMd]
   );
 
+  const activeTabRef = React.useRef(activeTab);
+  React.useEffect(() => {
+    activeTabRef.current = activeTab;
+  }, [activeTab]);
+
   const syncPill = React.useCallback((id: HeroTabId, instant: boolean) => {
     positionSlidingPill(pillRef.current, tabRefs.current[id], instant);
   }, []);
 
   React.useEffect(() => {
-    syncPill(activeTab, true);
-    const onResize = () => syncPill(activeTab, true);
-    window.addEventListener("resize", onResize);
+    const syncInstant = () => syncPill(activeTabRef.current, true);
+    syncInstant();
+    window.addEventListener("resize", syncInstant, { passive: true });
     if (document.fonts?.ready) {
-      document.fonts.ready.then(() => syncPill(activeTab, true));
+      document.fonts.ready.then(syncInstant);
     }
     return () => {
-      window.removeEventListener("resize", onResize);
+      window.removeEventListener("resize", syncInstant);
       if (heightTimerRef.current) clearTimeout(heightTimerRef.current);
     };
-  }, [activeTab, syncPill]);
+  }, [syncPill]);
 
   const handleSelectTab = (next: HeroTabId) => {
     if (next === activeTab) return;
