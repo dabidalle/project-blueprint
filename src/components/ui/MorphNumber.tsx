@@ -27,16 +27,34 @@ function buildLockedChars(str: string): NumCharState[] {
   }));
 }
 
+function buildScrambleNumFrame(str: string, tick: number): NumCharState[] {
+  let digitRank = 0;
+  return str.split("").map((ch) => {
+    const isDigit = ch >= "0" && ch <= "9";
+    if (!isDigit) return { ch, isDigit: false, locked: true };
+    const idx = (tick * 5 + digitRank * 7 + ch.charCodeAt(0)) % DIGIT_POOL.length;
+    digitRank += 1;
+    return { ch: DIGIT_POOL[idx], isDigit: true, locked: false };
+  });
+}
+
+const useIsoLayoutEffect =
+  typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+
 export function MorphNumber({
   value,
   animateOnMount = true,
   className,
 }: MorphNumberProps) {
   const target = String(value);
-  const [chars, setChars] = React.useState<NumCharState[]>(() => buildLockedChars(target));
+  const [chars, setChars] = React.useState<NumCharState[]>(() =>
+    animateOnMount && /\d/.test(target)
+      ? buildScrambleNumFrame(target, 0)
+      : buildLockedChars(target)
+  );
   const prevTargetRef = React.useRef<string | null>(null);
 
-  React.useEffect(() => {
+  useIsoLayoutEffect(() => {
     const isUpdate = prevTargetRef.current !== null;
     const changed = prevTargetRef.current !== target;
     prevTargetRef.current = target;
@@ -51,16 +69,17 @@ export function MorphNumber({
     const hasDigits = /\d/.test(target);
 
     if (reduced || !hasDigits) {
-      rafId = requestAnimationFrame(() => {
-        setChars(buildLockedChars(target));
-      });
-      return () => cancelAnimationFrame(rafId);
+      setChars(buildLockedChars(target));
+      return;
     }
+
+    // Seed blurred frame 0 before browser paint so number updates NEVER flash plain text
+    setChars(buildScrambleNumFrame(target, 0));
 
     const baseLock = isUpdate ? 85 : 110;
     const stepLock = isUpdate ? 42 : 54;
     const start = performance.now();
-    let lastTick = -1;
+    let lastTick = 0;
     let lastLockedCount = 0;
 
     const frame = (now: number) => {

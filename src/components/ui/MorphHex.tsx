@@ -22,6 +22,14 @@ function buildLockedChars(str: string): HexCharState[] {
   return str.split("").map((ch) => ({ ch, locked: true }));
 }
 
+function buildScrambleFrame(str: string, tick: number): HexCharState[] {
+  return str.split("").map((ch, i) => {
+    if (i === 0 && ch === "#") return { ch, locked: true };
+    const idx = (tick * 5 + i * 7 + ch.charCodeAt(0)) % HEX_POOL.length;
+    return { ch: HEX_POOL[idx], locked: false };
+  });
+}
+
 function expandHex(raw: string): string {
   const clean = raw.trim().toUpperCase();
   const shortMatch = clean.match(/^#([0-9A-F]{3})$/);
@@ -32,6 +40,9 @@ function expandHex(raw: string): string {
   return clean;
 }
 
+const useIsoLayoutEffect =
+  typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
+
 export function MorphHex({
   value,
   replayKey = 0,
@@ -39,40 +50,37 @@ export function MorphHex({
   className,
 }: MorphHexProps) {
   const target = expandHex(value);
-  const [chars, setChars] = React.useState<HexCharState[]>(() => buildLockedChars(target));
+  // Deterministic initial scramble matches SSR & client 100% — zero plain-text flash on refresh
+  const [chars, setChars] = React.useState<HexCharState[]>(() =>
+    target.length > 1 ? buildScrambleFrame(target, 0) : buildLockedChars(target)
+  );
   const onDecodingRef = React.useRef(onDecodingChange);
 
   React.useEffect(() => {
     onDecodingRef.current = onDecodingChange;
   }, [onDecodingChange]);
 
-  React.useEffect(() => {
+  useIsoLayoutEffect(() => {
     let rafId = 0;
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (reduced || target.length <= 1) {
-      rafId = requestAnimationFrame(() => {
-        setChars(buildLockedChars(target));
-        onDecodingRef.current?.(false);
-      });
-      return () => {
-        cancelAnimationFrame(rafId);
-      };
+      setChars(buildLockedChars(target));
+      onDecodingRef.current?.(false);
+      return;
     }
 
+    // Seed blurred frame 0 before browser paint so theme/replay changes NEVER flash plain text
+    setChars(buildScrambleFrame(target, 0));
+    onDecodingRef.current?.(true);
+
     const start = performance.now();
-    let lastTick = -1;
-    let started = false;
-    let lastLockedCount = 0;
+    let lastTick = 0;
+    let lastLockedCount = target[0] === "#" ? 1 : 0;
 
     const frame = (now: number) => {
-      if (!started) {
-        started = true;
-        onDecodingRef.current?.(true);
-      }
-
       const elapsed = now - start;
       const tick = Math.floor(elapsed / TICK_MS);
 

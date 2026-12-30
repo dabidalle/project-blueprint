@@ -61,11 +61,8 @@ export function PasswordInput({
     const count = chars.length;
     const stepMs = Math.min(20, Math.max(8, 220 / Math.max(1, count)));
     const decodeWindowMs = 82;
-    const start = performance.now();
-    let lastTick = -1;
 
-    const frame = (now: number) => {
-      const elapsed = now - start;
+    const computeFrame = (elapsed: number): { next: GlyphState[]; done: number } => {
       const tick = Math.floor(elapsed / TICK_MS);
       let done = 0;
       const next: GlyphState[] = new Array(count);
@@ -90,6 +87,19 @@ export function PasswordInput({
             : { ch: "•", phase: "masked" };
         }
       }
+      return { next, done };
+    };
+
+    // Seed frame 0 synchronously in the same React batch as setVisible so plain text NEVER flashes
+    setGlyphs(computeFrame(0).next);
+
+    const start = performance.now();
+    let lastTick = 0;
+
+    const frame = (now: number) => {
+      const elapsed = now - start;
+      const tick = Math.floor(elapsed / TICK_MS);
+      const { next, done } = computeFrame(elapsed);
 
       if (done === count) {
         rafRef.current = 0;
