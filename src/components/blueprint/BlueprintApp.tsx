@@ -863,12 +863,14 @@ export function BlueprintApp({ rawBlueprintMd }: BlueprintAppProps) {
           </div>
 
           <div className="callout">
-            <div>
-              <strong>Package Manager &amp; Latest-Version Policy:</strong> Strictly{" "}
-              <code className="inline">pnpm</code> (never <code className="inline">npm</code> or{" "}
-              <code className="inline">yarn</code>). Always install the{" "}
-              <strong>latest stable versions</strong> when creating or updating projects—never copy
-              stale pinned versions.
+            <div className="callout-copy">
+              <strong className="callout-title">Package Manager &amp; Latest-Version Policy</strong>
+              <p className="callout-body">
+                Strictly <code className="inline">pnpm</code> (never{" "}
+                <code className="inline">npm</code> or <code className="inline">yarn</code>).
+                Always install the <strong>latest stable versions</strong> when creating or
+                updating projects—never copy stale pinned versions.
+              </p>
             </div>
             <button
               type="button"
