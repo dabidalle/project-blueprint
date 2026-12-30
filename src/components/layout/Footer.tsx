@@ -7,9 +7,8 @@ import {
   MoonIcon,
   SunIcon,
 } from "@/components/ui/Icons";
-import { ACCENT_META, useTheme } from "@/components/providers";
+import { useTheme } from "@/components/providers";
 import { SACRED_RELICS, triggerSacredArchitectEvent } from "@/components/blueprint/EasterEggs";
-import { MorphNumber } from "@/components/ui/MorphNumber";
 import { SacredGlyph } from "@/components/ui/SacredGlyphs";
 import { NAV_SECTIONS } from "@/lib/blueprint-data";
 import { cn } from "@/lib/cn";
@@ -22,16 +21,13 @@ export interface FooterProps {
 }
 
 export function Footer({
-  completedChecks,
-  totalChecks,
   onNavigate,
 }: FooterProps) {
-  const { theme, accent, toggleTheme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const [launching, setLaunching] = React.useState(false);
   const footerRef = React.useRef<HTMLElement>(null);
   const year = new Date().getFullYear();
   const isDark = theme === "dark";
-  const accentInfo = ACCENT_META[accent];
   const [relicStep, setRelicStep] = React.useState(0);
 
   const handleRelicClick = (idx: number) => {
@@ -186,66 +182,52 @@ export function Footer({
         {/* Minimal bottom meta hairline */}
         <div className="container">
           <div className="footer-meta">
-            <div className="footer-status-inline">
-              <span className="status-pill-dot" aria-hidden="true" />
-              <span>{isDark ? "Dark" : "Light"}</span>
-              <span className="footer-meta-sep" aria-hidden="true">·</span>
-              <span>{accentInfo.label}</span>
-              <span className="footer-meta-sep" aria-hidden="true">·</span>
-              <span className="tabular-nums">
-                <MorphNumber value={completedChecks} numericValue={completedChecks} /> /{" "}
-                <MorphNumber value={totalChecks} /> Ready
-              </span>
+            <div className="footer-relics" aria-label="Hidden relics">
+              {SACRED_RELICS.map((r, idx) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  className={cn("footer-relic-btn", idx < relicStep && "is-lit")}
+                  title={r.name}
+                  aria-label={r.name}
+                  onClick={() => handleRelicClick(idx)}
+                >
+                  <SacredGlyph id={r.id} className="footer-relic-svg" strokeWidth={2.2} />
+                </button>
+              ))}
             </div>
 
-            <div className="footer-meta-right">
-              <div className="footer-relics" aria-label="Hidden relics">
-                {SACRED_RELICS.map((r, idx) => (
-                  <button
-                    key={r.id}
-                    type="button"
-                    className={cn("footer-relic-btn", idx < relicStep && "is-lit")}
-                    title={r.name}
-                    aria-label={r.name}
-                    onClick={() => handleRelicClick(idx)}
+            <div className="footer-meta-links">
+              <a
+                href="/blueprint.md"
+                target="_blank"
+                rel="noreferrer"
+                className="footer-source-link"
+              >
+                /blueprint.md
+              </a>
+              <span className="footer-meta-sep" aria-hidden="true">·</span>
+              <a
+                href="https://hosnie.scarabix.org"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-hosnie"
+                aria-label="HOSNIE — hosnie.scarabix.org"
+              >
+                {"HOSNIE".split("").map((char, i) => (
+                  <span
+                    key={i}
+                    className="footer-hosnie-slot"
+                    style={{ "--ci": i } as React.CSSProperties}
+                    aria-hidden="true"
                   >
-                    <SacredGlyph id={r.id} className="footer-relic-svg" strokeWidth={2.2} />
-                  </button>
+                    <span className="footer-hosnie-char is-front">{char}</span>
+                    <span className="footer-hosnie-char is-back">{char}</span>
+                  </span>
                 ))}
-              </div>
-              <span className="footer-meta-sep footer-relics-sep" aria-hidden="true">·</span>
-              <div className="footer-meta-links">
-                <a
-                  href="/blueprint.md"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="footer-source-link"
-                >
-                  /blueprint.md
-                </a>
-                <span className="footer-meta-sep" aria-hidden="true">·</span>
-                <a
-                  href="https://hosnie.scarabix.org"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="footer-hosnie"
-                  aria-label="HOSNIE — hosnie.scarabix.org"
-                >
-                  {"HOSNIE".split("").map((char, i) => (
-                    <span
-                      key={i}
-                      className="footer-hosnie-slot"
-                      style={{ "--ci": i } as React.CSSProperties}
-                      aria-hidden="true"
-                    >
-                      <span className="footer-hosnie-char is-front">{char}</span>
-                      <span className="footer-hosnie-char is-back">{char}</span>
-                    </span>
-                  ))}
-                </a>
-                <span className="footer-meta-sep" aria-hidden="true">·</span>
-                <span>© {year}</span>
-              </div>
+              </a>
+              <span className="footer-meta-sep" aria-hidden="true">·</span>
+              <span>© {year}</span>
             </div>
           </div>
         </div>

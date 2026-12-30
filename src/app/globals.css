@@ -6422,17 +6422,20 @@ html[data-input="touch"] .ui-tooltip {
 
 .glyph-watermark-footer {
   display: block;
-  top: 1.25rem;
+  top: 56%;
   bottom: auto;
-  inset-inline-end: 1rem;
-  width: 4.75rem;
-  height: 4.75rem;
-  opacity: 0.05;
+  left: 50%;
+  inset-inline-end: auto;
+  width: 7.5rem;
+  height: 7.5rem;
+  transform: translate3d(-50%, -50%, 0);
+  opacity: 0.055;
   z-index: 0;
 }
 @media (min-width: 640px) {
   .glyph-watermark-footer {
     top: 50%;
+    left: auto;
     inset-inline-end: clamp(1rem, 5vw, 3.5rem);
     width: clamp(6.5rem, 14vw, 11.5rem);
     height: clamp(6.5rem, 14vw, 11.5rem);
