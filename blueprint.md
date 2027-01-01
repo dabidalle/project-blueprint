@@ -1,7 +1,7 @@
 # blueprint.md
 
 > **Canonical Engineering, Architecture & UI/UX Specification**
-> Synthesized from active repositories in `C:\Dev` (prioritizing latest standards).
+> Synthesized from active repositories (prioritizing latest standards).
 > Drop this file into the root of any new repository so any AI coding agent follows these exact conventions verbatim—zero re-explanation required.
 
 ---

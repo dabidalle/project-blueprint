@@ -20,6 +20,7 @@ import { useToast } from "@/components/ui/Toast";
 import { MorphNumber } from "@/components/ui/MorphNumber";
 import { cn } from "@/lib/cn";
 import { positionSlidingPill } from "@/lib/sliding-pill";
+import { type CopySource, fetchBlueprint } from "@/lib/use-copy";
 
 type HeroTabId = "spec" | "quickstart" | "controls";
 
@@ -33,13 +34,13 @@ const QUICKSTART_CMD =
   "pnpm create next-app@latest my-app --ts --tailwind --app --src-dir";
 
 export interface HeroBlueprintCardProps {
-  rawBlueprintMd: string;
+  mdLines: number;
   copiedKey: string | null;
-  onCopy: (key: string, text: string, toastMsg: string) => void;
+  onCopy: (key: string, source: CopySource, toastMsg: string) => void;
 }
 
 export function HeroBlueprintCard({
-  rawBlueprintMd,
+  mdLines,
   copiedKey,
   onCopy,
 }: HeroBlueprintCardProps) {
@@ -55,11 +56,6 @@ export function HeroBlueprintCard({
   const shellRef = React.useRef<HTMLDivElement>(null);
   const heightTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const isSwitchingRef = React.useRef(false);
-
-  const mdLines = React.useMemo(
-    () => rawBlueprintMd.replace(/\n$/, "").split("\n").length,
-    [rawBlueprintMd]
-  );
 
   const activeTabRef = React.useRef(activeTab);
   React.useEffect(() => {
@@ -145,7 +141,7 @@ export function HeroBlueprintCard({
             type="button"
             className={cn("btn btn-sm", copiedKey === "raw-md" && "btn-copied")}
             onClick={() =>
-              onCopy("raw-md", rawBlueprintMd, "Copied full blueprint.md")
+              onCopy("raw-md", fetchBlueprint, "Copied full blueprint.md")
             }
           >
             {copiedKey === "raw-md" ? (

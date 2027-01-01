@@ -2,6 +2,7 @@ import type { CodeTab } from "@/components/ui/CodePanel";
 
 export interface NavSectionItem {
   id: string;
+  href: string;
   num: string;
   shortLabel: string;
   title: string;
@@ -11,6 +12,7 @@ export interface NavSectionItem {
 export const NAV_SECTIONS: NavSectionItem[] = [
   {
     id: "section-1",
+    href: "/mindset",
     num: "01",
     shortLabel: "Mindset",
     title: "Mindset",
@@ -18,6 +20,7 @@ export const NAV_SECTIONS: NavSectionItem[] = [
   },
   {
     id: "section-2",
+    href: "/stack",
     num: "02",
     shortLabel: "Stack",
     title: "Stack",
@@ -25,6 +28,7 @@ export const NAV_SECTIONS: NavSectionItem[] = [
   },
   {
     id: "section-3",
+    href: "/architecture",
     num: "03",
     shortLabel: "Architecture",
     title: "Architecture",
@@ -32,6 +36,7 @@ export const NAV_SECTIONS: NavSectionItem[] = [
   },
   {
     id: "section-4",
+    href: "/design",
     num: "04",
     shortLabel: "Design",
     title: "Design",
@@ -39,6 +44,7 @@ export const NAV_SECTIONS: NavSectionItem[] = [
   },
   {
     id: "section-5",
+    href: "/responsive",
     num: "05",
     shortLabel: "Responsive",
     title: "Responsive",
@@ -46,6 +52,7 @@ export const NAV_SECTIONS: NavSectionItem[] = [
   },
   {
     id: "section-6",
+    href: "/code",
     num: "06",
     shortLabel: "Code & API",
     title: "Code & API",
@@ -53,6 +60,7 @@ export const NAV_SECTIONS: NavSectionItem[] = [
   },
   {
     id: "section-7",
+    href: "/preflight",
     num: "07",
     shortLabel: "Pre-Flight",
     title: "Pre-Flight",
@@ -60,6 +68,7 @@ export const NAV_SECTIONS: NavSectionItem[] = [
   },
   {
     id: "section-8",
+    href: "/seo",
     num: "08",
     shortLabel: "SEO",
     title: "SEO & Metadata",

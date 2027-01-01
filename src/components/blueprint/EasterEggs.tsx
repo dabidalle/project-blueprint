@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { usePathname } from "next/navigation";
 import { type AccentKey, useTheme } from "@/components/providers";
 import { useToast } from "@/components/ui/Toast";
 
@@ -41,6 +42,7 @@ export function triggerXrayEvent() {
 export function EasterEggs() {
   const { accent, setAccent, unlockSacred } = useTheme();
   const { showToast } = useToast();
+  const pathname = usePathname();
   const prevAccentRef = React.useRef<AccentKey>("monochrome");
 
   const toggleSacred = React.useCallback(() => {
@@ -90,7 +92,10 @@ export function EasterEggs() {
       "color:#e6b84c;font-weight:600;",
       "color:#8e8e93;"
     );
+  }, []);
 
+  // Re-runs per route so the watermarks of the new page are picked up
+  React.useEffect(() => {
     let konamiIdx = 0;
     let typedBuffer = "";
 
@@ -242,7 +247,7 @@ export function EasterEggs() {
       window.removeEventListener("pointermove", onPointerMove);
       document.documentElement.removeEventListener("pointerleave", onPointerLeave);
     };
-  }, [showToast, toggleSacred, toggleXray]);
+  }, [pathname, showToast, toggleSacred, toggleXray]);
 
   return <div className="xray-grid-overlay" aria-hidden="true" />;
 }

@@ -1,12 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
-import { BlueprintApp } from "@/components/blueprint/BlueprintApp";
+import { HomePageView } from "@/components/blueprint/HomePageView";
 
 export default function HomePage() {
-  const mdPath = path.join(process.cwd(), "blueprint.md");
-  const rawBlueprintMd = fs.existsSync(mdPath)
-    ? fs.readFileSync(mdPath, "utf8")
-    : "# blueprint.md\n";
+  const md = fs.readFileSync(path.join(process.cwd(), "blueprint.md"), "utf8");
+  const mdLines = md.replace(/\n$/, "").split("\n").length;
 
-  return <BlueprintApp rawBlueprintMd={rawBlueprintMd} />;
+  return <HomePageView mdLines={mdLines} />;
 }

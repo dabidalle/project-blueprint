@@ -34,6 +34,7 @@ import { PasswordInput } from "@/components/ui/PasswordInput";
 import { SacredGlyph } from "@/components/ui/SacredGlyphs";
 import { MorphNumber } from "@/components/ui/MorphNumber";
 import { SectionHead } from "@/components/blueprint/SectionHead";
+import { useShell } from "@/components/shell/AppShell";
 import { useDevice, useMagnetic } from "@/components/providers";
 import { useToast } from "@/components/ui/Toast";
 import {
@@ -160,11 +161,6 @@ const ICON_GALLERY = [
   { name: "Sliders", Icon: SlidersIcon },
 ];
 
-export interface DesignSystemSectionProps {
-  onOpenModal: () => void;
-  onOpenDrawer: () => void;
-}
-
 function PointerSlider({
   min,
   max,
@@ -230,10 +226,8 @@ function PointerSlider({
   );
 }
 
-export function DesignSystemSection({
-  onOpenModal,
-  onOpenDrawer,
-}: DesignSystemSectionProps) {
+export function DesignSystemSection() {
+  const { openModal: onOpenModal, openDrawer: onOpenDrawer } = useShell();
   const { showToast } = useToast();
   const { device, isTouch, canHover } = useDevice();
 
@@ -851,7 +845,7 @@ export function DesignSystemSection({
   };
 
   return (
-    <section className="section reveal" id="section-4">
+    <section className="section" id="section-4">
       <span className="glyph-watermark" aria-hidden="true">
         <SacredGlyph id="horus" strokeWidth={1.25} />
       </span>

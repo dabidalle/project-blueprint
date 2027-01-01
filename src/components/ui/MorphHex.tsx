@@ -9,6 +9,7 @@ const TICK_MS = 36;
 export interface MorphHexProps {
   value: string;
   replayKey?: number;
+  animateOnMount?: boolean;
   onDecodingChange?: (decoding: boolean) => void;
   className?: string;
 }
@@ -46,13 +47,16 @@ const useIsoLayoutEffect =
 export function MorphHex({
   value,
   replayKey = 0,
+  animateOnMount = true,
   onDecodingChange,
   className,
 }: MorphHexProps) {
   const target = expandHex(value);
   // Deterministic initial scramble matches SSR & client 100% — zero plain-text flash on refresh
+  // The value shown at mount; any later change or replay still decodes
+  const [mountTarget] = React.useState(target);
   const [chars, setChars] = React.useState<HexCharState[]>(() =>
-    target.length > 1 ? buildScrambleFrame(target, 0) : buildLockedChars(target)
+    animateOnMount && target.length > 1 ? buildScrambleFrame(target, 0) : buildLockedChars(target)
   );
   const onDecodingRef = React.useRef(onDecodingChange);
 
@@ -66,7 +70,9 @@ export function MorphHex({
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (reduced || target.length <= 1) {
+    const still = !animateOnMount && replayKey === 0 && target === mountTarget;
+
+    if (still || reduced || target.length <= 1) {
       setChars(buildLockedChars(target));
       onDecodingRef.current?.(false);
       return;
@@ -119,7 +125,7 @@ export function MorphHex({
       cancelAnimationFrame(rafId);
       onDecodingRef.current?.(false);
     };
-  }, [target, replayKey]);
+  }, [target, replayKey, animateOnMount, mountTarget]);
 
   return (
     <span className={cn("hex-morph tabular-nums", className)} aria-label={target}>
