@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { NAV_SECTIONS } from "@/lib/blueprint-data";
 import { SITE_NAME } from "@/lib/site";
 
+/** The preview image comes from the opengraph-image file next to each page. */
 export function sectionMetadata(href: string): Metadata {
   const section = NAV_SECTIONS.find((s) => s.href === href);
   if (!section) return {};
@@ -17,8 +18,7 @@ export function sectionMetadata(href: string): Metadata {
       url: href,
       title,
       description,
-      images: "/opengraph-image",
     },
-    twitter: { card: "summary_large_image", title, description, images: "/twitter-image" },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
