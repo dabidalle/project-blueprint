@@ -16,12 +16,16 @@ export function positionSlidingPill(
   const tRect = target.getBoundingClientRect();
   if (tRect.width <= 0 || tRect.height <= 0) return;
 
-  const x = tRect.left - pRect.left - parent.clientLeft + parent.scrollLeft;
-  const y = tRect.top - pRect.top - parent.clientTop + parent.scrollTop;
+  // Rects include ancestor transforms (the page zoom transition), so divide that scale back out.
+  const ratio = parent.offsetWidth ? pRect.width / parent.offsetWidth : 1;
+  const scale = Math.abs(ratio - 1) < 0.01 ? 1 : ratio;
+
+  const x = (tRect.left - pRect.left) / scale - parent.clientLeft + parent.scrollLeft;
+  const y = (tRect.top - pRect.top) / scale - parent.clientTop + parent.scrollTop;
 
   if (instant) pill.classList.add("is-instant");
-  pill.style.width = `${tRect.width.toFixed(2)}px`;
-  pill.style.height = `${tRect.height.toFixed(2)}px`;
+  pill.style.width = `${(tRect.width / scale).toFixed(2)}px`;
+  pill.style.height = `${(tRect.height / scale).toFixed(2)}px`;
   pill.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
   pill.style.opacity = "1";
   if (instant) {

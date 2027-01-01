@@ -1,33 +1,17 @@
 "use client";
 
 import * as React from "react";
-import {
-  ArrowUpIcon,
-  DownloadIcon,
-  MoonIcon,
-  SunIcon,
-} from "@/components/ui/Icons";
-import { useTheme } from "@/components/providers";
 import { SACRED_RELICS, triggerSacredArchitectEvent } from "@/components/blueprint/EasterEggs";
 import { SacredGlyph } from "@/components/ui/SacredGlyphs";
-import { NAV_SECTIONS } from "@/lib/blueprint-data";
 import { cn } from "@/lib/cn";
 
 export interface FooterProps {
-  completedChecks: number;
-  totalChecks: number;
-  onNavigate: (id: string, opts?: { fromCurtain?: boolean }) => void;
-  onOpenModal?: () => void;
+  onNavigate: (id: string) => void;
 }
 
-export function Footer({
-  onNavigate,
-}: FooterProps) {
-  const { theme, toggleTheme } = useTheme();
-  const [launching, setLaunching] = React.useState(false);
+export function Footer({ onNavigate }: FooterProps) {
   const footerRef = React.useRef<HTMLElement>(null);
   const year = new Date().getFullYear();
-  const isDark = theme === "dark";
   const [relicStep, setRelicStep] = React.useState(0);
 
   const handleRelicClick = (idx: number) => {
@@ -103,63 +87,9 @@ export function Footer({
     };
   }, []);
 
-  const handleBackToTop = () => {
-    setLaunching(true);
-    setTimeout(() => setLaunching(false), 480);
-    onNavigate("top", { fromCurtain: false });
-  };
-
   return (
     <footer ref={footerRef} className="footer-reveal">
       <div className="footer-reveal-inner">
-        {/* Top minimal bar: nav + compact controls */}
-        <div className="footer-top container">
-          <nav className="footer-nav" aria-label="Footer sections">
-            {NAV_SECTIONS.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                className="footer-link"
-                draggable={false}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate(item.id, { fromCurtain: false });
-                }}
-              >
-                {item.shortLabel}
-              </a>
-            ))}
-          </nav>
-
-          <div className="footer-util-bar" role="group" aria-label="Footer controls">
-            <button
-              type="button"
-              className="footer-util-btn"
-              onClick={(e) => toggleTheme(e)}
-            >
-              {isDark ? <SunIcon className="hi-sm" /> : <MoonIcon className="hi-sm" />}
-              <span>{isDark ? "Light" : "Dark"}</span>
-            </button>
-            <span className="footer-util-sep" aria-hidden="true" />
-            <a
-              href="/blueprint.md"
-              download="blueprint.md"
-              className="footer-util-btn"
-            >
-              <DownloadIcon className="hi-sm" />
-              <span>.md</span>
-            </a>
-            <button
-              type="button"
-              className={cn("footer-util-btn btn-top", launching && "is-launching")}
-              onClick={handleBackToTop}
-            >
-              <ArrowUpIcon className="hi-sm" />
-              <span>Top</span>
-            </button>
-          </div>
-        </div>
-
         {/* True edge-to-edge monumental Google Sans wordmark */}
         <div className="footer-monument-wrap">
           <a
@@ -169,7 +99,7 @@ export function Footer({
             aria-label="Back to top — Blueprint.md"
             onClick={(e) => {
               e.preventDefault();
-              handleBackToTop();
+              onNavigate("top");
             }}
           >
             <span className="footer-monument-main" aria-hidden="true">

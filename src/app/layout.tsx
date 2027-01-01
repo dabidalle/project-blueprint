@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Google_Sans, Inter, JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { Providers } from "@/components/providers";
+import { AppShell } from "@/components/shell/AppShell";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -101,6 +102,14 @@ export const viewport: Viewport = {
 
 const ANTI_FOUC_SCRIPT = `(function(){try{var r=document.documentElement;var t=localStorage.getItem('bp-theme');var m=(t==='light'||t==='dark')?t:'dark';r.classList.remove('dark','light');r.classList.add(m);var a=localStorage.getItem('bp-accent');var ok=['monochrome','crimson','gold','emerald','cobalt','amethyst','copper','titanium'];if(a&&ok.indexOf(a)!==-1){r.setAttribute('data-accent',a);}var ua=navigator.userAgent||'';var mtp=navigator.maxTouchPoints||0;var isIPad=/iPad/i.test(ua)||(navigator.platform==='MacIntel'&&mtp>1);var isPhoneUA=/iPhone|iPod|Android.*Mobile|Windows Phone|BlackBerry|Opera Mini|IEMobile/i.test(ua);var isTabletUA=isIPad||(/Android/i.test(ua)&&!/Mobile/i.test(ua))||/Tablet|Silk/i.test(ua);var mm=function(q){return window.matchMedia&&window.matchMedia(q).matches;};var coarse=mm('(pointer: coarse)');var noHover=mm('(hover: none)');var fineHover=mm('(hover: hover) and (pointer: fine)');var w=window.innerWidth||0;var touch=Boolean((coarse||noHover||isPhoneUA||isTabletUA)&&!fineHover)||((isPhoneUA||isTabletUA)&&mtp>0);var dev=isPhoneUA?'phone':isTabletUA?'tablet':touch?(w<768?'phone':w<1280?'tablet':'desktop'):'desktop';r.setAttribute('data-device',dev);r.setAttribute('data-input',touch?'touch':'mouse');}catch(e){}})();`;
 
+const JSON_LD = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  url: SITE_URL,
+}).replace(/</g, "\\u003c");
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -112,13 +121,17 @@ export default function RootLayout({
       dir="ltr"
       className={`dark ${googleSans.variable} ${inter.variable} ${jetbrainsMono.variable} ${lineSeed.variable}`}
       data-accent="monochrome"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: ANTI_FOUC_SCRIPT }} />
       </head>
       <body>
-        <Providers>{children}</Providers>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD }} />
+        <Providers>
+          <AppShell>{children}</AppShell>
+        </Providers>
       </body>
     </html>
   );

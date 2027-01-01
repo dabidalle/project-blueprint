@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { AnimatePresence, m } from "framer-motion";
 import {
   ArrowUpIcon,
@@ -466,7 +467,11 @@ export function Navbar({
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
+    // Page height changes on route change without any scroll event
+    const ro = new ResizeObserver(onScroll);
+    ro.observe(document.body);
     return () => {
+      ro.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
@@ -515,8 +520,8 @@ export function Navbar({
       >
         <nav className="site-header-inner" aria-label="Blueprint navigation">
           <div className="site-header-left">
-            <a
-              href="#top"
+            <Link
+              href="/"
               className="nav-brand"
               draggable={false}
               onClick={(e) => {
@@ -530,13 +535,13 @@ export function Navbar({
                   triggerSacredArchitectEvent();
                   return;
                 }
-                onNavigate("top", { fromCurtain: menuOpen });
+                onNavigate("home", { fromCurtain: menuOpen });
               }}
             >
               <span className="brand-wordmark">
                 Blueprint<span className="brand-ext">.md</span>
               </span>
-            </a>
+            </Link>
           </div>
 
           <div className="site-header-right">
@@ -581,14 +586,14 @@ export function Navbar({
       >
         <div ref={sheetRef} className="section-menu-sheet">
           <div ref={innerRef} className="section-menu-inner">
-            <nav className="section-menu-list" aria-label="Jump to section">
+            <nav className="section-menu-list" aria-label="Sections">
               {NAV_SECTIONS.map((sec, idx) => {
                 const isActive = activeSection === sec.id;
                 const isChosen = chosenSection === sec.id;
                 return (
                   <a
                     key={sec.id}
-                    href={`#${sec.id}`}
+                    href={sec.href}
                     draggable={false}
                     aria-label={`${sec.num} ${sec.title}`}
                     style={{ "--i": idx } as React.CSSProperties}
