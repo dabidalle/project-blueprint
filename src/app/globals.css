@@ -2514,8 +2514,9 @@ button, a {
   85% { opacity: 1; }
   100% { transform: translateX(0); opacity: 0; }
 }
+/* The dash is 1.02 of the path, so the line overlaps its own start instead of leaving a gap */
 @keyframes draft-trace {
-  from { stroke-dashoffset: 1; }
+  from { stroke-dashoffset: 1.02; }
   to { stroke-dashoffset: 0; }
 }
 @keyframes draft-out {
@@ -2573,7 +2574,7 @@ button, a {
   fill: none;
   stroke: var(--accent);
   stroke-width: 1.5;
-  stroke-dasharray: 1;
+  stroke-dasharray: 1.02;
 }
 
 @media (prefers-reduced-motion: no-preference) {

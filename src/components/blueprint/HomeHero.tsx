@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { ChapterWord } from "@/components/blueprint/ChapterWord";
 import { HeroBlueprintCard } from "@/components/blueprint/HeroBlueprintCard";
 import { useTheme } from "@/components/providers";
 import { useChecklist } from "@/components/shell/AppShell";
@@ -93,16 +94,22 @@ export function HomeHero({ mdLines, returning, drafting }: HomeHeroProps) {
             <SectionLink
               href="/preflight"
               className="btn btn-accent hero-cta"
+              aria-label="Pre-Flight Checklist"
             >
-              <span>Pre-Flight Checklist</span>
+              <span>
+                <ChapterWord href="/preflight" /> Checklist
+              </span>
               <ArrowRightIcon className="hi-sm" />
             </SectionLink>
             <SectionLink
               href="/design"
               className="btn hero-cta"
+              aria-label="Inspect Design System"
             >
               <SlidersIcon className="hi-sm" />
-              <span>Inspect UI System</span>
+              <span>
+                Inspect <ChapterWord href="/design" /> System
+              </span>
             </SectionLink>
           </div>
         </div>
