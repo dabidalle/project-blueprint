@@ -7,9 +7,10 @@ import { cn } from "@/lib/cn";
 
 export interface FooterProps {
   onNavigate: (id: string) => void;
+  hidden?: boolean;
 }
 
-export function Footer({ onNavigate }: FooterProps) {
+export function Footer({ onNavigate, hidden }: FooterProps) {
   const footerRef = React.useRef<HTMLElement>(null);
   const year = new Date().getFullYear();
   const [relicStep, setRelicStep] = React.useState(0);
@@ -88,7 +89,7 @@ export function Footer({ onNavigate }: FooterProps) {
   }, []);
 
   return (
-    <footer ref={footerRef} className="footer-reveal">
+    <footer ref={footerRef} className="footer-reveal" hidden={hidden}>
       <div className="footer-reveal-inner">
         {/* True edge-to-edge monumental Google Sans wordmark */}
         <div className="footer-monument-wrap">

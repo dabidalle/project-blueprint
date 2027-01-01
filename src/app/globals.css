@@ -4945,6 +4945,11 @@ code.code-root {
   border-radius: 0 0 24px 24px;
   box-shadow: none;
 }
+/* No footer underneath, so no curtain edge to show */
+.page-curtain:has(+ .footer-reveal[hidden]) {
+  border-bottom: none;
+  border-radius: 0;
+}
 .page-curtain.is-menu-active {
   /* Pure translation — zero scaleX re-rasterization */
   clip-path: inset(var(--menu-clip-top, 0px) 0 0 0 round 24px 24px 0 0);
@@ -7332,43 +7337,236 @@ html[data-sacred="true"] .footer-hosnie-cartouche.is-front {
     transition: none;
   }
 }
-.section-pager {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  padding-block: 1.5rem 3rem;
+/* The chapter's name: where the flying word lands */
+.letter {
+  display: inline-block;
 }
-.section-pager-link {
+.chapter-mark {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding: 1rem 1.15rem;
-  border-radius: 16px;
-  background-color: var(--surface-1);
-  color: inherit;
-  text-decoration: none;
-  transition: background-color 0.2s var(--ease-expo);
+  align-items: flex-start;
+  margin: 0 0 0.4rem;
 }
-.section-pager-link:hover {
-  background-color: var(--surface-2);
-}
-.section-pager-link.is-next {
-  align-items: flex-end;
-  text-align: end;
-}
-.section-pager-label {
-  font-size: 0.74rem;
+.chapter-mark-num {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
   color: var(--muted);
 }
-.section-pager-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-weight: 600;
+.chapter-mark-word {
+  font-family: var(--font-google-sans), var(--app-font-sans);
+  font-size: clamp(2.2rem, 9vw, 6rem);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
 }
-.section-pager-back,
-[dir="rtl"] .section-pager-title .hi {
-  transform: scaleX(-1);
+.flight-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  pointer-events: none;
+}
+.flight-letter {
+  position: absolute;
+  white-space: pre;
+  transform-origin: 0 0;
+}
+.flight-guide {
+  position: absolute;
+  background-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.flight-guide.is-h {
+  inset-inline: 0;
+  height: 1px;
+  transform-origin: left;
+}
+.flight-guide.is-v {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  transform-origin: top;
+}
+.flight-size {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--accent);
+}
+
+/* Temporary decorations drawn by the chapter entrances (lib/entrances) */
+.entrance-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 84;
+  overflow: hidden;
+  pointer-events: none;
+}
+.entrance-layer > * {
+  position: absolute;
+}
+.entrance-line {
+  background-color: var(--accent);
+}
+.entrance-paint {
+  inset-inline: 0;
+}
+.entrance-readout {
+  bottom: 2rem;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-full);
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.entrance-caret {
+  width: 10px;
+  opacity: 0;
+  background-color: var(--accent);
+}
+.entrance-speed {
+  top: 0;
+  width: 1.5px;
+  height: 130px;
+  opacity: 0;
+  background: linear-gradient(transparent, var(--accent));
+}
+.entrance-scan {
+  top: -140px;
+  inset-inline: 0;
+  height: 140px;
+  border-bottom: 2px solid var(--accent);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--accent) 18%, transparent));
+}
+
+/* Line drawings beside the titles, on devices that can hover */
+.section-drawing {
+  display: none;
+}
+@media (min-width: 768px) and (hover: hover) {
+  .section-drawing {
+    display: block;
+    position: absolute;
+    inset-inline-end: clamp(3.5rem, 7vw, 6rem);
+    top: 11%;
+    height: 78%;
+    aspect-ratio: 5 / 2;
+    pointer-events: none;
+    color: var(--foreground);
+  }
+  .section-drawing svg {
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.2s var(--ease-expo);
+  }
+  .section-drawing path {
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    /* Rewind only after the fade-out has finished */
+    transition: stroke-dashoffset 0s 0.2s;
+  }
+  .section-index-link:hover .section-drawing svg,
+  .section-index-link:focus-visible .section-drawing svg {
+    opacity: 1;
+  }
+  .section-index-link:hover .section-drawing path,
+  .section-index-link:focus-visible .section-drawing path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.55s var(--ease-expo);
+    transition-delay: calc(var(--si) * 70ms);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section-index-link .section-drawing path {
+    transition: none;
+  }
+}
+
+/* Scroll past the end of a chapter to go into the next one */
+.next-chapter {
+  height: 170vh;
+  height: 170svh;
+}
+.next-chapter-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.next-chapter-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+  color: var(--foreground);
+  text-align: center;
+  text-decoration: none;
+}
+.next-chapter-num,
+.next-chapter-hint {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.next-chapter-title {
+  display: inline-block;
+  font-family: var(--font-google-sans), var(--app-font-sans);
+  font-size: clamp(1.9rem, 8vw, 5rem);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  scale: calc(1 + var(--p, 0) * 0.35);
+  opacity: calc(0.28 + var(--p, 0) * 0.72);
+}
+.next-chapter-meter {
+  position: relative;
+  width: 7rem;
+  height: 2px;
+  overflow: hidden;
+  background-color: var(--border);
+}
+.next-chapter-meter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--accent);
+  scale: var(--p, 0) 1;
+  transform-origin: left;
+}
+.next-chapter-end {
+  display: flex;
+  justify-content: center;
+  padding-block: 1.5rem 3rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .next-chapter,
+  .next-chapter-stage {
+    height: auto;
+    position: static;
+    padding-block: 2rem;
+  }
+  .next-chapter-title {
+    scale: 1;
+    opacity: 1;
+  }
+  .next-chapter-meter,
+  .next-chapter-hint {
+    display: none;
+  }
 }
 
 .section-page {

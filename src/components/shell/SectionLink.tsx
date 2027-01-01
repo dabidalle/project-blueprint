@@ -18,7 +18,7 @@ export function SectionLink({ href, onClick, ...props }: SectionLinkProps) {
         // Let the browser handle open-in-new-tab and friends.
         if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
-        navigateTo(href, e.currentTarget.querySelector<HTMLElement>("[data-zoom-title]"));
+        navigateTo(href, e.currentTarget.querySelector<HTMLElement>("[data-word]"));
       }}
     />
   );

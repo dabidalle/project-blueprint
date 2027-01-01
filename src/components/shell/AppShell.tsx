@@ -10,6 +10,9 @@ import { useToast } from "@/components/ui/Toast";
 import { NAV_SECTIONS, PREFLIGHT_ITEMS } from "@/lib/blueprint-data";
 import { cn } from "@/lib/cn";
 import { useBottomSheetDrag } from "@/lib/use-bottom-sheet-drag";
+import { skipHomeEntrance } from "@/components/blueprint/HomePageView";
+import { enterPage } from "@/lib/entrances";
+import { takeOff, type Flight } from "@/lib/flight";
 import { zoomIn, zoomOut } from "@/lib/zoom";
 
 const CHECKLIST_STORAGE_KEY = "bp-preflight-checks";
@@ -61,7 +64,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [checks, setChecks] = React.useState<Record<number, boolean>>({});
 
   const mainRef = React.useRef<HTMLElement>(null);
-  const leavingRef = React.useRef<Animation[]>([]);
+  const leavingRef = React.useRef<Animation | null>(null);
+  const flightRef = React.useRef<Flight | null>(null);
   const homeScrollRef = React.useRef<number | null>(null);
   const prevPathRef = React.useRef(pathname);
   const lastFocusRef = React.useRef<HTMLElement | null>(null);
@@ -69,6 +73,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const drawerCloseRef = React.useRef<HTMLButtonElement>(null);
 
   const activeSection = NAV_SECTIONS.find((s) => s.href === pathname)?.id ?? "";
+  // Chapters flow into the next one on scroll, so only the last one ends with the footer.
+  const chapterIndex = NAV_SECTIONS.findIndex((s) => s.href === pathname);
+  const hideFooter = chapterIndex !== -1 && chapterIndex < NAV_SECTIONS.length - 1;
 
   const handleSetMenuOpen = React.useCallback<React.Dispatch<React.SetStateAction<boolean>>>(
     (action) => {
@@ -85,7 +92,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         scrollToTop();
         return;
       }
-      if (leavingRef.current.length) return;
+      if (leavingRef.current) return;
       if (pathname === "/") homeScrollRef.current = window.scrollY;
 
       // Going home restores the scroll position itself, in the layout effect below.
@@ -95,8 +102,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         go();
         return;
       }
-      leavingRef.current = zoomOut(main, href === "/", title);
-      leavingRef.current[0].finished.then(go, () => {});
+      // Carry the chapter's name across; going home, it flies back to its row.
+      const word = title ?? (href === "/" ? main.querySelector<HTMLElement>("[data-land]") : null);
+      flightRef.current?.cancel();
+      flightRef.current = word ? takeOff(main, word, href) : null;
+      if (href === "/" && flightRef.current) skipHomeEntrance();
+      leavingRef.current = flightRef.current?.departed ?? zoomOut(main, href === "/");
+      leavingRef.current.finished.then(go, () => {});
     },
     [pathname, router, handleSetMenuOpen]
   );
@@ -125,8 +137,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const from = prevPathRef.current;
     prevPathRef.current = pathname;
 
-    leavingRef.current.forEach((animation) => animation.cancel());
-    leavingRef.current = [];
+    leavingRef.current?.cancel();
+    leavingRef.current = null;
+    const flight = flightRef.current;
     document.documentElement.style.setProperty("--menu-clip-top", "0px");
 
     if (pathname === "/") {
@@ -140,11 +153,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
 
     const main = mainRef.current;
-    const arriving = main && !prefersReducedMotion() ? zoomIn(main, pathname === "/") : null;
+    let stop: (() => void) | null = null;
+    if (main && flight && flight.href === pathname) {
+      if (pathname !== "/") window.scrollTo({ top: 0, behavior: "instant" });
+      flight.land(
+        main.querySelector<HTMLElement>(
+          pathname === "/" ? `.section-index a[href="${from}"] [data-word]` : "[data-land]"
+        )
+      );
+      flight.href = ""; // Used up: coming back here later must not replay it.
+      stop = enterPage(main, pathname, from, 420);
+    } else {
+      flight?.cancel();
+      if (main && !prefersReducedMotion()) {
+        // Without a title in the air, chapters can start building right away.
+        if (pathname === "/") {
+          const zoom = zoomIn(main, true);
+          stop = () => zoom.cancel();
+        } else {
+          stop = enterPage(main, pathname, from, 120);
+        }
+      }
+    }
     const closeTimer = setTimeout(() => handleSetMenuOpen(false), 60);
     return () => {
       clearTimeout(closeTimer);
-      arriving?.cancel();
+      stop?.();
     };
   }, [pathname, handleSetMenuOpen]);
 
@@ -301,7 +335,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </main>
         </div>
 
-        <Footer onNavigate={navigate} />
+        <Footer onNavigate={navigate} hidden={hideFooter} />
 
       {/* Accessible Scroll-Lock Test Modal (Bottom sheet on mobile, origin-scale dialog on desktop) */}
         <div

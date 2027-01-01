@@ -8,6 +8,11 @@ import { cn } from "@/lib/cn";
 /** The hero entrance plays once per visit, not every time you come back. */
 let hasBeenShown = false;
 
+/** For arrivals that bring their own motion: the rows must not slide while a word lands on one. */
+export function skipHomeEntrance() {
+  hasBeenShown = true;
+}
+
 export function HomePageView({ mdLines }: { mdLines: number }) {
   const [returning] = useState(() => hasBeenShown);
   useEffect(() => {

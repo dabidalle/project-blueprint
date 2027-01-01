@@ -2,6 +2,7 @@
 
 import type * as React from "react";
 import { m } from "framer-motion";
+import { SectionDrawing } from "@/components/blueprint/SectionDrawing";
 import { SectionLink } from "@/components/shell/SectionLink";
 import { ArrowRightIcon } from "@/components/ui/Icons";
 import { NAV_SECTIONS } from "@/lib/blueprint-data";
@@ -22,17 +23,18 @@ export function SectionIndex({ returning }: { returning: boolean }) {
             className="section-index-link"
             aria-label={`${sec.num} ${sec.title}`}
           >
-            <span className="section-index-num" aria-hidden="true" data-zoom-fade>
+            <span className="section-index-num" aria-hidden="true">
               {sec.num}
             </span>
             {/* Two stacked copies of each letter, rolled one after another on hover */}
-            <span className="section-index-title" aria-hidden="true" data-zoom-title>
+            <span className="section-index-title" aria-hidden="true" data-word>
               {Array.from(sec.title).map((char, i) => {
                 const glyph = char === " " ? "\u00A0" : char;
                 return (
                   <span
                     key={i}
                     className="section-index-slot"
+                    data-letter={glyph}
                     style={{ "--ci": i } as React.CSSProperties}
                   >
                     <span className="section-index-char">{glyph}</span>
@@ -41,10 +43,11 @@ export function SectionIndex({ returning }: { returning: boolean }) {
                 );
               })}
             </span>
-            <span className="section-index-arrow" aria-hidden="true" data-zoom-fade>
+            <SectionDrawing href={sec.href} />
+            <span className="section-index-arrow" aria-hidden="true">
               <ArrowRightIcon />
             </span>
-            <span className="section-index-rule" aria-hidden="true" data-zoom-fade />
+            <span className="section-index-rule" aria-hidden="true" />
           </SectionLink>
         </m.div>
       ))}
