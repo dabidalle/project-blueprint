@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { flushSync } from "react-dom";
 import { AnimatePresence, m } from "framer-motion";
 import {
   AddIcon,
@@ -87,6 +88,57 @@ const FONT_OPTIONS: Array<{
     hasArabic: false,
   },
 ];
+
+/**
+ * Dissolve the old weight into the new one. A copy of the old text fades out on top while the
+ * real text sharpens in underneath, so the change in width never reads as a jump.
+ */
+function morphSpecimen(root: HTMLElement | null, apply: () => void) {
+  if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    apply();
+    return;
+  }
+  root.querySelectorAll(".specimen-ghost").forEach((ghost) => ghost.remove());
+
+  const pairs = [...root.querySelectorAll<HTMLElement>(".specimen-morph")].map((text) => {
+    const ghost = text.cloneNode(true) as HTMLElement;
+    ghost.removeAttribute("id");
+    ghost.removeAttribute("contenteditable");
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.classList.replace("specimen-morph", "specimen-ghost");
+    Object.assign(ghost.style, {
+      top: `${text.offsetTop}px`,
+      left: `${text.offsetLeft}px`,
+      width: `${text.offsetWidth}px`,
+    });
+    return { text, ghost };
+  });
+
+  apply();
+
+  pairs.forEach(({ text, ghost }) => {
+    text.parentElement?.append(ghost);
+    ghost
+      .animate(
+        [
+          { opacity: 1, filter: "blur(0px)" },
+          { opacity: 0, filter: "blur(6px)" },
+        ],
+        { duration: 220, easing: "ease-out", fill: "forwards" }
+      )
+      .finished.then(
+        () => ghost.remove(),
+        () => ghost.remove()
+      );
+    text.animate(
+      [
+        { opacity: 0, filter: "blur(6px)" },
+        { opacity: 1, filter: "blur(0px)" },
+      ],
+      { duration: 380, delay: 70, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" }
+    );
+  });
+}
 
 function nearestSupportedWeight(target: number, supported: readonly number[]): number {
   if (supported.includes(target)) return target;
@@ -243,7 +295,6 @@ export function DesignSystemSection() {
   const [fontBlurDir, setFontBlurDir] = React.useState<"next" | "prev" | null>(null);
   const [selectedWeight, setSelectedWeight] = React.useState(700);
   const [fontWeight, setFontWeight] = React.useState(700);
-  const [weightMorphing, setWeightMorphing] = React.useState(false);
   const [fontSize, setFontSize] = React.useState(38);
   const [tracking, setTracking] = React.useState(-3);
   const [specimenColor, setSpecimenColor] = React.useState<string | null>(null);
@@ -257,7 +308,7 @@ export function DesignSystemSection() {
   const weightPillRef = React.useRef<HTMLSpanElement>(null);
   const weightBtnRefs = React.useRef<Record<number, HTMLButtonElement | null>>({});
   const fontSwitchTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const weightSwitchTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latestWeightRef = React.useRef(700);
 
   // Real browser telemetry state (single visibility-aware rAF loop)
   const specimenRef = React.useRef<HTMLDivElement>(null);
@@ -426,7 +477,6 @@ export function DesignSystemSection() {
   React.useEffect(() => {
     return () => {
       if (fontSwitchTimerRef.current) clearTimeout(fontSwitchTimerRef.current);
-      if (weightSwitchTimerRef.current) clearTimeout(weightSwitchTimerRef.current);
     };
   }, []);
 
@@ -631,22 +681,24 @@ export function DesignSystemSection() {
     }, 125);
   };
 
-  const handleWeightSwitch = (w: number) => {
+  const handleWeightSwitch = async (w: number) => {
     const supported = FONT_OPTIONS[selectedFontIdx].weights;
     if (!supported.includes(w) || w === selectedWeight) return;
     setSelectedWeight(w);
     syncWeightPill(w, false);
-    if (weightSwitchTimerRef.current) clearTimeout(weightSwitchTimerRef.current);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      setFontWeight(w);
-      return;
+
+    // A weight that has not downloaded yet would flash a fallback font mid-change.
+    const request = (latestWeightRef.current = w);
+    const sample = specimenRef.current?.querySelector(".specimen-morph");
+    if (sample) {
+      const family = getComputedStyle(sample).fontFamily;
+      await Promise.race([
+        document.fonts.load(`${w} 24px ${family}`).catch(() => []),
+        new Promise((resolve) => setTimeout(resolve, 300)),
+      ]);
     }
-    setWeightMorphing(true);
-    weightSwitchTimerRef.current = setTimeout(() => {
-      setFontWeight(w);
-      requestAnimationFrame(() => setWeightMorphing(false));
-    }, 85);
+    if (latestWeightRef.current !== request) return;
+    morphSpecimen(specimenRef.current, () => flushSync(() => setFontWeight(w)));
   };
 
   const handleResetType = () => {
@@ -654,7 +706,8 @@ export function DesignSystemSection() {
     setTimeout(() => setResetSpinning(false), 360);
     setSelectedWeight(700);
     syncWeightPill(700, false);
-    setFontWeight(700);
+    latestWeightRef.current = 700;
+    morphSpecimen(specimenRef.current, () => flushSync(() => setFontWeight(700)));
     setFontSize(38);
     setTracking(-3);
     setSpecimenColor(null);
@@ -1120,10 +1173,7 @@ export function DesignSystemSection() {
         <div className={cn("specimen-content", fontBlurDir && "is-font-blur")}>
           <p
             id="specimenDisplay"
-            className={cn(
-              "specimen-display specimen-editable specimen-weight-blur",
-              weightMorphing && "is-weight-morph"
-            )}
+            className="specimen-display specimen-editable specimen-morph"
             contentEditable
             suppressContentEditableWarning
             spellCheck={false}
@@ -1155,10 +1205,7 @@ export function DesignSystemSection() {
           </p>
           {activeFont.hasArabic ? (
             <p
-              className={cn(
-                "specimen-ar-line specimen-editable specimen-weight-blur",
-                weightMorphing && "is-weight-morph"
-              )}
+              className="specimen-ar-line specimen-editable specimen-morph"
               contentEditable
               suppressContentEditableWarning
               spellCheck={false}

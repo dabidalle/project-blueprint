@@ -1,39 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Google_Sans, JetBrains_Mono } from "next/font/google";
-import localFont from "next/font/local";
 import { Providers } from "@/components/providers";
 import { AppShell } from "@/components/shell/AppShell";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
+import { fontVariables } from "./fonts";
 import "./globals.css";
-
-const googleSans = Google_Sans({
-  subsets: ["latin", "arabic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-google-sans",
-  display: "block",
-  preload: true,
-  adjustFontFallback: false,
-  fallback: ["system-ui", "Segoe UI", "Arial", "sans-serif"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["100", "400", "500", "600", "700", "800"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-});
-
-const lineSeed = localFont({
-  src: [
-    { path: "../../public/fonts/LINESeedSans_W_Th.woff2", weight: "100", style: "normal" },
-    { path: "../../public/fonts/LINESeedSans_W_Rg.woff2", weight: "400", style: "normal" },
-    { path: "../../public/fonts/LINESeedSans_W_Bd.woff2", weight: "700", style: "normal" },
-    { path: "../../public/fonts/LINESeedSans_W_XBd.woff2", weight: "800", style: "normal" },
-    { path: "../../public/fonts/LINESeedSans_W_He.woff2", weight: "900", style: "normal" },
-  ],
-  variable: "--font-line-seed",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -112,7 +82,7 @@ export default function RootLayout({
     <html
       lang="en"
       dir="ltr"
-      className={`dark ${googleSans.variable} ${jetbrainsMono.variable} ${lineSeed.variable}`}
+      className={`dark ${fontVariables}`}
       data-accent="monochrome"
       data-scroll-behavior="smooth"
       suppressHydrationWarning

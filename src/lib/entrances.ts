@@ -275,7 +275,14 @@ const home = (from: string): Entrance => {
   };
 };
 
-const GRIDS = ".bento-grid, .checklist-grid, .seo-grid";
+const GRIDS = ".bento-grid, .preflight, .preflight-steps, .seo-grid";
+
+/** Grids, lists and tables animate card by card and row by row. */
+function split(el: Element): Element[] {
+  if (el.matches(GRIDS)) return [...el.children].flatMap(split);
+  const rows = el.matches(".table-wrap") ? [...el.querySelectorAll("tbody tr")] : [];
+  return rows.length ? rows : [el];
+}
 
 function piecesOf(main: HTMLElement) {
   const head = main.querySelector(".section-head");
@@ -289,12 +296,7 @@ function piecesOf(main: HTMLElement) {
     ),
   ];
   return blocks
-    .flatMap((el) => {
-      // Grids and tables animate card by card and row by row.
-      if (el.matches(GRIDS)) return [...el.children];
-      const rows = el.matches(".table-wrap") ? [...el.querySelectorAll("tbody tr")] : [];
-      return rows.length ? rows : [el];
-    })
+    .flatMap(split)
     .filter((el) => {
       const box = el.getBoundingClientRect();
       return box.height > 0 && box.bottom > 0 && box.top < window.innerHeight;

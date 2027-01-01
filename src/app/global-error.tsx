@@ -1,35 +1,61 @@
 "use client";
 
-export default function GlobalError({
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+import { useEffect, useSyncExternalStore } from "react";
+import { ErrorReference } from "@/components/blueprint/ErrorReference";
+import { UnfinishedPage } from "@/components/blueprint/UnfinishedPage";
+import { fontVariables } from "./fonts";
+import "./globals.css";
+
+const subscribe = () => () => {};
+
+/** The saved theme and accent. Storage can be blocked, so fall back to the defaults. */
+function useSaved(key: string, fallback: string) {
+  return useSyncExternalStore(
+    subscribe,
+    () => {
+      try {
+        return localStorage.getItem(key) ?? fallback;
+      } catch {
+        return fallback;
+      }
+    },
+    () => fallback
+  );
+}
+
+/** Replaces the whole document when the layout itself fails, so it brings its own styles. */
+export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
+  const theme = useSaved("bp-theme", "dark") === "light" ? "light" : "dark";
+  const accent = useSaved("bp-accent", "monochrome");
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
+
   return (
-    <html lang="en" className="dark">
-      <body style={{ background: "#000", color: "#fafafa", fontFamily: "system-ui, sans-serif", padding: "3rem 1.5rem" }}>
-        <div style={{ maxWidth: "32rem", marginInline: "auto" }}>
-          <h2 style={{ fontSize: "1.25rem", fontWeight: 700, marginBottom: "0.5rem" }}>Application Error</h2>
-          <p style={{ color: "#a1a1aa", marginBottom: "1rem" }}>
-            A root layout error occurred. Click below to reload cleanly.
-          </p>
-          <button
-            type="button"
-            onClick={() => reset()}
-            style={{
-              padding: "0.55rem 1.1rem",
-              borderRadius: "9999px",
-              border: "none",
-              background: "#ffffff",
-              color: "#000000",
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
+    <html lang="en" className={`${theme} ${fontVariables}`} data-accent={accent}>
+      <body>
+        <title>Something broke — Blueprint.md</title>
+        <main style={{ backgroundColor: "var(--background)" }}>
+          <UnfinishedPage
+            word="Error"
+            title="The ink ran out."
+            actions={
+              <>
+                <button type="button" className="btn btn-accent hero-cta" onClick={() => retry()}>
+                  Try again
+                </button>
+                {/* A full page load: nothing that is still running can be trusted here */}
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                <a href="/" className="btn hero-cta">
+                  Back to the blueprint
+                </a>
+              </>
+            }
           >
-            Reload
-          </button>
-        </div>
+            <p>Something broke before this page could be drawn. Trying again usually fixes it.</p>
+            <ErrorReference error={error} />
+          </UnfinishedPage>
+        </main>
       </body>
     </html>
   );

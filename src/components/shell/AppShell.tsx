@@ -73,9 +73,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const drawerCloseRef = React.useRef<HTMLButtonElement>(null);
 
   const activeSection = NAV_SECTIONS.find((s) => s.href === pathname)?.id ?? "";
-  // Chapters flow into the next one on scroll, so only the last one ends with the footer.
-  const chapterIndex = NAV_SECTIONS.findIndex((s) => s.href === pathname);
-  const hideFooter = chapterIndex !== -1 && chapterIndex < NAV_SECTIONS.length - 1;
+  // Chapters flow into the next one on scroll, so only home and the last one end with the footer.
+  const hideFooter = pathname !== "/" && pathname !== NAV_SECTIONS[NAV_SECTIONS.length - 1].href;
 
   const handleSetMenuOpen = React.useCallback<React.Dispatch<React.SetStateAction<boolean>>>(
     (action) => {
@@ -140,7 +139,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     leavingRef.current?.cancel();
     leavingRef.current = null;
     const flight = flightRef.current;
-    document.documentElement.style.setProperty("--menu-clip-top", "0px");
 
     if (pathname === "/") {
       if (homeScrollRef.current !== null) {

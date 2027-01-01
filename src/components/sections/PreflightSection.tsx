@@ -1,16 +1,19 @@
 "use client";
 
 import { SectionHead } from "@/components/blueprint/SectionHead";
+import { PreflightGauge } from "@/components/sections/PreflightGauge";
+import { PreflightStep } from "@/components/sections/PreflightStep";
 import { useChecklist } from "@/components/shell/AppShell";
-import { RefreshIcon, TickIcon } from "@/components/ui/Icons";
-import { MorphNumber } from "@/components/ui/MorphNumber";
+import { RefreshIcon } from "@/components/ui/Icons";
 import { SacredGlyph } from "@/components/ui/SacredGlyphs";
 import { PREFLIGHT_ITEMS } from "@/lib/blueprint-data";
-import { cn } from "@/lib/cn";
+
+/** The list draws its own numbers, so drop the "1. " written into each title. */
+const plainTitle = (title: string) => title.replace(/^\d+\.\s*/, "");
 
 export function PreflightSection() {
   const { checks, completedChecks, toggleCheck, resetChecklist } = useChecklist();
-  const progressPct = Math.round((completedChecks / PREFLIGHT_ITEMS.length) * 100);
+  const next = PREFLIGHT_ITEMS.find((item) => !checks[item.id]);
 
   return (
     <section className="section" id="section-7">
@@ -29,61 +32,36 @@ export function PreflightSection() {
         }
       />
 
-      <div className="checklist-bar-wrap">
-        <div className="checklist-bar-top">
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.6rem" }}>
-            <strong className="tabular-nums">
-              <MorphNumber value={completedChecks} numericValue={completedChecks} /> /{" "}
-              <MorphNumber value={PREFLIGHT_ITEMS.length} /> completed
-            </strong>
-            <span className="ui-badge tabular-nums">
-              <MorphNumber value={`${progressPct}%`} numericValue={progressPct} />
-            </span>
+      <div className="preflight">
+        <aside className="preflight-panel">
+          <PreflightGauge steps={PREFLIGHT_ITEMS.map((item) => Boolean(checks[item.id]))} />
+          <div className="preflight-status" aria-live="polite">
+            <span className="preflight-status-label">{next ? "Next up" : "All steps done"}</span>
+            <strong>{next ? plainTitle(next.title) : "Cleared for take-off"}</strong>
           </div>
-          <button type="button" className="btn btn-sm" onClick={resetChecklist}>
+          <button
+            type="button"
+            className="preflight-reset"
+            onClick={resetChecklist}
+            disabled={completedChecks === 0}
+          >
             <RefreshIcon className="hi-sm" />
-            <span>Reset Checklist</span>
+            <span>Reset</span>
           </button>
-        </div>
-        <div
-          className="progress-track"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={PREFLIGHT_ITEMS.length}
-          aria-valuenow={completedChecks}
-        >
-          <div
-            className="progress-fill"
-            style={{ transform: `scaleX(${completedChecks / PREFLIGHT_ITEMS.length})` }}
-          />
-        </div>
-      </div>
+        </aside>
 
-      <div className="checklist-grid">
-        {PREFLIGHT_ITEMS.map((item) => {
-          const checked = Boolean(checks[item.id]);
-          return (
-            <label
+        <ol className="preflight-steps">
+          {PREFLIGHT_ITEMS.map((item) => (
+            <PreflightStep
               key={item.id}
-              className={cn("check-item", checked && "is-checked")}
-            >
-              <input
-                type="checkbox"
-                checked={checked}
-                onChange={() => toggleCheck(item.id)}
-              />
-              <span className="check-box" aria-hidden="true">
-                {checked && <TickIcon className="hi-xs" />}
-              </span>
-              <span>
-                <span className="check-title">
-                  <span className="strike-draw">{item.title}</span>
-                </span>
-                <span className="check-desc">{item.desc}</span>
-              </span>
-            </label>
-          );
-        })}
+              num={String(item.id).padStart(2, "0")}
+              title={plainTitle(item.title)}
+              desc={item.desc}
+              done={Boolean(checks[item.id])}
+              onToggle={() => toggleCheck(item.id)}
+            />
+          ))}
+        </ol>
       </div>
     </section>
   );

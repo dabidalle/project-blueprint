@@ -5,18 +5,16 @@ import { AnimatePresence, m } from "framer-motion";
 import {
   CopyIcon,
   DownloadIcon,
-  LockIcon,
   MoonIcon,
   SunIcon,
   TickIcon,
 } from "@/components/ui/Icons";
 import {
-  ACCENT_KEYS,
   ACCENT_META,
   useDevice,
   useTheme,
 } from "@/components/providers";
-import { useToast } from "@/components/ui/Toast";
+import { AccentPicker } from "@/components/ui/AccentPicker";
 import { MorphNumber } from "@/components/ui/MorphNumber";
 import { cn } from "@/lib/cn";
 import { positionSlidingPill } from "@/lib/sliding-pill";
@@ -35,18 +33,19 @@ const QUICKSTART_CMD =
 
 export interface HeroBlueprintCardProps {
   mdLines: number;
+  drafting: boolean;
   copiedKey: string | null;
   onCopy: (key: string, source: CopySource, toastMsg: string) => void;
 }
 
 export function HeroBlueprintCard({
   mdLines,
+  drafting,
   copiedKey,
   onCopy,
 }: HeroBlueprintCardProps) {
-  const { theme, accent, sacredUnlocked, toggleTheme, setAccent } = useTheme();
+  const { theme, accent, toggleTheme } = useTheme();
   const { canHover } = useDevice();
-  const { showToast } = useToast();
 
   const [activeTab, setActiveTab] = React.useState<HeroTabId>("spec");
   const [dir, setDir] = React.useState<1 | -1>(1);
@@ -115,7 +114,12 @@ export function HeroBlueprintCard({
   const isDark = theme === "dark";
 
   return (
-    <aside className="hero-manifest hero-stagger hero-d2" aria-label="Interactive blueprint panel">
+    <aside className="hero-manifest" aria-label="Interactive blueprint panel">
+      {drafting && (
+        <svg className="draft-frame" aria-hidden="true">
+          <rect width="100%" height="100%" pathLength={1} />
+        </svg>
+      )}
       <div className="hero-manifest-head">
         <div className="tab-group hero-card-tabs" role="tablist" aria-label="Blueprint card views">
           <span ref={pillRef} className="sliding-pill" aria-hidden="true" />
@@ -318,65 +322,7 @@ export function HeroBlueprintCard({
                       </AnimatePresence>
                     </span>
                   </div>
-                  <div className="accent-picker" role="group" aria-label="Brand accent color">
-                    {ACCENT_KEYS.map((key) => {
-                      const meta = ACCENT_META[key];
-                      const isLocked = key === "gold" && !sacredUnlocked;
-                      const isActive = accent === key && !isLocked;
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          className={cn(
-                            "accent-chip",
-                            isActive && "is-active",
-                            isLocked && "is-locked"
-                          )}
-                          data-set-accent={key}
-                          data-tooltip={
-                            canHover
-                              ? isLocked
-                                ? "Locked · Align the 4 relics (𓂀 𓋹 𓆣 𓆃)"
-                                : meta.label
-                              : undefined
-                          }
-                          data-tooltip-swatch={canHover ? meta.swatch : undefined}
-                          aria-label={
-                            isLocked
-                              ? "Champagne Gold (Locked — align the 4 relics)"
-                              : `${meta.label} accent`
-                          }
-                          aria-pressed={isActive}
-                          aria-disabled={isLocked || undefined}
-                          onClick={(e) => {
-                            if (isLocked) {
-                              const btn = e.currentTarget;
-                              btn.classList.remove("is-locked-shake");
-                              void btn.offsetWidth;
-                              btn.classList.add("is-locked-shake");
-                              showToast(
-                                "Champagne Gold is locked — align the 4 footer relics (𓂀 𓋹 𓆣 𓆃)",
-                                "default",
-                                { key: "locked-gold" }
-                              );
-                              return;
-                            }
-                            setAccent(key, e);
-                          }}
-                        >
-                          {isLocked ? (
-                            <span className="accent-chip-lock" aria-hidden="true">
-                              <LockIcon className="hi-xs" />
-                            </span>
-                          ) : (
-                            <span className="accent-chip-check" aria-hidden="true">
-                              <TickIcon className="hi-xs" />
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <AccentPicker />
                 </div>
               </m.div>
             )}

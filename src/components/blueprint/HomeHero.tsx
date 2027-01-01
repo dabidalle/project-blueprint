@@ -12,7 +12,37 @@ import { NAV_SECTIONS, PREFLIGHT_ITEMS } from "@/lib/blueprint-data";
 import { cn } from "@/lib/cn";
 import { fetchBlueprint, useCopy } from "@/lib/use-copy";
 
-export function HomeHero({ mdLines, returning }: { mdLines: number; returning: boolean }) {
+interface HomeHeroProps {
+  mdLines: number;
+  returning: boolean;
+  drafting: boolean;
+}
+
+/** A headline line. While the page draws itself it is ruled, outlined, then inked by a pen. */
+function DraftLine({
+  text,
+  drafting,
+  className,
+  children,
+}: {
+  text: string;
+  drafting: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <span className={cn("draft-row", className)}>
+      {drafting && <span className="draft-guide" aria-hidden="true" />}
+      <span className="draft-line">
+        {drafting && <span className="draft-outline" data-text={text} aria-hidden="true" />}
+        <span className="draft-ink">{children}</span>
+        {drafting && <span className="draft-pen" aria-hidden="true" />}
+      </span>
+    </span>
+  );
+}
+
+export function HomeHero({ mdLines, returning, drafting }: HomeHeroProps) {
   const { bgHex, fgHex } = useTheme();
   const { completedChecks } = useChecklist();
   const { copiedKey, copy } = useCopy();
@@ -30,18 +60,18 @@ export function HomeHero({ mdLines, returning }: { mdLines: number; returning: b
       <div className="hero-grid">
         <div className="hero-primary">
           <h1 className="hero-title">
-            <span className="hero-line-mask">
-              <span className="hero-line-reveal">
-                One blueprint<span className="hero-title-dot">.</span>
-              </span>
-            </span>
-            <span className="hero-line-mask">
-              <span className="hero-line-reveal hero-line-d2 hero-title-muted">
-                Every new repository.
-              </span>
-            </span>
+            <DraftLine text="One blueprint." drafting={drafting}>
+              One blueprint<span className="hero-title-dot">.</span>
+            </DraftLine>
+            <DraftLine
+              text="Every new repository."
+              drafting={drafting}
+              className="is-second hero-title-muted"
+            >
+              Every new repository.
+            </DraftLine>
           </h1>
-          <p className="hero-subtitle hero-stagger hero-d1">
+          <p className="hero-subtitle">
             Live engineering standard and UI system powered by{" "}
             <button
               type="button"
@@ -59,7 +89,7 @@ export function HomeHero({ mdLines, returning }: { mdLines: number; returning: b
             </button>{" "}
             — Next.js App Router, Tailwind v4, real browser telemetry, zero boilerplate.
           </p>
-          <div className="hero-actions hero-stagger hero-d2">
+          <div className="hero-actions">
             <SectionLink
               href="/preflight"
               className="btn btn-accent hero-cta"
@@ -79,12 +109,13 @@ export function HomeHero({ mdLines, returning }: { mdLines: number; returning: b
 
         <HeroBlueprintCard
           mdLines={mdLines}
+          drafting={drafting}
           copiedKey={copiedKey}
           onCopy={copy}
         />
       </div>
 
-      <div className="hero-metrics hero-stagger hero-d3">
+      <div className="hero-metrics">
         <div className="hero-metric-cell">
           <div className="hero-metric-value">
             <MorphNumber animateOnMount={!returning} value={NAV_SECTIONS.length} />
