@@ -4,7 +4,9 @@ import * as React from "react";
 import { cn } from "@/lib/cn";
 
 const HEX_POOL = "0123456789ABCDEF";
-const TICK_MS = 36;
+// Letters shuffle on the same beat they lock on, so each step is a single repaint
+const LOCK_START_MS = 140;
+const STEP_MS = 58;
 
 export interface MorphHexProps {
   value: string;
@@ -88,13 +90,13 @@ export function MorphHex({
 
     const frame = (now: number) => {
       const elapsed = now - start;
-      const tick = Math.floor(elapsed / TICK_MS);
+      const tick = Math.max(0, Math.floor((elapsed - LOCK_START_MS) / STEP_MS) + 3);
 
       let lockedCount = 0;
       const next: HexCharState[] = new Array(target.length);
       for (let i = 0; i < target.length; i++) {
         const isHash = i === 0 && target[i] === "#";
-        const lockAt = 140 + i * 58;
+        const lockAt = LOCK_START_MS + i * STEP_MS;
         if (isHash || elapsed >= lockAt) {
           next[i] = { ch: target[i], locked: true };
           lockedCount += 1;

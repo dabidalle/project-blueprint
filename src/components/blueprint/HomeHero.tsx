@@ -3,11 +3,11 @@
 import * as React from "react";
 import { ChapterWord } from "@/components/blueprint/ChapterWord";
 import { HeroBlueprintCard } from "@/components/blueprint/HeroBlueprintCard";
+import { TokenCell } from "@/components/blueprint/TokenCell";
 import { useTheme } from "@/components/providers";
 import { useChecklist } from "@/components/shell/AppShell";
 import { SectionLink } from "@/components/shell/SectionLink";
 import { ArrowRightIcon, SlidersIcon, TickIcon } from "@/components/ui/Icons";
-import { MorphHex } from "@/components/ui/MorphHex";
 import { MorphNumber } from "@/components/ui/MorphNumber";
 import { NAV_SECTIONS, PREFLIGHT_ITEMS } from "@/lib/blueprint-data";
 import { cn } from "@/lib/cn";
@@ -47,14 +47,6 @@ export function HomeHero({ mdLines, returning, drafting }: HomeHeroProps) {
   const { bgHex, fgHex } = useTheme();
   const { completedChecks } = useChecklist();
   const { copiedKey, copy } = useCopy();
-  const [bgDecoding, setBgDecoding] = React.useState(false);
-  const [fgDecoding, setFgDecoding] = React.useState(false);
-  const [bgReplay, setBgReplay] = React.useState(0);
-  const [fgReplay, setFgReplay] = React.useState(0);
-  const [bgFlooding, setBgFlooding] = React.useState(false);
-  const [fgFlooding, setFgFlooding] = React.useState(false);
-  const bgFloodTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const fgFloodTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   return (
     <header className="hero">
@@ -136,98 +128,8 @@ export function HomeHero({ mdLines, returning, drafting }: HomeHeroProps) {
           </div>
           <div className="hero-metric-label">Pre-Flight Ready</div>
         </div>
-        <button
-          type="button"
-          className={cn(
-            "hero-metric-cell hero-metric-token hero-metric-token-bg",
-            bgFlooding && "is-flooding"
-          )}
-          aria-label={`Copy Canvas Token ${bgHex}`}
-          onClick={() => {
-            setBgReplay((n) => n + 1);
-            if (bgFloodTimerRef.current) clearTimeout(bgFloodTimerRef.current);
-            setBgFlooding(true);
-            bgFloodTimerRef.current = setTimeout(() => setBgFlooding(false), 620);
-            copy("hero-bg", bgHex, `Copied ${bgHex}`);
-          }}
-        >
-          {bgReplay > 0 && (
-            <span
-              key={bgReplay}
-              className="hero-metric-flood hero-metric-flood-bg"
-              aria-hidden="true"
-            />
-          )}
-          <div className="hero-metric-value">
-            <span
-              className={cn(
-                "hero-metric-swatch hero-metric-swatch-bg",
-                bgDecoding && "is-decoding"
-              )}
-              aria-hidden="true"
-            />
-            <MorphHex
-              animateOnMount={!returning}
-              value={bgHex}
-              replayKey={bgReplay}
-              onDecodingChange={setBgDecoding}
-            />
-          </div>
-          <div
-            className={cn(
-              "hero-metric-label",
-              copiedKey === "hero-bg" && "is-copied"
-            )}
-          >
-            {copiedKey === "hero-bg" ? "Copied" : "Canvas Token"}
-          </div>
-        </button>
-        <button
-          type="button"
-          className={cn(
-            "hero-metric-cell hero-metric-token hero-metric-token-fg",
-            fgFlooding && "is-flooding"
-          )}
-          aria-label={`Copy Ink Token ${fgHex}`}
-          onClick={() => {
-            setFgReplay((n) => n + 1);
-            if (fgFloodTimerRef.current) clearTimeout(fgFloodTimerRef.current);
-            setFgFlooding(true);
-            fgFloodTimerRef.current = setTimeout(() => setFgFlooding(false), 620);
-            copy("hero-fg", fgHex, `Copied ${fgHex}`);
-          }}
-        >
-          {fgReplay > 0 && (
-            <span
-              key={fgReplay}
-              className="hero-metric-flood hero-metric-flood-fg"
-              aria-hidden="true"
-            />
-          )}
-          <div className="hero-metric-value">
-            <span
-              className={cn(
-                "hero-metric-swatch hero-metric-swatch-fg",
-                fgDecoding && "is-decoding"
-              )}
-              aria-hidden="true"
-            />
-            <MorphHex
-              animateOnMount={!returning}
-              value={fgHex}
-              replayKey={fgReplay}
-              onDecodingChange={setFgDecoding}
-            />
-          </div>
-          <div
-            className={cn(
-              "hero-metric-label",
-              copiedKey === "hero-fg" && "is-copied"
-            )}
-          >
-            {copiedKey === "hero-fg" ? "Copied" : "Ink Token"}
-          </div>
-        </button>
+        <TokenCell name="Canvas Token" tone="bg" hex={bgHex} returning={returning} />
+        <TokenCell name="Ink Token" tone="fg" hex={fgHex} returning={returning} />
       </div>
     </header>
   );

@@ -2136,71 +2136,69 @@ button, a {
   min-width: 0;
 }
 
+/* One row at every size: on phones the copy button drops its label to make room */
 .hero-manifest-head {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  padding: 0.7rem 0.75rem;
+  padding: 0.6rem;
   border-bottom: 1px solid var(--border-subtle);
   background-color: var(--surface-2);
 }
 @media (min-width: 640px) {
   .hero-manifest-head {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: space-between;
     gap: 12px;
     padding: 0.72rem 1rem;
   }
 }
 
-.hero-card-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: 100%;
-  padding: 3px;
-  max-width: 100%;
+.tab-group.hero-card-tabs {
+  flex-wrap: nowrap;
+  gap: 0;
   overflow-x: auto;
   scrollbar-width: none;
-}
-@media (min-width: 640px) {
-  .hero-card-tabs {
-    display: inline-flex;
-    width: auto;
-  }
 }
 .hero-card-tabs::-webkit-scrollbar {
   display: none;
 }
 .hero-card-tabs .tab-btn {
-  font-size: 0.74rem;
-  padding: 0.34rem 0.65rem;
-  min-height: 30px;
-  white-space: nowrap;
-  justify-content: center;
+  min-height: 34px;
+  padding-inline: 0.6rem;
 }
 
 .hero-card-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
-  width: 100%;
+  gap: 2px;
   flex-shrink: 0;
 }
-.hero-card-actions .btn:not(.btn-icon) {
-  flex: 1 1 auto;
-  justify-content: center;
+@media (max-width: 639.98px) {
+  .hero-card-actions .btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+  }
+  .hero-card-actions .btn span {
+    display: none;
+  }
+}
+/* The smallest phones have no room for both; Quick-Start has a download button too */
+@media (max-width: 345px) {
+  .hero-card-actions .btn-icon {
+    display: none;
+  }
 }
 @media (min-width: 640px) {
-  .hero-card-actions {
-    display: inline-flex;
-    width: auto;
-    margin-inline-start: auto;
+  .tab-group.hero-card-tabs {
+    gap: 0.25rem;
   }
-  .hero-card-actions .btn:not(.btn-icon) {
-    flex: 0 0 auto;
+  .hero-card-tabs .tab-btn {
+    min-height: 30px;
+    padding-inline: 0.7rem;
+  }
+  .hero-card-actions {
+    gap: 6px;
   }
 }
 
@@ -2309,6 +2307,12 @@ button, a {
   font-weight: 500;
   color: var(--foreground);
   text-align: end;
+  text-wrap: balance;
+}
+@media (max-width: 479.98px) {
+  .hero-spec-extra {
+    display: none;
+  }
 }
 
 .hero-metrics {
@@ -2332,8 +2336,14 @@ button, a {
   gap: 0.3rem;
   transition: background-color 0.22s var(--ease-expo);
 }
-.hero-metric-cell:hover {
-  background-color: var(--surface-1);
+/* Mouse only: on touch it sticks after a tap */
+@media (hover: hover) {
+  .hero-metric-cell:hover {
+    background-color: var(--surface-1);
+  }
+  .hero-metric-token:hover .hero-metric-swatch {
+    transform: scale(1.12);
+  }
 }
 @media (min-width: 768px) {
   .hero-metric-cell {
@@ -2381,42 +2391,30 @@ button, a {
   outline-offset: -2px;
 }
 
-@keyframes token-square-flood {
-  0% {
-    clip-path: inset(1.45rem calc(100% - 2.15rem) calc(100% - 2.3rem) 1.25rem round 3.5px);
-    opacity: 0.95;
-  }
-  34% {
-    clip-path: inset(0 0 0 0 round 0px);
-    opacity: 1;
-  }
-  64% {
-    clip-path: inset(0 0 0 0 round 0px);
-    opacity: 1;
-  }
-  100% {
-    clip-path: inset(1.45rem calc(100% - 2.15rem) calc(100% - 2.3rem) 1.25rem round 3.5px);
-    opacity: 0;
-  }
-}
-
+/* Sits exactly under the swatch. TokenCell scales it up, so the GPU does all the work. */
 .hero-metric-flood {
   position: absolute;
-  inset: 0;
-  z-index: 0;
+  inset-inline-start: 0;
+  top: calc(50% - 7px);
+  z-index: -1;
+  width: 14px;
+  height: 14px;
+  border-radius: 3.5px;
+  opacity: 0;
   pointer-events: none;
-  animation: token-square-flood 0.78s var(--ease-expo) forwards;
 }
-.hero-metric-flood-bg {
+.hero-metric-token-bg .hero-metric-flood {
   background-color: var(--background);
 }
-.hero-metric-flood-fg {
+.hero-metric-token-fg .hero-metric-flood {
   background-color: var(--foreground);
 }
 
+/* One colour swap as the flood passes under the text; a fade would repaint every frame */
 .hero-metric-token-fg.is-flooding > .hero-metric-value,
 .hero-metric-token-fg.is-flooding > .hero-metric-label {
   color: var(--background);
+  transition: color 0s 60ms;
 }
 
 .hero-metric-swatch {
@@ -2435,9 +2433,6 @@ button, a {
 }
 .hero-metric-swatch-fg {
   background-color: var(--foreground);
-}
-.hero-metric-token:hover .hero-metric-swatch {
-  transform: scale(1.12);
 }
 .hero-metric-swatch.is-decoding {
   filter: blur(1.8px);
@@ -2459,7 +2454,6 @@ button, a {
     filter 0.24s var(--ease-expo),
     opacity 0.24s var(--ease-expo),
     transform 0.24s var(--ease-expo);
-  will-change: filter, opacity, transform;
 }
 .hex-char.hex-hash {
   width: auto;

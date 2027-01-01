@@ -27,7 +27,7 @@ export function useCopy() {
   const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
 
   const copy = React.useCallback(
-    async (key: string, source: CopySource, toastMsg: string) => {
+    async (key: string, source: CopySource, toastMsg?: string) => {
       try {
         await writeClipboard(source);
       } catch {
@@ -35,7 +35,7 @@ export function useCopy() {
         return;
       }
       setCopiedKey(key);
-      showToast(toastMsg, "success", { key: "clipboard-copy" });
+      if (toastMsg) showToast(toastMsg, "success", { key: "clipboard-copy" });
       setTimeout(() => setCopiedKey((curr) => (curr === key ? null : curr)), 1800);
     },
     [showToast]

@@ -144,6 +144,7 @@ export function HeroBlueprintCard({
           <button
             type="button"
             className={cn("btn btn-sm", copiedKey === "raw-md" && "btn-copied")}
+            aria-label={copiedKey === "raw-md" ? "Copied" : "Copy .md"}
             onClick={() =>
               onCopy("raw-md", fetchBlueprint, "Copied full blueprint.md")
             }
@@ -210,7 +211,10 @@ export function HeroBlueprintCard({
                   </div>
                   <div className="hero-spec-row">
                     <dt>Typefaces</dt>
-                    <dd>Google Sans · LINE Seed · JetBrains Mono</dd>
+                    <dd>
+                      Google Sans · LINE&nbsp;Seed · JetBrains
+                      <span className="hero-spec-extra"> Mono</span>
+                    </dd>
                   </div>
                 </dl>
               </m.div>
