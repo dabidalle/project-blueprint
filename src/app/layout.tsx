@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Google_Sans, Inter, JetBrains_Mono } from "next/font/google";
+import { Google_Sans, JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { Providers } from "@/components/providers";
 import { AppShell } from "@/components/shell/AppShell";
@@ -14,13 +14,6 @@ const googleSans = Google_Sans({
   preload: true,
   adjustFontFallback: false,
   fallback: ["system-ui", "Segoe UI", "Arial", "sans-serif"],
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["100", "400", "500", "600", "700", "800", "900"],
-  variable: "--font-inter",
-  display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -119,7 +112,7 @@ export default function RootLayout({
     <html
       lang="en"
       dir="ltr"
-      className={`dark ${googleSans.variable} ${inter.variable} ${jetbrainsMono.variable} ${lineSeed.variable}`}
+      className={`dark ${googleSans.variable} ${jetbrainsMono.variable} ${lineSeed.variable}`}
       data-accent="monochrome"
       data-scroll-behavior="smooth"
       suppressHydrationWarning

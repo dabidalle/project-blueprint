@@ -8,7 +8,7 @@ Canonical Next.js App Router engineering standard, high-contrast minimalist desi
 - **Tailwind CSS v4** CSS-first (`@import "tailwindcss"`, `@theme inline`)
 - **Framer Motion** (`LazyMotion` + `domMax` for swipeable toasts, `MotionConfig reducedMotion="user"`)
 - **Hugeicons** (`@hugeicons/react` + `@hugeicons/core-free-icons`, `strokeWidth={1.8}`)
-- **Typography:** `Google Sans` (Latin + Arabic), local `LINE Seed Sans`, `Inter`, and `JetBrains Mono` via `next/font`
+- **Typography:** `Google Sans` (Latin + Arabic), local `LINE Seed Sans`, and `JetBrains Mono` via `next/font`
 
 ## Getting Started
 

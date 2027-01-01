@@ -396,7 +396,7 @@ html.light[data-accent="crimson"] {
 | --- | --- | --- | --- |
 | **App UI Sans (Default)** | `Google Sans` | `400`, `500`, `600`, `700` | `next/font/google` (`Google_Sans`, `display: "swap"`, `adjustFontFallback: false`, `--font-sans`) OR local `GoogleSans-Variable.woff2` |
 | **Agency / Editorial Display Sans** | `LINE Seed Sans` | `100`, `400`, `700`, `800`, `900` | `next/font/local` from `public/fonts/LINESeedSans_W_{Th,Rg,Bd,XBd,He}.woff2` (`--font-custom`, `display: "swap"`) |
-| **Clean Utility Sans** | `Inter` & `Plus Jakarta Sans` | `400`–`800` | `next/font/google` (`--font-sans` / `--font-display`) |
+| **Clean Utility Sans** | `Plus Jakarta Sans` | `400`–`800` | `next/font/google` (`--font-sans` / `--font-display`) |
 | **Monospace / Telemetry / Counters** | `JetBrains Mono` | `400`, `500`, `600`, `700` | `next/font/google` (`--font-mono`) + always apply `font-variant-numeric: tabular-nums` |
 | **Arabic UI Font (Default)** | `Google Sans` | `400`, `500`, `600`, `700` | `next/font/google` (`subsets: ["latin", "arabic"]`, `--font-sans` & `--font-arabic`, `display: "block"`) — unified Latin & Arabic typography |
 

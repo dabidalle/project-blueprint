@@ -56,7 +56,7 @@ const SWATCH_FILTER_OPTIONS: Array<{ id: SwatchFilter; label: string }> = [
   { id: "brand", label: "Brand" },
 ];
 
-type SpecimenFont = "google-sans" | "line-seed" | "inter" | "jetbrains-mono";
+type SpecimenFont = "google-sans" | "line-seed" | "jetbrains-mono";
 
 const FONT_OPTIONS: Array<{
   id: SpecimenFont;
@@ -76,13 +76,6 @@ const FONT_OPTIONS: Array<{
     id: "line-seed",
     label: "LINE Seed Sans",
     check: '700 24px "LINE Seed Sans"',
-    weights: [100, 400, 700, 800, 900],
-    hasArabic: false,
-  },
-  {
-    id: "inter",
-    label: "Inter",
-    check: '700 24px "Inter"',
     weights: [100, 400, 700, 800, 900],
     hasArabic: false,
   },

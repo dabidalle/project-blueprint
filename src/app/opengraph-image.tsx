@@ -40,11 +40,11 @@ export default async function OpenGraphImage() {
   const lineTwo = "Every new repository.";
   const subtitle = "Architecture, tokens, typography, and UI primitives for every new build.";
 
-  const [interBold, interMedium, interRegular, jetbrainsMonoMedium] =
+  const [sansBold, sansMedium, sansRegular, jetbrainsMonoMedium] =
     await Promise.all([
-      loadGoogleFont("Inter", 700, `${brandTitle}${lineOne}`),
-      loadGoogleFont("Inter", 500, lineTwo),
-      loadGoogleFont("Inter", 400, subtitle),
+      loadGoogleFont("Google Sans Flex", 700, `${brandTitle}${lineOne}`),
+      loadGoogleFont("Google Sans Flex", 500, lineTwo),
+      loadGoogleFont("Google Sans Flex", 400, subtitle),
       loadGoogleFont("JetBrains Mono", 500, brandExt),
     ]);
 
@@ -63,7 +63,7 @@ export default async function OpenGraphImage() {
             "radial-gradient(ellipse 52% 48% at 88% 90%, rgba(255, 255, 255, 0.04), transparent 65%)",
           ].join(", "),
           padding: "76px 88px 80px",
-          fontFamily: "Inter",
+          fontFamily: "Google Sans Flex",
         }}
       >
         {/* Wordmark */}
@@ -76,7 +76,7 @@ export default async function OpenGraphImage() {
         >
           <span
             style={{
-              fontFamily: "Inter",
+              fontFamily: "Google Sans Flex",
               fontWeight: 700,
               fontSize: "34px",
               letterSpacing: "-0.03em",
@@ -109,7 +109,7 @@ export default async function OpenGraphImage() {
         >
           <span
             style={{
-              fontFamily: "Inter",
+              fontFamily: "Google Sans Flex",
               fontWeight: 700,
               fontSize: "88px",
               lineHeight: 1.02,
@@ -121,7 +121,7 @@ export default async function OpenGraphImage() {
           </span>
           <span
             style={{
-              fontFamily: "Inter",
+              fontFamily: "Google Sans Flex",
               fontWeight: 500,
               fontSize: "88px",
               lineHeight: 1.04,
@@ -142,7 +142,7 @@ export default async function OpenGraphImage() {
         >
           <span
             style={{
-              fontFamily: "Inter",
+              fontFamily: "Google Sans Flex",
               fontWeight: 400,
               fontSize: "25px",
               lineHeight: 1.35,
@@ -159,20 +159,20 @@ export default async function OpenGraphImage() {
       ...size,
       fonts: [
         {
-          name: "Inter",
-          data: interBold,
+          name: "Google Sans Flex",
+          data: sansBold,
           weight: 700,
           style: "normal",
         },
         {
-          name: "Inter",
-          data: interMedium,
+          name: "Google Sans Flex",
+          data: sansMedium,
           weight: 500,
           style: "normal",
         },
         {
-          name: "Inter",
-          data: interRegular,
+          name: "Google Sans Flex",
+          data: sansRegular,
           weight: 400,
           style: "normal",
         },

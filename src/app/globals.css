@@ -92,9 +92,9 @@
   --radius-bento: 28px;
   --radius-full: 9999px;
 
-  /* Fonts: Google Sans (Latin + Arabic) paired with Inter & JetBrains Mono */
+  /* Fonts: Google Sans (Latin + Arabic) paired with JetBrains Mono */
   --font-arabic: var(--font-google-sans), system-ui, -apple-system, sans-serif;
-  --font-sans: var(--font-google-sans), var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: var(--font-google-sans), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --app-font-sans: var(--font-sans);
   --app-font-arabic: var(--font-arabic);
@@ -378,9 +378,6 @@ html.light[data-accent="titanium"] {
 .weight-btn.is-active:focus-visible {
   outline: none;
   color: var(--accent-foreground);
-}
-.specimen-area[data-specimen-font="inter"] {
-  font-family: var(--font-inter), var(--font-google-sans), system-ui, -apple-system, sans-serif;
 }
 .specimen-area[data-specimen-font="jetbrains-mono"] {
   font-family: var(--font-jetbrains-mono), var(--font-google-sans), ui-monospace, SFMono-Regular, monospace;
